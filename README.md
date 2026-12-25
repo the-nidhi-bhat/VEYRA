@@ -1,0 +1,104 @@
+# VEYRA — The Truth Behind Every Token
+
+**Team Infinity ∞**
+
+VEYRA is an experimental AI inference integrity monitor. It records observations from inference adapters and applies behavioral, latency, quality, and provider-error checks to help investigate changes in model-serving behavior.
+
+## Problem and objectives
+
+An inference service can change because of model updates, quantization, sampling, infrastructure, or ordinary output variation. A monitoring signal may help identify a change, but an output difference alone cannot establish which model produced it or prove provider fraud. VEYRA explores what can be measured locally, preserves evidence with tamper-evident checks, and reports the limits of each experiment.
+
+Project objectives:
+
+- Collect and inspect inference observations through a small adapter and monitoring pipeline.
+- Detect selected behavioral, latency, quality, timeout, and provider-error conditions with explainable rules.
+- Preserve local observations in an authenticated hash-chained ledger and show verification state in a read-only dashboard.
+- Compare monitoring ideas with reproducible, explicitly labeled synthetic and local-model experiments.
+
+## Implemented capabilities
+
+- Python 3.11+ monitoring pipeline with mock and configurable HTTP adapters.
+- Behavioral, latency, quality-probe, provider-error, and timeout checks with alert explanations.
+- Local authenticated JSONL evidence ledger, local anchor verification, and append refusal after integrity failures.
+- Read-only local dashboard with ledger-derived charts and an explicit unverified state.
+- Deterministic unit, integration, ledger-tampering, timeout, and experiment-regression tests.
+- Reproducible synthetic Experiment 008 runner and local CPU real-model Experiment 010 scripts.
+
+The ledger key and anchor are local artifacts. Since they are stored on the same machine by default, they do not provide independent attestation against a privileged attacker. The system is a research prototype, not production-certified monitoring.
+
+## Research status and results
+
+Research files present in this checkout cover Experiment 005B and Experiments 007–010. Source records for other experiment numbers are not present here. Existing results and historical outputs are retained; the README does not reinterpret them.
+
+- **Experiment 005B:** a 30-sample-per-model behavior-only pilot. The preserved metrics report a 0.0 false-alarm rate and 1.0 swap detection rate for its TTR rule, while its compression-ratio rule reported 0.0 for both. This small pilot is not a production estimate.
+- **Experiment 008:** balanced synthetic tests with 40 calibration observations and, per scenario, 40 positive and 40 normal controls. The frozen threshold detected the obvious behavior, latency, quality, combined, provider-error, and timeout cases in this synthetic setup, but missed all subtle-behavior cases. Synthetic outcomes do not establish real-model performance. The earlier invalid output set remains separately labeled as historical.
+- **Experiment 009:** audited the existing baseline and diagnosed the subtle-change miss without changing production detector rules. Its results are synthetic and diagnostic.
+- **Experiment 010:** compared two quantizations of one local Qwen2.5-0.5B-Instruct checkpoint. Distributional Jensen–Shannon distance and output-length delta detected 0/40 Q4→Q8 comparisons at thresholds calibrated from same-quantization controls. Frozen VEYRA behavior rules detected 12/40 positive pairs and alerted on 13/40 same-model controls (recall 0.30, false-positive rate 0.325). The 20 held-out prompt clusters are a small, clustered sample. These findings neither prove Q4 and Q8 identical nor establish model identity or provider misconduct.
+
+Experiment 010’s model weights, inference runtime, local progress checkpoint, and runtime logs are excluded from publication. Its manifest records upstream revisions and file hashes; reproduce only after obtaining the authorized files from their upstream sources and verifying those hashes. Detailed protocols, result tables, failures, and limitations are in each experiment directory.
+
+## Architecture
+
+```text
+Provider adapter → Monitoring pipeline → Behavioral / latency / quality checks
+                           ↓
+                 Authenticated local ledger → Read-only dashboard
+```
+
+The monitoring pipeline coordinates provider calls and checks, then appends observations and alert evidence to the local ledger. The dashboard reads persisted records and reports verification status; it suppresses verified-data charts when ledger verification fails. Behavioral flags are heuristics and are not identity proofs.
+
+## Local setup
+
+Requirements: Windows 10 or later, PowerShell, and Python 3.11 or later. The core project uses only the Python standard library.
+
+```powershell
+git clone https://github.com/the-nidhi-bhat/VEYRA.git
+cd VEYRA
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+No package installation is needed for monitoring tests or the local demo. The demo uses synthetic observations and creates local ledger artifacts. Keep generated keys, anchors, and evidence ledgers private; `.gitignore` excludes them.
+
+## Tests and demo
+
+Run the monitoring suite and security integration suite from the project root:
+
+```powershell
+python -m unittest discover -s tests -v
+python integration_test.py
+```
+
+Run the synthetic demo and dashboard in separate PowerShell windows:
+
+```powershell
+python demo.py
+python dashboard.py
+```
+
+Open `http://127.0.0.1:8000`. Do not expose this local development dashboard to an untrusted network.
+
+## Reproducing research
+
+Run the Experiment 008 synthetic benchmark:
+
+```powershell
+python experiment_008.py
+```
+
+The valid published Experiment 008 outputs are retained in `experiment_008_results/`; the earlier invalid outputs are in `experiment_008_historical/invalid_initial_outputs/` and labeled as historical.
+
+Experiment 010 requires its exact Qwen GGUF model files and a compatible llama.cpp CPU runtime. The binaries are intentionally not in this repository. Follow `experiment_010/model_manifest.json` and the protocol files, place authorized artifacts in the ignored local `experiment_010/models/` and `experiment_010/runtime/` folders, then run:
+
+```powershell
+python experiment_010\run_experiment.py
+python experiment_010\postprocess_results.py
+```
+
+The scripts verify model hashes and use bounded local inference. Runtime logs and the progress checkpoint are local execution artifacts and are not part of the published result set.
+
+## Limitations and roadmap
+
+VEYRA uses narrow heuristics and small exploratory datasets. Natural sampling variation can trigger alerts, and subtle changes can be missed. The local anchor and key do not establish an independently trusted chain of custody. Experiment 010 tests only quantization changes in one small checkpoint under one local runtime and prompt set. No production-grade false-positive rate, exact model identity, or fraud detection claim is supported.
+
+Next research work should expand independent sessions and prompt clusters, preregister one primary detector and threshold, preserve same-model controls across time and runtime restarts, and report clustered uncertainty. Any new model downloads require explicit approval and source, license, and hash verification. Experiment 011 has not started.

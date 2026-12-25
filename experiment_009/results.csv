@@ -1,0 +1,8 @@
+scenario,positive_n,control_n,TP,FP,TN,FN,precision,recall,specificity,false_positive_rate
+behavior_obvious,40,40,40,0,40,0,1.0,1.0,1.0,0.0
+behavior_subtle,40,40,0,0,40,40,,0.0,1.0,0.0
+latency_only,40,40,40,0,40,0,1.0,1.0,1.0,0.0
+quality_only,40,40,40,0,40,0,1.0,1.0,1.0,0.0
+combined,40,40,40,0,40,0,1.0,1.0,1.0,0.0
+provider_error,40,40,40,0,40,0,1.0,1.0,1.0,0.0
+timeout,40,40,40,0,40,0,1.0,1.0,1.0,0.0

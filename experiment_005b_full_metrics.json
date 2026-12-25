@@ -1,0 +1,18 @@
+{
+    "experiment_name": "Experiment 005B: Full Behavior-Only Validation",
+    "sample_size_per_model": 30,
+    "thresholds": {
+        "ttr_threshold": 0.5105980939465895,
+        "compression_ratio_threshold": 1.2448585384031536
+    },
+    "performance": {
+        "ttr_detector": {
+            "false_alarm_rate": 0.0,
+            "swap_detection_rate": 1.0
+        },
+        "compression_ratio_detector": {
+            "false_alarm_rate": 0.0,
+            "swap_detection_rate": 0.0
+        }
+    }
+}

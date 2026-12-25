@@ -1,0 +1,22 @@
+{
+  "legacy_record_count": 6,
+  "legacy_ledger_bytes_sha256": "25534778e64c7c909db8fbd321cba858e2d50543620e23d3b9ea60837c183b3e",
+  "legacy_ledger_first_n_lines_sha256": "25534778e64c7c909db8fbd321cba858e2d50543620e23d3b9ea60837c183b3e",
+  "legacy_line_sha256": [
+    "2ba3787e6788a2ede5f635eff47327b466b573c4785df83b46795082290449df",
+    "f51710c6fcf1697c6f015f3cb5bcbf531d7b99c94e667549f875d478c46bc90a",
+    "fa505cdad4733de8321df92d6dfafb452502777fd51745ab580a2463cd76f604",
+    "518357869a3b0368b1fece997664bb880d11e8442947707d0b39d5fd41d11f31",
+    "238d6bb4c003d52d3c3556da0181ba8161948ad534b1eeb3e186316c48839eca",
+    "d33b83161ac62f7c14878a3d265c0e87c72eba97d7d2f14d2e14ba848eb908a3"
+  ],
+  "legacy_head": "4a82d5d1a4081b738d9dab921dc5c239095cc6467383fdb6564e57deab5e98ad",
+  "legacy_anchor": {
+    "count": 6,
+    "head": "4a82d5d1a4081b738d9dab921dc5c239095cc6467383fdb6564e57deab5e98ad"
+  },
+  "legacy_anchor_sha256": "9b81080ce3f7f7c4b049d583a40eadfad7f600dd44a2e5ccf20bf64f33caf230",
+  "experiment_005b_full_results_csv_sha256": "fa53a7e6abae2abdfd72c003ad7e60b389d4a70a3e6a593d2589968c1edfd420",
+  "experiment_005b_full_metrics_json_sha256": "11cb6afa2343c775a6512ca39ac1ba1c35ee348181d9d35f35ec5e6e298791a9",
+  "backup_dir_name": "ps7_backup_20261224_223232"
+}

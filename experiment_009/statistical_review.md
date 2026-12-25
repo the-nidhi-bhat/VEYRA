@@ -1,0 +1,9 @@
+# Statistical review
+
+For 40/40 successes, the two-sided 95% Wilson interval for recall is approximately [0.912, 1.000]. For 0/40 successes, it is [0.000, 0.088]. For 0/40 false positives, the false-positive-rate interval is [0.000, 0.088]. These intervals assume independent Bernoulli observations; the repeated fixed synthetic templates violate that assumption, so the intervals are optimistic descriptions of binomial uncertainty, not population guarantees.
+
+The balanced synthetic cells are useful for checking rule wiring and obvious detector behavior, but balanced prevalence is artificial and precision will change with deployment prevalence. A zero observed false-alarm count in 40 controls cannot establish a production false-alarm rate below 1%: its 95% upper Wilson bound is about 8.8%. Even under independent representative sampling, roughly 299 zero-false-positive controls are needed for a one-sided 95% upper bound below 1% (rule of three); the conservative exact-binomial design requirement depends on the chosen interval.
+
+Seven scenarios are tested, and multiple detector rules can trigger per observation. If each scenario is interpreted as a separate inferential claim, multiplicity increases the chance of an apparently strong result. These are descriptive synthetic tests, not confirmatory hypothesis tests. The overlap and dependence of the same baseline/control template across scenarios further limit inference.
+
+Minimum next work for a credible false-alarm claim: preregister one operating threshold and primary metric; collect at least 300 independent, representative negative sessions across prompts, sessions, and times for a <1% upper-bound target; hold out independent positive sessions across multiple degradation strengths; report clustered/session-level uncertainty; and replicate against real-model datasets only if those datasets are already available and licensed. No production claim is supported by this checkpoint.

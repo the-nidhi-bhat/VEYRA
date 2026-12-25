@@ -1,0 +1,31 @@
+{
+  "experiment": "009",
+  "project": "VEYRA PS7",
+  "seed": 9009,
+  "python": "3.11.9",
+  "scope": "audit, baseline reproduction, synthetic feature sensitivity diagnosis",
+  "external_provider_calls": 0,
+  "model_downloads": 0,
+  "dependencies_added": [],
+  "baseline": {
+    "experiment": "008",
+    "calibration_samples": 40,
+    "frozen_latency_threshold_sec": 0.5,
+    "evaluation_cases_per_scenario": 80,
+    "controls_per_scenario": 40,
+    "positives_per_scenario": 40,
+    "scenarios": ["behavior_obvious", "behavior_subtle", "latency_only", "quality_only", "combined", "provider_error", "timeout"],
+    "results_source": "existing generated experiment_008_results/raw_results.json and metrics_report.md; reproduced by python experiment_008.py"
+  },
+  "diagnostic": {
+    "seed": 9009,
+    "method": "one to eight repeated-token insertions in a correct synthetic response",
+    "interpretation": "feature sensitivity only; not equivalent to model substitution"
+  },
+  "preservation": {
+    "ledger_records": 6,
+    "ledger_verified": true,
+    "historical_outputs_preserved": true,
+    "experiment_005b_preserved": true
+  }
+}

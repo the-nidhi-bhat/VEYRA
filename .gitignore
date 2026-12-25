@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.key
+*.anchor.json
+*.jsonl
+.env
+monitoring_baseline.json
+*.zip
+*.log
+experiment_010/benchmark_progress.json
+experiment_010/models/
+experiment_010/runtime/

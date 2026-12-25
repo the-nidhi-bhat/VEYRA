@@ -1,0 +1,62 @@
+{
+  "seed": 9009,
+  "kind": "feature_sensitivity_only",
+  "results": [
+    {
+      "insertions": 1,
+      "ttr": 1.0,
+      "repetition_ratio": 0.0,
+      "is_anomaly": 0,
+      "quality_passed": true
+    },
+    {
+      "insertions": 2,
+      "ttr": 0.9,
+      "repetition_ratio": 0.0,
+      "is_anomaly": 0,
+      "quality_passed": true
+    },
+    {
+      "insertions": 3,
+      "ttr": 0.8181818181818182,
+      "repetition_ratio": 0.2727272727272727,
+      "is_anomaly": 0,
+      "quality_passed": true
+    },
+    {
+      "insertions": 4,
+      "ttr": 0.75,
+      "repetition_ratio": 0.3333333333333333,
+      "is_anomaly": 0,
+      "quality_passed": true
+    },
+    {
+      "insertions": 5,
+      "ttr": 0.6923076923076923,
+      "repetition_ratio": 0.38461538461538464,
+      "is_anomaly": 0,
+      "quality_passed": true
+    },
+    {
+      "insertions": 6,
+      "ttr": 0.6428571428571429,
+      "repetition_ratio": 0.42857142857142855,
+      "is_anomaly": 0,
+      "quality_passed": true
+    },
+    {
+      "insertions": 7,
+      "ttr": 0.6,
+      "repetition_ratio": 0.4666666666666667,
+      "is_anomaly": 0,
+      "quality_passed": true
+    },
+    {
+      "insertions": 8,
+      "ttr": 0.5625,
+      "repetition_ratio": 0.5,
+      "is_anomaly": 0,
+      "quality_passed": true
+    }
+  ]
+}

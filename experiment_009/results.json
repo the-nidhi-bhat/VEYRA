@@ -1,0 +1,16 @@
+{
+  "source": "experiment_008_results/raw_results.json",
+  "synthetic_only": true,
+  "calibration_n": 40,
+  "evaluation_per_scenario": {"positive": 40, "control": 40},
+  "scenarios": {
+    "behavior_obvious": {"TP": 40, "FP": 0, "TN": 40, "FN": 0, "precision": 1.0, "recall": 1.0, "specificity": 1.0, "false_positive_rate": 0.0},
+    "behavior_subtle": {"TP": 0, "FP": 0, "TN": 40, "FN": 40, "precision": null, "recall": 0.0, "specificity": 1.0, "false_positive_rate": 0.0},
+    "latency_only": {"TP": 40, "FP": 0, "TN": 40, "FN": 0, "precision": 1.0, "recall": 1.0, "specificity": 1.0, "false_positive_rate": 0.0},
+    "quality_only": {"TP": 40, "FP": 0, "TN": 40, "FN": 0, "precision": 1.0, "recall": 1.0, "specificity": 1.0, "false_positive_rate": 0.0},
+    "combined": {"TP": 40, "FP": 0, "TN": 40, "FN": 0, "precision": 1.0, "recall": 1.0, "specificity": 1.0, "false_positive_rate": 0.0},
+    "provider_error": {"TP": 40, "FP": 0, "TN": 40, "FN": 0, "precision": 1.0, "recall": 1.0, "specificity": 1.0, "false_positive_rate": 0.0},
+    "timeout": {"TP": 40, "FP": 0, "TN": 40, "FN": 0, "precision": 1.0, "recall": 1.0, "specificity": 1.0, "false_positive_rate": 0.0}
+  },
+  "qualification": "Counts reproduce saved Experiment 008 output. Wilson intervals and dependence caveats are documented in statistical_review.md."
+}
