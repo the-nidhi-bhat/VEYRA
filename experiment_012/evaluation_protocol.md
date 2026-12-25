@@ -2,6 +2,8 @@
 
 **Status:** frozen before implementation of the new signed bundle and before adversarial outcomes are generated. This is a deterministic software security evaluation, not a statistical estimate of real-world attacker success.
 
+**Protocol amendment before the complete adversarial run:** add one explicit unsupported-signature-algorithm case because verifier requirements call it out separately from unsupported schema. The frozen set is now 14 rejection cases plus one key-compromise trust-boundary demonstration. No thresholds or prior case definitions changed, and no complete-suite outcomes were used to make this amendment.
+
 ## Questions and success criteria
 
 1. Does a valid portable bundle verify using only its files, Python, the pinned Ed25519 library, and separately supplied trust files, without starting VEYRA’s dashboard?
@@ -12,7 +14,7 @@ Pass means a valid bundle succeeds and all applicable modified/unsupported/tampe
 
 ## Frozen attack fixtures
 
-Use deterministic temporary keys and one fixed local Experiment 011 demo ledger fixture. Cases: (1) change latency; (2) change provider; (3) change alert reason; (4) delete an interior record; (5) reorder records; (6) duplicate a record; (7) replace signature; (8) substitute untrusted public key; (9) truncate the ledger/bundle; (10) provide an older valid bundle against a newer separately trusted checkpoint; (11) corrupt checkpoint; (12) unsupported schema; (13) malformed/noncanonical serialized record. Case (14) creates a second valid history with a test-only signing key to demonstrate that a stolen signing key can authorize fabricated content unless the verifier pins a prior independent checkpoint. Total: 13 expected rejections and one documented trust-boundary demonstration; no claims are generalized beyond these fixtures.
+Use deterministic temporary keys and one fixed local Experiment 011 demo ledger fixture. Rejection cases: (1) change latency; (2) change provider; (3) change alert reason; (4) delete an interior record; (5) reorder records; (6) duplicate a record; (7) replace signature; (8) substitute untrusted public key; (9) truncate the ledger/bundle; (10) provide an older valid bundle against a newer separately trusted checkpoint; (11) corrupt checkpoint; (12) unsupported schema; (13) malformed/noncanonical serialized record; (14) unsupported signature algorithm. Case (15) uses the signing key to produce a second internally valid history and demonstrates that it verifies without an independent checkpoint but is rejected against the prior external checkpoint. Total: 14 expected rejections and one documented trust-boundary demonstration; no claims are generalized beyond these fixtures.
 
 ## Measurements
 
