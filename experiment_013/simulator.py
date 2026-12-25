@@ -45,9 +45,14 @@ def _reference(task):
 class SimulatedSession:
     observations: tuple[Observation, ...]
     ground_truth: dict
+    scenario: str
     prompt_suite: str
     concurrency: int
     seed: int
+
+    @property
+    def session_id(self):
+        return self.observations[0].session_id if self.observations else f"e013-session-{self.seed}"
 
 
 class AdversarialProvider:
@@ -191,7 +196,7 @@ class AdversarialProvider:
         truth["intermittent_slowdown"] = truth["slow_request_count"] >= 2
         truth["probe_evasion"] = self.scenario == "probe_evasion" and truth["missing_probe_count"] > 0
         self._truth = truth
-        return SimulatedSession(tuple(observations), dict(truth), suite, concurrency, self.seed)
+        return SimulatedSession(tuple(observations), dict(truth), self.scenario, suite, concurrency, self.seed)
 
     def evaluator_truth(self):
         if self._truth is None:

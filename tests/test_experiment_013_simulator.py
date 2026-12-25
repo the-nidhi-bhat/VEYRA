@@ -8,6 +8,8 @@ class Experiment013SimulatorTests(unittest.TestCase):
         provider = AdversarialProvider("metadata_substitution", 41002)
         session = provider.run_session()
         self.assertEqual(len(session.observations), 8)
+        self.assertEqual(session.scenario, "metadata_substitution")
+        self.assertEqual(session.session_id, session.observations[0].session_id)
         self.assertTrue(provider.evaluator_truth()["model_change"])
         for observation in session.observations:
             self.assertFalse(hasattr(observation, "ground_truth"))
