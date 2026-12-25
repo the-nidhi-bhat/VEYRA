@@ -1,7 +1,7 @@
 # Security verification results
 
 **Run date:** 2026-12-26
-**Environment:** Existing `.venv-fresh-test` (Python 3.11, Windows); this pre-existing untracked environment was used in place and not modified intentionally. A separate fresh dependency installation was not available because the configured network proxy refused connections; see `RELEASE_VERIFICATION.md`.
+**Environment:** Existing `.venv-fresh-test` (Python 3.11, Windows); this pre-existing untracked environment was used in place and not modified intentionally. In a separate committed-source snapshot, a fresh venv was created but dependency installation failed because pip reported no available versions for pinned `cryptography==51.0.1`; see `RELEASE_VERIFICATION.md`.
 
 ## Executed checks
 
@@ -39,6 +39,6 @@ The passing existing suites exercised signed evidence and tamper handling, incor
 ## Blocked or not established
 
 - A fresh dependency vulnerability result is not established because the advisory service was unreachable. The previously reported `pip-audit` success is historical, not this run's result.
-- Fresh dependency installation from an isolated checkout is blocked by the configured network proxy; existing-environment test results do not establish clean-install reproducibility.
+- Fresh dependency installation from an isolated committed-source snapshot did not complete; existing-environment test results do not establish clean-install reproducibility.
 - No production-grade false-positive rate, exact-model identity, provider intent, or fraud determination is established by these software/security tests.
 - No live public provider was contacted. No external endpoint or paid API was used.
