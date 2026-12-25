@@ -11,3 +11,5 @@ monitoring_baseline.json
 experiment_010/benchmark_progress.json
 experiment_010/models/
 experiment_010/runtime/
+experiment_011/local_demo/
+experiment_011/benchmark_progress.local.json
