@@ -8,6 +8,7 @@ import json
 import re
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 from cryptography.hazmat.primitives import serialization
@@ -59,6 +60,10 @@ def _manifest_validate(manifest):
     timestamp = manifest["exported_at_utc"]
     if not isinstance(timestamp, str) or not TIMESTAMP_RE.fullmatch(timestamp):
         raise VerificationFailure("MANIFEST_INVALID", "export timestamp invalid")
+    try:
+        datetime.fromisoformat(timestamp[:-1] + "+00:00")
+    except ValueError as exc:
+        raise VerificationFailure("MANIFEST_INVALID", "export timestamp invalid") from exc
     schemas = manifest["source_ledger_schema_versions"]
     if not isinstance(schemas, list) or any(not _nonempty(item) for item in schemas) or schemas != sorted(set(schemas)):
         raise VerificationFailure("MANIFEST_INVALID", "source schema versions invalid")
@@ -133,7 +138,8 @@ def verify_bundle(bundle_path, trusted_key_path, trusted_checkpoint_path=None):
         raise VerificationFailure("CHAIN_INVALID", str(exc)) from exc
     except EvidenceFormatError as exc:
         message = str(exc)
-        code = "UNSUPPORTED_SCHEMA" if "unsupported" in message else "BUNDLE_FORMAT_INVALID"
+        code = ("UNSUPPORTED_ALGORITHM" if "algorithm" in message else
+                "UNSUPPORTED_SCHEMA" if "unsupported" in message else "BUNDLE_FORMAT_INVALID")
         raise VerificationFailure(code, message) from exc
     _manifest_validate(manifest)
 

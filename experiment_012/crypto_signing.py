@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import os
+from datetime import datetime
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
@@ -44,6 +45,10 @@ def _validate_checkpoint_payload(payload):
     timestamp = payload.get("signed_at_utc")
     if not isinstance(timestamp, str) or not TIMESTAMP_RE.fullmatch(timestamp):
         raise SigningError("invalid checkpoint UTC timestamp")
+    try:
+        datetime.fromisoformat(timestamp[:-1] + "+00:00")
+    except ValueError as exc:
+        raise SigningError("invalid checkpoint UTC timestamp") from exc
 
 
 def public_key_id(public_key):
