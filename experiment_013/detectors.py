@@ -224,11 +224,23 @@ def fixed_threshold_predictions(observations):
     valid = [item for item in observations if item.status_code == 200]
     total_over_one = [index for index, item in enumerate(observations, 1)
                       if item.status_code == 200 and item.total_latency_sec is not None and item.total_latency_sec > 1.0]
+    total_values = [item.total_latency_sec for item in valid if item.total_latency_sec is not None]
     ttfb_over_half = [index for index, item in enumerate(observations, 1)
                       if item.status_code == 200 and item.first_token_latency_sec is not None and item.first_token_latency_sec > 0.5]
+    throughputs = [item.throughput_tps for item in valid if item.throughput_tps is not None and item.task_id in TASK_BY_ID]
     quality_bad = []
     missing = []
+    rate_indexes = []
+    timeout_indexes = []
+    metadata_indexes = []
     for index, item in enumerate(observations, 1):
+        if ((item.observed_model and item.observed_model != item.declared_model) or
+                (item.observed_version and item.observed_version != item.declared_version)):
+            metadata_indexes.append(index)
+        if item.status_code == 429 or item.error_kind == "rate_limit":
+            rate_indexes.append(index)
+        if item.error_kind == "timeout":
+            timeout_indexes.append(index)
         if item.task_id not in TASK_BY_ID:
             continue
         if item.response_text is None or not item.response_text.strip():
@@ -238,17 +250,23 @@ def fixed_threshold_predictions(observations):
             if result.get("correctness") is False or result.get("format_compliance") is False or result.get("status") == "refusal":
                 quality_bad.append(index)
     return {
-        "fixed_1s_latency": len(total_over_one) >= 4,
+        "fixed_1s_latency": bool(total_values) and statistics.median(total_values) > 1.0,
         "two_over_1s": len(total_over_one) >= 2,
         "fixed_0_5s_ttfb": len(ttfb_over_half) >= 4,
+        "fixed_20_tps": bool(throughputs) and statistics.median(throughputs) < 20.0,
+        "metadata_mismatch": bool(metadata_indexes),
         "any_rate_limit": any(item.status_code == 429 or item.error_kind == "rate_limit" for item in observations),
         "any_timeout": any(item.error_kind == "timeout" for item in observations),
         "known_answer_failure": bool(quality_bad),
         "missing_probe_coverage": bool(missing),
         "fixed_threshold_delay": {
-            "fixed_1s_latency": total_over_one[3] if len(total_over_one) >= 4 else None,
+            "fixed_1s_latency": len(observations) if total_values and statistics.median(total_values) > 1.0 else None,
             "two_over_1s": total_over_one[1] if len(total_over_one) >= 2 else None,
             "fixed_0_5s_ttfb": ttfb_over_half[3] if len(ttfb_over_half) >= 4 else None,
+            "fixed_20_tps": len(observations) if throughputs and statistics.median(throughputs) < 20.0 else None,
+            "metadata_mismatch": metadata_indexes[0] if metadata_indexes else None,
+            "any_rate_limit": rate_indexes[0] if rate_indexes else None,
+            "any_timeout": timeout_indexes[0] if timeout_indexes else None,
             "known_answer_failure": quality_bad[0] if quality_bad else None,
             "missing_probe_coverage": missing[0] if missing else None,
         },
