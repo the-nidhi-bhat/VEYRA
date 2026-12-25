@@ -10,6 +10,7 @@ import math
 import os
 import socket
 import time
+import uuid
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -191,6 +192,8 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
 class HttpProviderAdapter(BaseProvider):
     """Configurable OpenAI-compatible HTTP adapter; default-deny until approved."""
 
+    supports_request_id = True
+
     def __init__(
         self,
         endpoint,
@@ -203,6 +206,10 @@ class HttpProviderAdapter(BaseProvider):
         request_builder=None,
         response_parser=None,
         provider_name="HttpProvider",
+        streaming=False,
+        max_retries=0,
+        retry_backoff_sec=0.1,
+        max_request_bytes=65_536,
     ):
         if not isinstance(endpoint, str) or not endpoint.strip():
             raise ValueError("endpoint must be an http(s) URL string")
@@ -229,6 +236,16 @@ class HttpProviderAdapter(BaseProvider):
         if max_response_bytes <= 0:
             raise ValueError("max_response_bytes must be a positive integer")
 
+        if isinstance(max_request_bytes, bool) or not isinstance(max_request_bytes, int) or max_request_bytes < 1:
+            raise ValueError("max_request_bytes must be a positive integer")
+        if isinstance(max_retries, bool) or not isinstance(max_retries, int) or not 0 <= max_retries <= 3:
+            raise ValueError("max_retries must be an integer between 0 and 3")
+        if isinstance(retry_backoff_sec, bool) or not isinstance(retry_backoff_sec, (int, float)):
+            raise ValueError("retry_backoff_sec must be finite and between 0 and 2 seconds")
+        retry_backoff = float(retry_backoff_sec)
+        if not math.isfinite(retry_backoff) or not 0 <= retry_backoff <= 2:
+            raise ValueError("retry_backoff_sec must be finite and between 0 and 2 seconds")
+
         if api_key_env is not None:
             if not isinstance(api_key_env, str) or not api_key_env.strip():
                 raise ValueError("api_key_env must be a non-empty string or None")
@@ -249,15 +266,64 @@ class HttpProviderAdapter(BaseProvider):
         self.request_builder = request_builder
         self.response_parser = response_parser
         self.provider_name = str(provider_name) if provider_name else "HttpProvider"
+        self.streaming = bool(streaming)
+        self.max_retries = max_retries
+        self.retry_backoff_sec = retry_backoff
+        self.max_request_bytes = max_request_bytes
 
     def _timeout_error(self) -> ProviderError:
         return ProviderError(
             "timeout", "Request timed out after %s seconds" % self.timeout_sec
         )
 
-    def generate(self, prompt: str, model_name=None) -> dict:
+    def _read_sse(self, response, started):
+        chunks = []
+        total = 0
+        first_token = None
+        usage = None
+        while True:
+            line = response.readline(self.max_response_bytes + 1 - total)
+            if not line:
+                break
+            total += len(line)
+            if total > self.max_response_bytes:
+                raise ProviderError("response_too_large", "Provider stream exceeded its byte limit.")
+            try:
+                text = line.decode("utf-8").strip()
+            except UnicodeDecodeError:
+                raise ProviderError("invalid_response", "Provider stream was not valid UTF-8.") from None
+            if not text or text.startswith(":") or not text.startswith("data:"):
+                continue
+            payload = text[5:].strip()
+            if payload == "[DONE]":
+                break
+            try:
+                event = json.loads(payload)
+                choices = event.get("choices") if isinstance(event, dict) else None
+                choice = choices[0] if isinstance(choices, list) and choices else {}
+                delta = choice.get("delta") if isinstance(choice, dict) else None
+                content = delta.get("content") if isinstance(delta, dict) else None
+                if content is not None and not isinstance(content, str):
+                    raise ValueError("stream content is not text")
+            except (json.JSONDecodeError, TypeError, ValueError, IndexError, AttributeError):
+                raise ProviderError("invalid_response", "Provider stream did not match the expected event schema.") from None
+            if content:
+                if first_token is None:
+                    first_token = max(0.0, time.perf_counter() - started)
+                chunks.append(content)
+            if isinstance(event, dict) and isinstance(event.get("usage"), dict):
+                usage = event["usage"]
+        return "".join(chunks), usage, first_token
+
+    def generate(self, prompt: str, model_name=None, request_id=None) -> dict:
         if not self.approved:
             raise ProviderError("approval_required", HTTP_APPROVAL_MESSAGE)
+
+        if request_id is None:
+            request_id = uuid.uuid4().hex
+        if (not isinstance(request_id, str) or not request_id or len(request_id) > 128 or
+                any(ord(char) < 33 or ord(char) > 126 for char in request_id)):
+            raise ProviderError("invalid_request", "Request correlation ID is invalid.")
 
         model = model_name or self.model_name or "unspecified"
 
@@ -289,13 +355,21 @@ class HttpProviderAdapter(BaseProvider):
                     "messages": [{"role": "user", "content": prompt}],
                     "temperature": 0,
                 }
+                if self.streaming:
+                    payload["stream"] = True
                 request_headers = {"Content-Type": "application/json"}
                 request_headers.update(self.headers)
+            if self.streaming and self.request_builder is not None:
+                payload.setdefault("stream", True)
+            if not any(str(key).lower() == "x-request-id" for key in request_headers):
+                request_headers["X-Request-ID"] = request_id
             if secret and not any(
                 str(key).lower() == "authorization" for key in request_headers
             ):
                 request_headers["Authorization"] = "Bearer " + secret
             body = json.dumps(payload).encode("utf-8")
+            if len(body) > self.max_request_bytes:
+                raise ProviderError("request_too_large", "Provider request exceeded the configured byte limit.")
         except ProviderError as exc:
             raise ProviderError(
                 exc.kind, _sanitize_text(exc.message, secrets), exc.status_code
@@ -310,92 +384,91 @@ class HttpProviderAdapter(BaseProvider):
         )
         opener = urllib.request.build_opener(_NoRedirectHandler())
         start_time = time.perf_counter()
-        try:
-            with opener.open(request, timeout=self.timeout_sec) as response:
-                raw = response.read(self.max_response_bytes + 1)
-        except ProviderError:
-            raise
-        except urllib.error.HTTPError as exc:
-            code = exc.code
+        response = None
+        retries_used = 0
+        for attempt in range(self.max_retries + 1):
             try:
-                exc.close()
-            except Exception:
-                pass
-            raise ProviderError(
-                "http_error", "HTTP %s from provider" % code, status_code=code
-            ) from None
-        except urllib.error.URLError as exc:
-            reason = exc.reason
-            reason_text = str(reason)
-            if (
-                isinstance(reason, (socket.timeout, TimeoutError))
-                or "timed out" in reason_text.lower()
-                or "timeout" in reason_text.lower()
-            ):
+                response = opener.open(request, timeout=self.timeout_sec)
+                break
+            except urllib.error.HTTPError as exc:
+                code = exc.code
+                try:
+                    exc.close()
+                except OSError:
+                    pass
+                if (code == 429 or 500 <= code <= 599) and attempt < self.max_retries:
+                    retries_used += 1
+                    time.sleep(min(self.retry_backoff_sec * (2 ** attempt), 2.0))
+                    continue
+                kind = "rate_limit" if code == 429 else "http_error"
+                message = "Provider rate limit (HTTP 429)" if code == 429 else "HTTP %s from provider" % code
+                raise ProviderError(kind, message, status_code=code) from None
+            except urllib.error.URLError as exc:
+                reason = exc.reason
+                reason_text = str(reason)
+                timed_out = (isinstance(reason, (socket.timeout, TimeoutError)) or
+                             "timed out" in reason_text.lower() or "timeout" in reason_text.lower())
+                if attempt < self.max_retries:
+                    retries_used += 1
+                    time.sleep(min(self.retry_backoff_sec * (2 ** attempt), 2.0))
+                    continue
+                if timed_out:
+                    raise self._timeout_error() from None
+                detail = _sanitize_text(reason_text, secrets)
+                message = "Network error contacting provider" + (": " + detail if detail else "")
+                raise ProviderError("network_error", message) from None
+            except (socket.timeout, TimeoutError):
+                if attempt < self.max_retries:
+                    retries_used += 1
+                    time.sleep(min(self.retry_backoff_sec * (2 ** attempt), 2.0))
+                    continue
                 raise self._timeout_error() from None
-            detail = _sanitize_text(reason_text, secrets)
-            message = (
-                "Network error contacting provider: " + detail
-                if detail
-                else "Network error contacting provider"
-            )
-            raise ProviderError("network_error", message) from None
-        except (socket.timeout, TimeoutError):
-            raise self._timeout_error() from None
-        except Exception as exc:
-            exc_text = str(exc)
-            if "timed out" in exc_text.lower() or "timeout" in exc_text.lower():
-                raise self._timeout_error() from None
-            detail = _sanitize_text(
-                "%s: %s" % (type(exc).__name__, exc_text), secrets
-            )
-            raise ProviderError(
-                "network_error", "Network error contacting provider: " + detail
-            ) from None
-        elapsed = max(0.0, time.perf_counter() - start_time)
+            except OSError as exc:
+                detail = _sanitize_text("%s: %s" % (type(exc).__name__, exc), secrets)
+                raise ProviderError("network_error", "Network error contacting provider: " + detail) from None
 
-        if len(raw) > self.max_response_bytes:
-            raise ProviderError(
-                "response_too_large",
-                "Provider response exceeded the %d-byte limit." % self.max_response_bytes,
-            )
-        try:
-            response_body = raw.decode("utf-8")
-        except UnicodeDecodeError:
-            raise ProviderError(
-                "invalid_response", "Provider response was not valid UTF-8."
-            ) from None
-        try:
-            data = json.loads(response_body)
-        except (json.JSONDecodeError, ValueError):
-            raise ProviderError(
-                "invalid_response", "Provider response was not valid JSON."
-            ) from None
-        if not isinstance(data, dict):
-            raise ProviderError(
-                "invalid_response", "Provider response JSON must be an object."
-            )
-
-        try:
-            if self.response_parser is not None:
-                response_text = self.response_parser(data)
+        if response is None:
+            raise ProviderError("network_error", "Provider request did not produce a response.")
+        first_token = None
+        stream_usage = None
+        provider_request_id = None
+        with response:
+            status_code = response.getcode()
+            provider_request_id = response.headers.get("X-Request-ID")
+            if self.streaming and response.headers.get_content_type() == "text/event-stream":
+                response_text, stream_usage, first_token = self._read_sse(response, start_time)
+                data = {}
             else:
-                response_text = data["choices"][0]["message"]["content"]
-        except ProviderError as exc:
-            raise ProviderError(
-                exc.kind, _sanitize_text(exc.message, secrets), exc.status_code
-            ) from None
-        except (KeyError, TypeError, IndexError, AttributeError, ValueError):
-            raise ProviderError(
-                "invalid_response",
-                "Provider response did not match the expected response schema.",
-            ) from None
-        if not isinstance(response_text, str):
-            raise ProviderError(
-                "invalid_response", "Provider response content was not a string."
-            )
+                raw = response.read(self.max_response_bytes + 1)
+                if len(raw) > self.max_response_bytes:
+                    raise ProviderError(
+                        "response_too_large",
+                        "Provider response exceeded the %d-byte limit." % self.max_response_bytes,
+                    )
+                try:
+                    response_body = raw.decode("utf-8")
+                except UnicodeDecodeError:
+                    raise ProviderError("invalid_response", "Provider response was not valid UTF-8.") from None
+                try:
+                    data = json.loads(response_body)
+                except (json.JSONDecodeError, ValueError):
+                    raise ProviderError("invalid_response", "Provider response was not valid JSON.") from None
+                if not isinstance(data, dict):
+                    raise ProviderError("invalid_response", "Provider response JSON must be an object.")
+                try:
+                    if self.response_parser is not None:
+                        response_text = self.response_parser(data)
+                    else:
+                        response_text = data["choices"][0]["message"]["content"]
+                except ProviderError as exc:
+                    raise ProviderError(exc.kind, _sanitize_text(exc.message, secrets), exc.status_code) from None
+                except (KeyError, TypeError, IndexError, AttributeError, ValueError):
+                    raise ProviderError("invalid_response", "Provider response did not match the expected response schema.") from None
+                if not isinstance(response_text, str):
+                    raise ProviderError("invalid_response", "Provider response content was not a string.")
 
-        usage = data.get("usage")
+        elapsed = max(0.0, time.perf_counter() - start_time)
+        usage = stream_usage or (data.get("usage") if isinstance(data, dict) else None)
         total_tokens = usage.get("total_tokens") if isinstance(usage, dict) else None
         if isinstance(total_tokens, bool) or not isinstance(total_tokens, int):
             total_tokens = len(response_text.split())
@@ -403,7 +476,15 @@ class HttpProviderAdapter(BaseProvider):
         return {
             "provider_name": self.provider_name,
             "model": model,
+            "provider_reported_model": data.get("model") if isinstance(data, dict) and isinstance(data.get("model"), str) else None,
             "response_text": response_text,
             "latency_sec": elapsed,
             "tokens_used": int(total_tokens),
+            "token_count_source": "provider_usage" if isinstance(usage, dict) and isinstance(usage.get("total_tokens"), int) and not isinstance(usage.get("total_tokens"), bool) else "adapter_whitespace_estimate",
+            "status_code": status_code,
+            "request_id": request_id,
+            "provider_request_id": _sanitize_text(provider_request_id, limit=128) if provider_request_id else None,
+            "retry_count": retries_used,
+            "first_token_latency_sec": first_token,
+            "generation_duration_sec": max(0.0, elapsed - first_token) if first_token is not None else None,
         }

@@ -19,7 +19,7 @@ from experiment_012.evidence_format import (
 )
 
 
-EXPORTER_VERSION = "012.2"
+EXPORTER_VERSION = "014.1"
 _CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 
@@ -81,7 +81,7 @@ def _timestamp(value):
 def _source_details(record):
     details = record.get("details")
     if isinstance(details, dict):
-        for source_key in ("experiment_013", "experiment_011"):
+        for source_key in ("experiment_014", "experiment_013", "experiment_011"):
             source = details.get(source_key)
             if isinstance(source, dict):
                 return source
