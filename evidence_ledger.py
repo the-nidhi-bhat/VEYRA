@@ -1,5 +1,5 @@
 """Authenticated append-only JSONL ledger; local anchor must be independently protected."""
-import hashlib, hmac, json, os, secrets, tempfile, uuid
+import hashlib, hmac, json, os, secrets, tempfile, time, uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -46,7 +46,17 @@ class EvidenceLedger:
             os.chmod(temp, mode)
             with os.fdopen(fd, 'wb') as f:
                 f.write(data); f.flush(); os.fsync(f.fileno())
-            os.replace(temp, path)
+            for attempt in range(5):
+                try:
+                    os.replace(temp, path)
+                    break
+                except PermissionError as exc:
+                    # Windows scanners can briefly hold newly written files.
+                    # Retry only the known sharing/access-denied codes; all
+                    # other failures remain immediate and fail closed.
+                    if os.name != 'nt' or getattr(exc, 'winerror', None) not in (5, 32) or attempt == 4:
+                        raise
+                    time.sleep(0.02 * (attempt + 1))
         finally:
             if os.path.exists(temp): os.unlink(temp)
 
