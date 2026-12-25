@@ -67,7 +67,11 @@ def main():
     tracked = tracked_paths()
     selected = []
     excluded = []
+    output_relative = str(OUTPUT.relative_to(ROOT)).replace("\\", "/")
     for path in tracked:
+        if path.replace("\\", "/") == output_relative:
+            excluded.append({"path": path, "reason": "manifest cannot include its own hash"})
+            continue
         if path in EXCLUDED_TRACKED_FILES or any(path.startswith(prefix) for prefix in EXCLUDED_TRACKED_PREFIXES):
             excluded.append({"path": path, "reason": "unreviewed historical failure export; retained in working repository"})
             continue
@@ -93,7 +97,6 @@ def main():
                                  capture_output=True, text=True).stdout.splitlines())
     untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "-z"],
                                cwd=ROOT, check=True, capture_output=True).stdout.decode("utf-8").split("\0")
-    output_relative = str(OUTPUT.relative_to(ROOT)).replace("\\", "/")
     changed.update(
         path for path in untracked if path and path != output_relative
         and not path.replace("\\", "/").startswith("experiment_011/failures/")
