@@ -16,7 +16,7 @@ An inference service can change because of a model update, quantization, samplin
 - One loopback application with overview, provider monitoring, anomaly investigation, evidence center, and a reproducible synthetic judge demo.
 - Local authenticated ledger verification, Ed25519-signed privacy-filtered export, offline bundle verification, and an altered-copy check.
 - Experiment 013 matched telemetry simulator, with ground truth held outside the detector result until the judge requests its reveal.
-- Windows PowerShell launch and setup scripts; no paid API, model download, Docker, or cloud service is needed for the default demo.
+- Windows PowerShell launch and setup scripts; no paid API, model download, Docker, or cloud service is needed for the default demo. A first-time dependency installation still needs an approved package source unless the pinned dependency is already present.
 
 The default application uses temporary local demo storage. Its synthetic calibration does not apply to an external provider. External calls are disabled unless the process is deliberately started with `-AllowExternal`, a compatible URL is configured, and the user confirms each request or 20-request calibration in the UI.
 
@@ -50,6 +50,12 @@ To prepare the development environment and run the tests:
 .\setup.ps1
 ```
 
+For persistent local evidence, choose a data directory whose Windows ACL you have reviewed and pass it to the launcher. The default remains temporary demo storage:
+
+```powershell
+.\start_veyra.ps1 -DataDir (Join-Path $env:LOCALAPPDATA 'VEYRA\data')
+```
+
 For manual startup after setup:
 
 ```powershell
@@ -60,7 +66,7 @@ The server rejects non-loopback binds. Do not place it behind a public proxy or 
 
 ## Judge demo
 
-1. Open **Provider monitoring**, leave **Local synthetic provider** selected, and run the normal control. The UI records measured timing and the available quality result.
+1. Open **Provider monitoring**, leave **Local synthetic provider** selected, and use the exact known-answer probe prompt `Explain what photosynthesis is in two or three sentences.` Run the normal control. The UI records measured timing and an evaluated quality result. Arbitrary prompts may correctly be marked unevaluated.
 2. Run another local observation with a changed claimed model or a degraded local mode. Inspect the result and its explanation under **Anomaly investigation**. An alert may not be emitted for every change.
 3. Open **Judge demo** and run `honest_provider` as a negative control, then choose a scenario or use **Randomize behavior**. The simulator uses a fixed seed per run when one is provided; detector input does not include the evaluator label.
 4. Review the returned observations, detector statuses, and explanation. Ground truth is revealed only after pressing its button.
@@ -126,6 +132,6 @@ Experiment 010 model weights and inference runtime are excluded from the reposit
 
 ## Security and roadmap
 
-The app binds to loopback, bounds JSON bodies, rejects unexpected routes and artifacts, uses restrictive browser response headers, avoids rendering user data through HTML, verifies the ledger before showing persisted records, and keeps private signing keys out of API responses. These protections reduce risk; they do not certify the application as secure against a privileged local attacker or malicious provider.
+The app binds to loopback, bounds JSON bodies and concurrent handlers, times out idle request sockets, rejects unexpected routes and artifacts, uses restrictive browser response headers, avoids rendering user data through HTML, verifies the ledger before showing persisted records, and keeps private signing keys out of API responses. These protections reduce risk; they do not certify the application as secure against a privileged local attacker or malicious provider.
 
-Experiment 014’s reports in [`experiment_014/`](experiment_014/) cover the integration audit, implementation plan, security review, performance, validation, installation, judge runbook, limitations, and final release status. Future work should use authorized representative provider sessions, independently held checkpoints, and separate calibration/evaluation clusters before making broader claims.
+The [project summary](submission/PROJECT_SUMMARY.md), [scientific evaluation summary](docs/EVALUATION.md), [architecture](docs/ARCHITECTURE.md), [security audit](docs/SECURITY_AUDIT.md), and [release verification](docs/RELEASE_VERIFICATION.md) explain the evidence and current acceptance gates. The detailed [judge demo runbook](experiment_014/judge_demo_runbook.md) and [limitations](experiment_014/limitations.md) remain the operational references. Future work should use authorized representative provider sessions, independently held checkpoints, and separate calibration/evaluation clusters before making broader claims.

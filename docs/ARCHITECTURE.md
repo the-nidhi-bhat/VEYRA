@@ -1,4 +1,14 @@
-# Experiment 008 architecture and verification
+# VEYRA architecture and verification
+
+## Integrated local application
+
+The Windows demonstration starts `veyra_app.py`, a loopback-only HTTP server that serves `static/` and routes bounded JSON requests to `VeyraApplication` in `app_service.py`. The service selects a deterministic local mock by default; an OpenAI-compatible adapter is available only after startup opt-in and per-operation confirmation. `MonitoringPipeline` records observed telemetry and rule explanations in the authenticated local ledger. The Experiment 013 synthetic judge path is a separate simulator input; its evaluator labels remain server-side until an explicit reveal action.
+
+The server limits request bodies to 8,192 bytes, concurrent handler threads to eight, and idle request socket operations to ten seconds. At capacity it returns HTTP 503 with `Retry-After: 1`; incomplete request bodies receive HTTP 408. These bounds reduce resource exhaustion but do not impose an execution deadline on a provider operation already running inside a handler. The supported boundary remains one local user on loopback.
+
+Evidence export reads a verified ledger snapshot, sanitizes fields, creates an Ed25519-signed checkpoint and portable bundle, then invokes the independent verifier before reporting success. The verifier checks canonical encoding, record order and hashes, trusted signer identity, and checkpoint consistency. A separately obtained checkpoint is needed to establish freshness against rollback. This verifies bundle integrity under supplied trust inputs, not provider truth or exact model identity.
+
+## Experiment 008 architecture and verification
 
 `MonitoringPipeline` coordinates provider calls, behavioral heuristics, a demo-calibrated latency baseline, deterministic quality probes, and `AlertEngine`. Every observation and its alert evidence is appended to the authenticated JSONL ledger. The dashboard reads that ledger on every request and reports the live integrity result; it never invents a healthy or verified state.
 
