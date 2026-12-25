@@ -78,6 +78,8 @@ class MonitoringPipeline:
         evaluation_role="monitored",
         store_previews=None,
         configuration_id=None,
+        previous_configuration_id=None,
+        provider_id=None,
     ) -> dict:
         if configuration_id is not None and (
             not isinstance(configuration_id, str) or not configuration_id or len(configuration_id) > 128
@@ -220,6 +222,7 @@ class MonitoringPipeline:
             telemetry = {
                 "event_id": observation_id,
                 "provider": provider_label,
+                "provider_id": provider_id or provider_label,
                 "declared_model": model_label,
                 "declared_version": None,
                 "observed_model": provider_data.get("provider_reported_model") or provider_data.get("model"),
@@ -258,6 +261,19 @@ class MonitoringPipeline:
                     "model_change_evidence": {"status": "insufficient evidence"},
                     "note": "Single-request product observation; exact model identity is not established.",
                 },
+                "configuration_change_evidence": {
+                    "changed": previous_configuration_id is not None and previous_configuration_id != configuration_id,
+                    "previous_configuration_id": previous_configuration_id,
+                    "current_configuration_id": configuration_id,
+                    "status": (
+                        "configuration change observed"
+                        if previous_configuration_id is not None and previous_configuration_id != configuration_id
+                        else "no prior configuration baseline"
+                        if previous_configuration_id is None
+                        else "configuration unchanged"
+                    ),
+                    "recalibration_required": previous_configuration_id is not None and previous_configuration_id != configuration_id,
+                },
             }
         if effective_previews:
             prompt_text = "" if prompt is None else str(prompt)
@@ -294,6 +310,7 @@ class MonitoringPipeline:
             "source": source,
             "mode": mode,
             "probe_id": quality_result.get("probe_id"),
+            "response_text": response_text,
         }
 
     def calibrate_baseline(
@@ -305,6 +322,8 @@ class MonitoringPipeline:
         persist_path="monitoring_baseline.json",
         source="synthetic",
         force=False,
+        configuration_id=None,
+        provider_id=None,
     ) -> dict:
         """Calibrate a demo baseline from normal synthetic observations only.
 
@@ -340,6 +359,8 @@ class MonitoringPipeline:
                     probe_id="factual_photosynthesis",
                     mode="normal",
                     evaluation_role="baseline",
+                    configuration_id=configuration_id,
+                    provider_id=provider_id,
                 )
                 if outcome.get("error") is not None:
                     continue

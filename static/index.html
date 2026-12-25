@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>VEYRA — Inference Integrity Monitor</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="VEYRA overview">
+      <span class="brand-mark" aria-hidden="true">V</span>
+      <span><strong>VEYRA</strong><small>The Truth Behind Every Token</small></span>
+    </a>
+    <div class="top-meta"><span class="local-pill"><span class="dot"></span> LOCAL · LOOPBACK</span><span class="version">EXPERIMENT 014 · RC</span></div>
+  </header>
+
+  <div class="app-frame">
+    <aside class="sidebar" aria-label="Application sections">
+      <p class="side-label">WORKSPACE</p>
+      <nav class="nav-list" role="tablist" aria-label="VEYRA workspace">
+        <button class="nav-button active" role="tab" aria-selected="true" aria-controls="overview" data-panel="overview"><span class="nav-icon" aria-hidden="true">◫</span>Overview</button>
+        <button class="nav-button" role="tab" aria-selected="false" aria-controls="monitoring" data-panel="monitoring"><span class="nav-icon" aria-hidden="true">⌁</span>Provider monitoring</button>
+        <button class="nav-button" role="tab" aria-selected="false" aria-controls="investigation" data-panel="investigation"><span class="nav-icon" aria-hidden="true">◎</span>Anomaly investigation</button>
+        <button class="nav-button" role="tab" aria-selected="false" aria-controls="evidence" data-panel="evidence"><span class="nav-icon" aria-hidden="true">◇</span>Evidence center</button>
+        <button class="nav-button" role="tab" aria-selected="false" aria-controls="judge-demo" data-panel="judge-demo"><span class="nav-icon" aria-hidden="true">▣</span>Judge demo</button>
+      </nav>
+      <div class="sidebar-note"><span class="eyebrow">TRUST BOUNDARY</span><p>Provider labels are reported metadata. Behavioral signals do not prove exact model identity or fraud.</p></div>
+    </aside>
+
+    <main id="main" class="content">
+      <div class="page-heading">
+        <div><p class="eyebrow">INFERENCE OBSERVABILITY · LOCAL WORKSPACE</p><h1 id="page-title">Overview</h1><p class="page-subtitle">See what the client observed, what VEYRA measured, and what the evidence can support.</p></div>
+        <button id="refresh-status" class="button quiet" type="button">Refresh status</button>
+      </div>
+      <p id="global-status" class="live-status" role="status" aria-live="polite">Loading verified local status…</p>
+
+      <section id="overview" class="panel-section" role="tabpanel" aria-labelledby="page-title">
+        <div class="stat-grid">
+          <article class="stat-card"><span class="stat-label">LEDGER STATUS</span><strong id="ledger-state">—</strong><small id="ledger-note">Checking local chain</small></article>
+          <article class="stat-card"><span class="stat-label">OBSERVATIONS</span><strong id="observation-count">—</strong><small>Persisted local records</small></article>
+          <article class="stat-card"><span class="stat-label">RECENT ALERTS</span><strong id="alert-count">—</strong><small>From verified records</small></article>
+          <article class="stat-card"><span class="stat-label">LAST OBSERVATION</span><strong id="last-observation">—</strong><small>Local application time</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="card"><div class="section-head"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Provider observations</h2></div><button class="text-button" data-go="monitoring" type="button">Run a check <span aria-hidden="true">→</span></button></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Provider / model</th><th>Latency</th><th>Status</th><th>Signals</th></tr></thead><tbody id="recent-observations"><tr><td colspan="5" class="empty-cell">No persisted observations yet.</td></tr></tbody></table></div></article>
+          <article class="card"><p class="eyebrow">SYSTEM READINESS</p><h2>Monitoring profiles</h2><ul id="provider-readiness" class="readiness-list"><li>Loading provider profiles…</li></ul><div class="callout neutral"><strong>Calibration stays scoped</strong><p>Latency baselines apply only to the provider and configuration used to collect them.</p></div></article>
+        </div>
+      </section>
+
+      <section id="monitoring" class="panel-section" role="tabpanel" hidden>
+        <div class="content-grid monitoring-grid">
+          <article class="card form-card"><p class="eyebrow">REQUEST OBSERVATION</p><h2>Monitor one inference request</h2><p class="muted">The local mock is free and synthetic. External-compatible requests stay disabled unless the server was explicitly started with <code>--allow-external</code>.</p>
+            <label for="provider-select">Provider</label><select id="provider-select"><option value="mock">Local synthetic provider</option></select>
+            <label for="model-name">Claimed model</label><input id="model-name" maxlength="128" value="DEMO-MOCK" autocomplete="off">
+            <label for="mode-select">Local provider behavior</label><select id="mode-select"><option value="normal">Normal control</option><option value="degraded_behavior">Behavior degradation</option><option value="throttled">Latency increase</option><option value="degraded_quality">Quality degradation</option><option value="combined_degradation">Mixed degradation</option><option value="provider_error">Provider failure</option></select>
+            <label for="prompt-input">Prompt <span class="label-note">up to 4,000 characters</span></label><textarea id="prompt-input" maxlength="4000" rows="5">Explain photosynthesis in one concise paragraph.</textarea>
+            <div class="button-row"><button id="run-monitor" class="button primary" type="button">Run observation</button><button id="calibrate-provider" class="button quiet" type="button">Calibrate this profile</button></div>
+            <p class="fine-print">Calibration runs 20 known-answer observations for the selected configuration. A real endpoint can incur provider charges; the UI asks before sending.</p>
+          </article>
+          <article class="card result-card"><p class="eyebrow">LATEST RESULT</p><h2 id="monitor-result-title">No request run</h2><div id="monitor-result" class="result-content"><p class="muted">Run an observation to see provider metadata, measured timing, quality status, and explainable alerts.</p></div></article>
+        </div>
+      </section>
+
+      <section id="investigation" class="panel-section" role="tabpanel" hidden>
+        <article class="card"><div class="section-head"><div><p class="eyebrow">ALERT REVIEW</p><h2>Evidence behind each signal</h2></div><span class="badge neutral">Provider-visible telemetry</span></div><p class="muted">An alert points to a measured rule and supporting observation. It is evidence of a service behavior difference, not proof of substitution or intent.</p><div id="alert-list" class="alert-list"><p class="empty-cell">No verified alerts to investigate.</p></div></article>
+        <article class="card"><p class="eyebrow">OBSERVATION HISTORY</p><h2>Recent request measurements</h2><div class="table-wrap"><table><thead><tr><th>Request ID</th><th>Provider</th><th>TTFB</th><th>Total</th><th>Tokens</th><th>Throughput</th><th>Status / error</th><th>Configuration</th></tr></thead><tbody id="investigation-observations"><tr><td colspan="8" class="empty-cell">No verified observations.</td></tr></tbody></table></div></article>
+      </section>
+
+      <section id="evidence" class="panel-section" role="tabpanel" hidden>
+        <div class="content-grid">
+          <article class="card"><p class="eyebrow">LOCAL CHAIN</p><h2>Ledger verification</h2><div id="evidence-status" class="verification-box">Waiting for status check.</div><p class="muted">The application creates a separate temporary demo ledger by default. A local HMAC chain and adjacent anchor are not independently trusted against a privileged local attacker.</p><button id="export-evidence" class="button primary" type="button">Sign and export evidence</button></article>
+          <article class="card"><p class="eyebrow">PORTABLE PROOF</p><h2>Verify and tamper-test</h2><p class="muted">The export is privacy-filtered. A fresh Ed25519 key stays in process memory; only its public key and signed checkpoint are downloadable.</p><div id="export-result" class="result-content"><p class="empty-cell">Export a verified ledger to create a bundle.</p></div><div class="button-row"><button id="verify-export" class="button quiet" type="button" disabled>Verify original bundle</button><button id="tamper-export" class="button danger" type="button" disabled>Test altered copy</button></div></article>
+        </div>
+        <article class="card"><p class="eyebrow">INDEPENDENT VERIFIER</p><h2>Offline verification</h2><p>Use the supplied public key and checkpoint with the standalone verifier. The dashboard does not need to remain open.</p><pre class="command-block">python verify_evidence.py --bundle .\demo-output\evidence-bundle --trusted-key .\trusted-public.pem --checkpoint .\independent-checkpoint.json</pre><p class="fine-print">A valid signature proves bundle integrity under the trusted key. It does not prove that provider metadata or observations are truthful.</p></article>
+      </section>
+
+      <section id="judge-demo" class="panel-section" role="tabpanel" hidden>
+        <div class="card"><div class="section-head"><div><p class="eyebrow">REPRODUCIBLE SIMULATOR</p><h2>Choose or randomize hidden behavior</h2></div><span class="badge warning">Synthetic only</span></div><p class="muted">Ground truth is stored separately and withheld from the detector. Choose one scenario or let the simulator randomize it.</p><div class="demo-controls"><label for="scenario-select">Scenario</label><select id="scenario-select"><option value="honest_provider">Honest provider</option></select><button id="run-scenario" class="button primary" type="button">Run selected</button><button id="run-random" class="button quiet" type="button">Randomize behavior</button></div></div>
+        <div id="demo-result" class="demo-result"><article class="card"><p class="muted">Run a scenario to see observations, detector explanations, and signed evidence.</p></article></div>
+      </section>
+      <footer class="footer"><span>VEYRA · Team Infinity ∞</span><span>Local research prototype · No identity attestation claim</span></footer>
+    </main>
+  </div>
+</body>
+</html>

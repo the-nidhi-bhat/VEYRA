@@ -476,7 +476,7 @@ class HttpProviderAdapter(BaseProvider):
         return {
             "provider_name": self.provider_name,
             "model": model,
-            "provider_reported_model": data.get("model") if isinstance(data, dict) and isinstance(data.get("model"), str) else None,
+            "provider_reported_model": _sanitize_text(data.get("model"), limit=128) if isinstance(data, dict) and isinstance(data.get("model"), str) else None,
             "response_text": response_text,
             "latency_sec": elapsed,
             "tokens_used": int(total_tokens),

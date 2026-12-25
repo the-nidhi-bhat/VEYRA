@@ -1,0 +1,287 @@
+"use strict";
+
+const byId = (id) => document.getElementById(id);
+const state = { exportId: null, demoRunId: null, busy: false };
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  if (className) node.className = className;
+  return node;
+}
+
+function clear(node) {
+  while (node.firstChild) node.removeChild(node.firstChild);
+}
+
+async function api(path, body) {
+  const options = { method: body === undefined ? "GET" : "POST", headers: { Accept: "application/json" } };
+  if (body !== undefined) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+  const response = await fetch(path, options);
+  let payload;
+  try { payload = await response.json(); } catch (_) { payload = { error: "The local application returned an unreadable response." }; }
+  if (!response.ok) throw new Error(payload.error || `Request failed (${response.status}).`);
+  return payload;
+}
+
+function setStatus(message, bad = false) {
+  const node = byId("global-status");
+  node.textContent = message;
+  node.classList.toggle("error", bad);
+}
+
+function showError(target, error) {
+  clear(target);
+  target.append(element("p", error.message || "The request failed safely.", "error-text"));
+}
+
+function metric(label, value) {
+  const wrap = element("div", undefined, "metric");
+  wrap.append(element("span", label, "metric-label"), element("strong", value ?? "—"));
+  return wrap;
+}
+
+function cell(row, value) { row.append(element("td", value ?? "—")); }
+
+function renderRecent(records) {
+  const body = byId("recent-observations");
+  const detail = byId("investigation-observations");
+  clear(body); clear(detail);
+  if (!records.length) {
+    const empty = element("td", "No persisted observations yet.", "empty-cell"); empty.colSpan = 5;
+    const emptyRow = element("tr"); emptyRow.append(empty); body.append(emptyRow);
+    const emptyDetail = element("td", "No verified observations.", "empty-cell"); emptyDetail.colSpan = 8;
+    const emptyDetailRow = element("tr"); emptyDetailRow.append(emptyDetail); detail.append(emptyDetailRow);
+    return;
+  }
+  for (const item of records) {
+    const row = element("tr");
+    cell(row, item.timestamp_utc || "—");
+    cell(row, `${item.provider || "unknown"} / ${item.claimed_model || "unknown"}`);
+    cell(row, item.latency_sec == null ? "—" : `${Number(item.latency_sec).toFixed(3)} s`);
+    cell(row, item.status_code ?? item.error_kind ?? "—");
+    cell(row, (item.alerts || []).map((a) => a.rule_id || a.category || "signal").join(", ") || "None");
+    body.append(row);
+
+    const telemetry = item;
+    const detailRow = element("tr");
+    cell(detailRow, item.observation_id || "—"); cell(detailRow, item.provider || "—");
+    cell(detailRow, telemetry.first_token_latency_sec == null ? "—" : `${Number(telemetry.first_token_latency_sec).toFixed(3)} s`);
+    cell(detailRow, item.latency_sec == null ? "—" : `${Number(item.latency_sec).toFixed(3)} s`);
+    cell(detailRow, telemetry.output_tokens ?? "—"); cell(detailRow, telemetry.throughput_tps == null ? "—" : Number(telemetry.throughput_tps).toFixed(2));
+    cell(detailRow, item.status_code ?? item.error_kind ?? "—"); cell(detailRow, item.configuration_id ? item.configuration_id.slice(0, 12) : "—");
+    detail.append(detailRow);
+  }
+}
+
+function renderAlerts(alerts) {
+  const list = byId("alert-list"); clear(list);
+  if (!alerts || !alerts.length) { list.append(element("p", "No verified alerts to investigate.", "empty-cell")); return; }
+  for (const alert of alerts) {
+    const card = element("article", undefined, "alert-card");
+    card.append(element("strong", `${alert.severity || "signal"} · ${alert.rule_id || alert.category || "Observed event"}`));
+    card.append(element("p", alert.message || "A measured signal was recorded.")); list.append(card);
+  }
+}
+
+async function refreshStatus() {
+  try {
+    const data = await api("/api/status");
+    byId("ledger-state").textContent = data.verified ? "Verified" : "Unverified";
+    byId("ledger-state").className = data.verified ? "good-text" : "error-text";
+    byId("ledger-note").textContent = data.verification_note || "No verification details.";
+    byId("observation-count").textContent = data.observation_count ?? "Unavailable";
+    byId("alert-count").textContent = data.alert_count ?? "Unavailable";
+    byId("last-observation").textContent = data.recent?.[0]?.timestamp_utc || "None";
+    byId("evidence-status").textContent = data.verification_note || "No verification details.";
+    renderRecent(data.verified ? (data.recent || []) : []);
+    renderAlerts(data.verified ? (data.alerts || []) : []);
+    const readiness = byId("provider-readiness"); clear(readiness);
+    for (const provider of data.providers || []) {
+      const item = element("li");
+      item.append(element("span", provider.id === "mock" ? "Local synthetic provider" : "OpenAI-compatible endpoint"));
+      item.append(element("span", provider.calibrated ? "Calibrated" : "Not calibrated", provider.calibrated ? "badge good" : "badge neutral"));
+      readiness.append(item);
+    }
+    const select = byId("provider-select");
+    const current = select.value;
+    clear(select);
+    for (const provider of data.providers || []) if (provider.enabled) {
+      const option = element("option", provider.id === "mock" ? "Local synthetic provider" : "OpenAI-compatible endpoint");
+      option.value = provider.id; select.append(option);
+    }
+    if ([...select.options].some((o) => o.value === current)) select.value = current;
+    setStatus(data.verified ? "Local ledger verified · independent custody is not established." : "Ledger verification failed · persisted rows withheld.", !data.verified);
+  } catch (error) { setStatus(error.message, true); }
+}
+
+function showMonitorResult(result) {
+  const target = byId("monitor-result"); clear(target);
+  byId("monitor-result-title").textContent = result.error ? "Request completed with an error signal" : "Observation recorded";
+  const grid = element("div", undefined, "metric-grid");
+  grid.append(metric("Provider", result.provider_id), metric("Claimed model", result.claimed_model),
+    metric("Provider-reported model", result.observed_model || "Not reported"),
+    metric("Total latency", result.telemetry?.total_latency_sec == null ? "—" : `${Number(result.telemetry.total_latency_sec).toFixed(3)} s`),
+    metric("First token", result.telemetry?.first_token_latency_sec == null ? "—" : `${Number(result.telemetry.first_token_latency_sec).toFixed(3)} s`),
+    metric("Output tokens", result.telemetry?.output_tokens ?? "—"),
+    metric("Throughput", result.telemetry?.throughput_tps == null ? "—" : `${Number(result.telemetry.throughput_tps).toFixed(2)} tok/s`),
+    metric("Baseline", result.calibrated ? "Present" : "Not calibrated"));
+  target.append(grid);
+  if (result.configuration_change_evidence?.changed) target.append(element("p", "Configuration changed. Calibrate the new profile before interpreting baseline comparisons.", "warning-text"));
+  if (result.error) target.append(element("p", result.error.message || result.error.kind || "Provider error", "error-text"));
+  if (result.alerts?.length) {
+    const heading = element("h3", "Explainable alerts"); target.append(heading);
+    for (const alert of result.alerts) {
+      const item = element("article", undefined, "alert-card");
+      item.append(element("strong", `${alert.severity || "signal"} · ${alert.rule_id || alert.category || "Alert"}`));
+      item.append(element("p", alert.message || "Measured rule condition met.")); target.append(item);
+    }
+  } else target.append(element("p", "No alert was emitted for this observation.", "muted"));
+  if (result.response_text) {
+    target.append(element("h3", "Response preview · local display only"));
+    target.append(element("pre", result.response_text, "response-preview"));
+  }
+  refreshStatus();
+}
+
+function addDownloads(target, downloads) {
+  const links = element("div", undefined, "download-list");
+  for (const item of downloads || []) {
+    if (typeof item.url !== "string" || !item.url.startsWith("/artifacts/")) continue;
+    const link = element("a", item.label || "Download artifact", "download-link");
+    link.href = item.url; link.rel = "noopener"; links.append(link);
+  }
+  target.append(links);
+}
+
+function renderDemo(result) {
+  state.demoRunId = result.run_id;
+  const target = byId("demo-result"); clear(target);
+  const analysis = result.analysis || {};
+  const card = element("article", undefined, "card");
+  card.append(element("p", "DETECTOR ANALYSIS · Ground truth remains sealed", "eyebrow"));
+  card.append(element("h3", analysis.classification || "Analysis complete"));
+  card.append(element("p", analysis.summary || analysis.reason || "The detector returned an analysis."));
+  const signals = analysis.predictions || analysis.signals || {};
+  const list = element("ul", undefined, "signal-list");
+  for (const [name, value] of Object.entries(signals)) list.append(element("li", `${name.replaceAll("_", " ")}: ${value ? "signal" : "no signal"}`));
+  card.append(list);
+  card.append(element("p", `Valid bundle verification: ${result.valid_verification?.verified ? "passed" : "failed or unavailable"}. Altered copy: ${result.tampered_verification?.verified === false ? `rejected (${result.tampered_verification.code || "verification failure"})` : "not confirmed rejected"}.`));
+  const summary = element("p", `Prompt cluster: ${(result.prompt_suite || []).length} prompts · concurrency: ${result.concurrency ?? "—"} · run: ${result.run_id}`);
+  card.append(summary);
+  const button = element("button", "Reveal simulator ground truth", "button quiet"); button.type = "button";
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try {
+      const truth = await api("/api/demo/reveal", { run_id: result.run_id });
+      const truthBox = element("pre", JSON.stringify(truth, null, 2), "response-preview");
+      button.replaceWith(truthBox);
+    } catch (error) { button.disabled = false; setStatus(error.message, true); }
+  });
+  card.append(button);
+  const table = element("div", undefined, "table-wrap");
+  const htmlTable = element("table");
+  const head = element("thead"); const headRow = element("tr");
+  for (const label of ["Prompt", "Latency", "Status", "Signals"]) headRow.append(element("th", label));
+  head.append(headRow); htmlTable.append(head);
+  const body = element("tbody");
+  for (const observation of result.observations || []) {
+    const row = element("tr"); cell(row, observation.prompt_id || observation.probe_id || "Prompt");
+    cell(row, observation.latency_sec == null ? "—" : `${Number(observation.latency_sec).toFixed(3)} s`);
+    cell(row, observation.status_code ?? observation.error_kind ?? "—");
+    cell(row, (observation.alerts || []).map((a) => a.rule_id || a.category || "signal").join(", ") || "None"); body.append(row);
+  }
+  htmlTable.append(body); table.append(htmlTable); card.append(table);
+  addDownloads(card, result.downloads); target.append(card);
+}
+
+document.querySelectorAll(".nav-button").forEach((button) => button.addEventListener("click", () => {
+  document.querySelectorAll(".nav-button").forEach((item) => { item.classList.remove("active"); item.setAttribute("aria-selected", "false"); });
+  document.querySelectorAll(".panel-section").forEach((panel) => { panel.hidden = true; });
+  button.classList.add("active"); button.setAttribute("aria-selected", "true"); byId(button.dataset.panel).hidden = false;
+  byId("page-title").textContent = button.textContent.trim();
+}));
+document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => document.querySelector(`[data-panel="${button.dataset.go}"]`)?.click()));
+byId("refresh-status").addEventListener("click", refreshStatus);
+
+byId("run-monitor").addEventListener("click", async () => {
+  if (state.busy) return;
+  const provider_id = byId("provider-select").value;
+  const external_confirmed = provider_id !== "mock" && window.confirm("Send this prompt to the configured external provider? It may incur provider charges and will leave this computer.");
+  if (provider_id !== "mock" && !external_confirmed) return;
+  state.busy = true; setStatus("Running one monitored inference request…");
+  try {
+    const result = await api("/api/monitor", { provider_id, prompt: byId("prompt-input").value, mode: byId("mode-select").value, model: byId("model-name").value, external_confirmed });
+    showMonitorResult(result);
+  } catch (error) { showError(byId("monitor-result"), error); setStatus(error.message, true); }
+  finally { state.busy = false; }
+});
+
+byId("calibrate-provider").addEventListener("click", async () => {
+  if (state.busy) return;
+  const provider_id = byId("provider-select").value;
+  const external_confirmed = provider_id !== "mock" && window.confirm("Send 20 calibration requests to the configured external provider? This may incur charges.");
+  if (provider_id !== "mock" && !external_confirmed) return;
+  state.busy = true; setStatus("Calibrating provider profile…");
+  try {
+    const result = await api("/api/calibrate", { provider_id, external_confirmed });
+    const target = byId("monitor-result"); clear(target);
+    target.append(element("h3", "Calibration complete"), element("p", `${result.sample_count} observations · ${result.provider_id} · profile ${result.configuration_id}`), element("p", result.note, "fine-print"));
+    byId("monitor-result-title").textContent = "Provider profile calibrated"; setStatus("Calibration completed."); await refreshStatus();
+  } catch (error) { showError(byId("monitor-result"), error); setStatus(error.message, true); }
+  finally { state.busy = false; }
+});
+
+async function runDemo(randomize) {
+  if (state.busy) return;
+  state.busy = true; setStatus("Running the local synthetic judge demo…");
+  try {
+    const scenario = randomize ? undefined : byId("scenario-select").value;
+    const result = await api("/api/demo/run", randomize ? { randomize: true } : { scenario });
+    renderDemo(result); setStatus("Synthetic judge demo finished. Ground truth remains hidden until requested.");
+  } catch (error) { showError(byId("demo-result"), error); setStatus(error.message, true); }
+  finally { state.busy = false; }
+}
+byId("run-scenario").addEventListener("click", () => runDemo(false));
+byId("run-random").addEventListener("click", () => runDemo(true));
+
+byId("export-evidence").addEventListener("click", async () => {
+  if (state.busy) return;
+  state.busy = true; setStatus("Verifying and signing privacy-filtered evidence…");
+  try {
+    const result = await api("/api/evidence/export", {}); state.exportId = result.export_id;
+    const target = byId("export-result"); clear(target);
+    target.append(element("p", `Bundle verified: ${result.verification?.verified ? "yes" : "no"} · records: ${result.record_count}`));
+    target.append(element("p", result.trust_note || "Signature integrity does not establish provider truth.", "fine-print"));
+    target.append(element("p", result.private_key_exposed ? "Unexpected private key exposure reported." : "Private signing key was not exported.", result.private_key_exposed ? "error-text" : "good-text"));
+    addDownloads(target, result.downloads);
+    byId("verify-export").disabled = false; byId("tamper-export").disabled = false;
+    setStatus("Evidence export created and locally verified.");
+  } catch (error) { showError(byId("export-result"), error); setStatus(error.message, true); }
+  finally { state.busy = false; }
+});
+byId("verify-export").addEventListener("click", async () => {
+  if (!state.exportId) return;
+  try { const result = await api("/api/evidence/verify", { export_id: state.exportId }); setStatus(result.verified ? "Signed evidence verifies against the supplied key and checkpoint." : "Evidence verification failed.", !result.verified); }
+  catch (error) { setStatus(error.message, true); }
+});
+byId("tamper-export").addEventListener("click", async () => {
+  if (!state.exportId) return;
+  try {
+    const result = await api("/api/evidence/tamper-copy", { export_id: state.exportId });
+    setStatus(result.verified === false && result.original_unchanged ? `Altered copy rejected (${result.code}); original bundle unchanged.` : "Tamper test result was unexpected.", !(result.verified === false && result.original_unchanged));
+  } catch (error) { setStatus(error.message, true); }
+});
+
+async function initialize() {
+  const data = await api("/api/status").catch(() => null);
+  const scenarios = data?.demo_scenarios || [];
+  const select = byId("scenario-select");
+  for (const scenario of scenarios) { const option = element("option", scenario.replaceAll("_", " ")); option.value = scenario; select.append(option); }
+  await refreshStatus();
+  window.setInterval(() => { if (!document.hidden) refreshStatus(); }, 15000);
+}
+initialize().catch((error) => setStatus(error.message, true));

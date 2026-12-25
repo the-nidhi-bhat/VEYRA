@@ -1,0 +1,145 @@
+import http.client
+import json
+import threading
+
+import pytest
+
+from app_service import VeyraApplication
+from veyra_app import create_server
+
+
+@pytest.fixture
+def application(tmp_path):
+    app = VeyraApplication(data_dir=tmp_path)
+    yield app
+    app.close()
+
+
+@pytest.fixture
+def running_server(application):
+    server = create_server(application, port=0)
+    thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+    thread.start()
+    try:
+        yield server
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def request(server, method, path, body=None, headers=None):
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=30)
+    request_headers = dict(headers or {})
+    payload = None
+    if body is not None:
+        payload = json.dumps(body).encode("utf-8") if isinstance(body, dict) else body
+        request_headers.setdefault("Content-Type", "application/json")
+    connection.request(method, path, body=payload, headers=request_headers)
+    response = connection.getresponse()
+    data = response.read()
+    result = (response.status, dict(response.getheaders()), data)
+    connection.close()
+    return result
+
+
+def test_local_monitor_persists_safe_telemetry_and_detects_profile_change(application):
+    first = application.monitor("mock", "Summarize a simple topic.")
+    assert first["request_id"]
+    assert first["source"] == "synthetic"
+    second = application.monitor("mock", "Summarize a simple topic.", model="different-claim")
+    assert second["configuration_change_evidence"]["changed"] is True
+    assert second["configuration_change_evidence"]["recalibration_required"] is True
+    status = application.status()
+    assert status["verified"] is True
+    assert status["observation_count"] == 2
+    raw = application.ledger_path.read_text(encoding="utf-8")
+    assert "Summarize a simple topic." not in raw
+    assert first["response_text"]
+
+
+def test_signed_export_verifies_and_tamper_test_changes_only_copy(application):
+    application.monitor("mock", "Check evidence export.")
+    exported = application.export_evidence()
+    assert exported["verification"]["verified"] is True
+    assert exported["private_key_exposed"] is False
+    assert application.verify_export(exported["export_id"])["verified"] is True
+    tampered = application.tamper_export_copy(exported["export_id"])
+    assert tampered["verified"] is False
+    assert tampered["original_unchanged"] is True
+    assert application.verify_export(exported["export_id"])["verified"] is True
+
+
+def test_status_withholds_records_when_ledger_verification_fails(application):
+    application.monitor("mock", "A local observation.")
+    with application.ledger_path.open("ab") as stream:
+        stream.write(b"not-a-valid-record\n")
+    status = application.status()
+    assert status["verified"] is False
+    assert status["recent"] == []
+    assert status["observation_count"] is None
+
+
+def test_demo_keeps_truth_out_of_initial_result(application):
+    result = application.run_demo(scenario="honest_provider", seed=814001)
+    assert "ground_truth" not in result
+    assert result["valid_verification"]["verified"] is True
+    assert result["tampered_verification"]["verified"] is False
+    truth = application.reveal_demo_truth(result["run_id"])
+    assert truth["scenario"] == "honest_provider"
+    assert truth["seed"] == 814001
+
+
+def test_http_serves_local_app_and_enforces_origin_and_payload_limits(running_server):
+    status, headers, body = request(running_server, "GET", "/")
+    assert status == 200
+    assert b"VEYRA" in body
+    assert "Content-Security-Policy" in headers
+    assert "script-src 'self'" in headers["Content-Security-Policy"]
+
+    status, _, body = request(running_server, "GET", "/api/status")
+    assert status == 200 and json.loads(body)["verified"] is True
+
+    status, _, body = request(
+        running_server,
+        "POST",
+        "/api/monitor",
+        {"provider_id": "mock", "prompt": "safe local test"},
+        {"Origin": "https://attacker.invalid"},
+    )
+    assert status == 403
+    assert "same-origin" in json.loads(body)["error"]
+
+    status, _, body = request(
+        running_server,
+        "POST",
+        "/api/monitor",
+        b"{" + b" " * 8200 + b"}",
+        {"Content-Type": "application/json"},
+    )
+    assert status == 400
+    assert "8192" in json.loads(body)["error"]
+
+    status, _, _ = request(running_server, "GET", "/artifacts/../../.env")
+    assert status == 404
+
+
+def test_http_demo_route_withholds_truth_until_reveal(running_server):
+    status, _, body = request(
+        running_server,
+        "POST",
+        "/api/demo/run",
+        {"scenario": "honest_provider", "seed": 814002},
+    )
+    assert status == 200
+    result = json.loads(body)
+    assert "ground_truth" not in result
+    status, _, body = request(
+        running_server,
+        "POST",
+        "/api/demo/reveal",
+        {"run_id": result["run_id"]},
+    )
+    assert status == 200
+    assert json.loads(body)["scenario"] == "honest_provider"
+
