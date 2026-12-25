@@ -26,3 +26,11 @@ This plan describes product integration and release-candidate checks. It does no
 
 - Paid APIs, production credentials, model downloads, cloud deployment, public service binding, automated evidence publication, or exact-model identity attestation.
 - Any alteration of historical Experiment 010B–013 results or detector thresholds based on those result labels.
+
+## Execution status — 2026-12-25
+
+- Local app, monitoring integration, provider adapter telemetry, evidence workflow, and UI implemented and committed incrementally.
+- Final regression run: 142 passed and 8 subtests passed; the security integration script passed 9 tests.
+- PowerShell launch and live loopback HTTP checks passed; signed export verified and changed-copy rejection passed.
+- Performance was measured on local synthetic fixtures and recorded with raw values.
+- **Unresolved gate:** dependency installation in a newly created venv stalled at package-index access. The existing venv setup path works, but that does not satisfy clean-install acceptance. No public deployment or merge to main occurred.

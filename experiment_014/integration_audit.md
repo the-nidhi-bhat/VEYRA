@@ -50,3 +50,9 @@
 ## Evidence preserved
 
 Experiment 010B, 011, 012, and 013 result files are read-only inputs for this milestone. No benchmark is being rerun or rewritten as a new scientific result. The E013 matched rules remain experimental. The baseline test suites most recently passed 118 unit tests and 9 security integration tests before this branch began.
+
+## Implementation follow-up — 2026-12-25
+
+The application integration, provider-session grouping, signed evidence workflow, and local dashboard are now implemented in `app_service.py`, `veyra_app.py`, and `static/`. The PowerShell launcher and pinned dependency manifests are present. Final regression evidence is in `validation_results.md`; measured local performance is in `performance_results.md` and `performance_measurement.json`.
+
+The implementation closes the listed P0–P2 product integration gaps for the local demo. The fresh virtual-environment installation gate remains blocked because package-index access did not complete in the sandbox. External-provider validation and a full dependency advisory scan were also not performed. Treat Experiment 014 as an implemented local release candidate with those gates unresolved, not a fully accepted release.
