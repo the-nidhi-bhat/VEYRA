@@ -95,6 +95,7 @@ def main():
                            capture_output=True, text=True).stdout.strip()
     changed = set(subprocess.run(["git", "diff", "--name-only", "HEAD"], cwd=ROOT, check=True,
                                  capture_output=True, text=True).stdout.splitlines())
+    changed.discard(output_relative)
     untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "-z"],
                                cwd=ROOT, check=True, capture_output=True).stdout.decode("utf-8").split("\0")
     changed.update(
