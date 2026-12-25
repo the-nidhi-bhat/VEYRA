@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import socket
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -45,6 +46,8 @@ def create_server(application, *, host="127.0.0.1", port=8765):
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+            if self.close_connection:
+                self.send_header("Connection", "close")
             self.end_headers()
             try:
                 self.wfile.write(body)
@@ -152,6 +155,16 @@ def create_server(application, *, host="127.0.0.1", port=8765):
 
         def do_POST(self):
             if not self._local_host() or not self._same_origin():
+                lengths = self.headers.get_all("Content-Length") or []
+                if (len(lengths) == 1 and lengths[0].isdigit()
+                        and 0 <= int(lengths[0]) <= MAX_BODY_BYTES
+                        and not self.headers.get("Transfer-Encoding")):
+                    try:
+                        self.connection.settimeout(1.0)
+                        self.rfile.read(int(lengths[0]))
+                    except (OSError, socket.timeout):
+                        pass
+                self.close_connection = True
                 self._json(403, {"error": "same-origin loopback request required"})
                 return
             try:
