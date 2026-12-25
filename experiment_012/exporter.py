@@ -233,10 +233,7 @@ def export_ledger(ledger_path, private_key, bundle_path, *, checkpoint_copy_path
             raise ExportFailure("checkpoint copy must be stored outside the evidence bundle")
     try:
         ledger = EvidenceLedger(ledger_path, key_path=ledger_key_path, anchor_path=ledger_anchor_path, create=False)
-        valid, _, _errors = ledger.verify_chain()
-        if not valid:
-            raise ExportFailure("source HMAC ledger failed verification; export stopped without repair")
-        source_records = ledger._read()
+        source_records = ledger.read_verified_snapshot()
     except ExportFailure:
         raise
     except Exception as exc:

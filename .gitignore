@@ -8,6 +8,7 @@ __pycache__/
 monitoring_baseline.json
 *.zip
 *.log
+*.lock
 experiment_010/benchmark_progress.json
 experiment_010/models/
 experiment_010/runtime/
