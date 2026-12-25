@@ -10,9 +10,9 @@
 
 ## Fresh-environment attempt — blocked
 
-A new virtual environment was created under `$env:TEMP`. The pinned test dependency install did not produce a package-index response within 30 seconds and had to be stopped. This sandbox does not currently provide a working pip package-index path. Therefore dependency installation, test execution, evidence export, and startup from a truly fresh venv are **not verified**. The existing environment is not being presented as a clean install.
+A fresh Python 3.11.9 x64 virtual environment was created under the system temp directory and bundled `ensurepip` installed pip/setuptools successfully. Installing `cryptography==51.0.1` then failed explicitly with `No matching distribution found`. The environment sets `PIP_NO_INDEX=1`, pip's cache has no wheels, and `HTTP_PROXY` / `HTTPS_PROXY` point to `http://127.0.0.1:9`. The package-index path is disabled and the configured proxy is unavailable. No proxy, certificate, pip, or authentication setting was changed. Dependency install, tests, export, and startup from a truly fresh venv remain **UNVERIFIED**.
 
-On a network-enabled Windows machine, verify with:
+In an authenticated Windows PowerShell session that already has approved access to the configured package index, verify with:
 
 ```powershell
 $freshVenv = Join-Path $env:TEMP 'veyra-e014-fresh'
@@ -21,6 +21,8 @@ py -3.11 -m venv $freshVenv
 & (Join-Path $freshVenv 'Scripts\python.exe') -m pytest -q
 & (Join-Path $freshVenv 'Scripts\python.exe') integration_test.py
 ```
+
+These commands intentionally do not override `PIP_NO_INDEX`, proxy, or certificate settings. If those settings are intentionally provisioned by an organization, use its supported authenticated package-index configuration; otherwise stop and request the approved package-index setup from the administrator.
 
 Then launch the app in the repository using `.\start_veyra.ps1`, run the judge-demo and signed-export workflow from `judge_demo_runbook.md`, and verify the downloaded bundle with `verify_evidence.py`. Do not run these commands on an endpoint with untrusted packages or expose the loopback application publicly.
 

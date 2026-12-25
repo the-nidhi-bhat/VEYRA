@@ -29,8 +29,10 @@ Direct provider observations receive a persisted provider-session identifier and
 
 The reproducible local measurement run verified an original signed bundle and rejected a modified copy; values are in `performance_results.md` and `performance_measurement.json`.
 
+Additional seeded judge-demo acceptance run: `honest_provider` produced no signal on any of eight detector categories; `metadata_substitution` emitted the model-change signal; `probe_evasion` returned `inconclusive: one or more reference probes lack a response`. Each result kept ground truth out of the detector response, verified its original signed evidence, and rejected a tampered copy with `CHAIN_INVALID`. These are synthetic simulator outcomes, not real-provider metrics.
+
 ## Installation gate
 
-The fresh-venv installation gate is **not passed**. A new venv was created under the system temp directory; `pip install -r requirements-test.txt` did not return while attempting package-index access and was stopped after 30 seconds. No substitution or pretense of fresh installation was used. `setup.ps1 -SkipTests` did pass against the already existing `.venv`, but this is not a clean-install result. Re-run `.\setup.ps1` on a network-enabled Windows machine to complete this gate.
+The fresh-venv installation gate is **UNVERIFIED**. A new Python 3.11.9 x64 venv and bundled `ensurepip` worked, then pinned dependency installation failed with `No matching distribution found`: `PIP_NO_INDEX=1`, no wheel is cached, and both proxy variables target unavailable `127.0.0.1:9`. No network, proxy, or certificate setting was altered. `setup.ps1 -SkipTests` passed only against the existing `.venv`; that does not satisfy clean-install acceptance. Exact commands for an authenticated PowerShell session with approved package-index access are in `installation_verification.md`.
 
 No external provider, paid service, model, or runtime was used. Experiment 008–013 historical results and evidence were not regenerated or changed by the validation run.

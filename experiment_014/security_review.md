@@ -20,7 +20,7 @@
 - The application has no authentication because its supported mode is a user-operated local demo. Do not expose it through a reverse proxy or network interface.
 - No authenticated external provider was configured or called. External network behavior, provider-specific SSE variants, and provider account billing were not tested.
 - No dependency vulnerability database scan was completed in this environment. The pinned runtime dependency is `cryptography==51.0.1`; the official project changelog and PyPI release metadata were checked. PyPI indicates Trusted Publishing for this release, but package provenance does not replace an advisory scan or local installation verification. See [official changelog](https://cryptography.io/en/stable/changelog/) and [PyPI release metadata](https://pypi.org/project/cryptography/51.0.1/).
-- A fresh virtual environment was created in the system temp directory, but dependency installation did not complete: pip remained blocked waiting for package-index access and was stopped after 30 seconds. The existing ignored project environment already had the pinned dependency. A clean network-enabled install remains unverified.
+- Fresh venv and bundled `ensurepip` succeeded, but pinned dependency installation failed because `PIP_NO_INDEX=1`, no wheel is cached, and the configured `HTTP_PROXY` / `HTTPS_PROXY` point at unavailable `127.0.0.1:9`. No environment setting was changed. The existing ignored project venv contains the pinned dependency. A clean network-enabled install remains unverified.
 
 ## Test evidence
 
