@@ -1,7 +1,8 @@
 param(
     [ValidateRange(0, 65535)]
     [int]$Port = 8765,
-    [switch]$AllowExternal
+    [switch]$AllowExternal,
+    [string]$DataDir
 )
 
 $ErrorActionPreference = 'Stop'
@@ -28,6 +29,7 @@ if ($LASTEXITCODE -ne 0 -or $dependencyVersion -ne '51.0.1') {
 
 $arguments = @('-m', 'veyra_app', '--port', "$Port")
 if ($AllowExternal) { $arguments += '--allow-external' }
+if (-not [string]::IsNullOrWhiteSpace($DataDir)) { $arguments += @('--data-dir', $DataDir) }
 Write-Host 'Starting VEYRA on loopback. Press Ctrl+C to stop.' -ForegroundColor Cyan
 & $venvPython @arguments
 if ($LASTEXITCODE -ne 0) { throw "VEYRA exited with status $LASTEXITCODE." }
