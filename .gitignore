@@ -13,3 +13,5 @@ experiment_010/models/
 experiment_010/runtime/
 experiment_011/local_demo/
 experiment_011/benchmark_progress.local.json
+experiment_013/demo_artifacts/
+submission/failures/
