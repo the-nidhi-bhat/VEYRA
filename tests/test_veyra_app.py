@@ -1,5 +1,6 @@
 import http.client
 import json
+import socket
 import threading
 
 import pytest
@@ -161,4 +162,81 @@ def test_http_demo_route_withholds_truth_until_reveal(running_server):
     )
     assert status == 200
     assert json.loads(body)["scenario"] == "honest_provider"
+
+
+def test_http_server_returns_503_when_request_capacity_is_reached():
+    entered = threading.Event()
+    release = threading.Event()
+
+    class BlockingApplication:
+        def monitor(self, *_args, **_kwargs):
+            entered.set()
+            release.wait(timeout=5)
+            return {"ok": True}
+
+    server = create_server(BlockingApplication(), port=0, max_concurrent_requests=1)
+    server_thread = threading.Thread(target=server.serve_forever, daemon=True)
+    server_thread.start()
+    first_result = {}
+
+    def first_request():
+        first_result["response"] = request(
+            server, "POST", "/api/monitor", {"prompt": "bounded request"}
+        )
+
+    client_thread = threading.Thread(target=first_request, daemon=True)
+    try:
+        client_thread.start()
+        assert entered.wait(timeout=2)
+        status, headers, body = request(
+            server, "POST", "/api/monitor", {"prompt": "over capacity"}
+        )
+        assert status == 503
+        assert headers["Retry-After"] == "1"
+        assert json.loads(body) == {"error": "server is busy"}
+    finally:
+        release.set()
+        client_thread.join(timeout=3)
+        server.shutdown()
+        server.server_close()
+        server_thread.join(timeout=2)
+    assert not client_thread.is_alive()
+    assert first_result["response"][0] == 200
+
+
+def test_http_server_returns_408_for_an_incomplete_timed_request():
+    class BlockingApplication:
+        def monitor(self, *_args, **_kwargs):
+            return {"ok": True}
+
+    server = create_server(
+        BlockingApplication(), port=0, max_concurrent_requests=1, request_timeout_sec=0.2
+    )
+    server_thread = threading.Thread(target=server.serve_forever, daemon=True)
+    server_thread.start()
+    client = socket.create_connection(("127.0.0.1", server.server_port), timeout=2)
+    try:
+        client.sendall(
+            b"POST /api/monitor HTTP/1.1\r\n"
+            + f"Host: 127.0.0.1:{server.server_port}\r\n".encode("ascii")
+            + b"Content-Type: application/json\r\nContent-Length: 20\r\n\r\n{"
+        )
+        with client.makefile("rb") as response_stream:
+            response = response_stream.read()
+        assert response.startswith(b"HTTP/1.0 408")
+        assert b'"request timed out"' in response
+    finally:
+        client.close()
+        server.shutdown()
+        server.server_close()
+        server_thread.join(timeout=2)
+
+
+def test_http_server_rejects_invalid_resource_limits(application):
+    for value in (True, 0, 129, "8"):
+        with pytest.raises(ValueError, match="max_concurrent_requests"):
+            create_server(application, max_concurrent_requests=value)
+    for value in (True, 0, -1, 301, "10"):
+        with pytest.raises(ValueError, match="request_timeout_sec"):
+            create_server(application, request_timeout_sec=value)
 

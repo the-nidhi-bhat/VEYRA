@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import socket
+from threading import BoundedSemaphore
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -18,21 +19,106 @@ VERSION = "0.3.0"
 ROOT = Path(__file__).resolve().parent
 STATIC_ROOT = ROOT / "static"
 MAX_BODY_BYTES = 8192
+MAX_CONCURRENT_REQUESTS = 8
+REQUEST_SOCKET_TIMEOUT_SEC = 10.0
+
+
+class _BoundedThreadingHTTPServer(ThreadingHTTPServer):
+    """Bound handler threads and reject overload without blocking accept."""
+
+    def __init__(self, server_address, handler_class, *, max_concurrent_requests, request_timeout_sec):
+        self.request_timeout_sec = request_timeout_sec
+        self._request_slots = BoundedSemaphore(max_concurrent_requests)
+        super().__init__(server_address, handler_class)
+
+    def process_request(self, request, client_address):
+        if not self._request_slots.acquire(blocking=False):
+            try:
+                self._reject_busy_connection(request)
+            except OSError:
+                pass
+            finally:
+                self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self._request_slots.release()
+            raise
+
+    @staticmethod
+    def _reject_busy_connection(request):
+        request.settimeout(1.0)
+        content_length = 0
+        header_bytes = 0
+        with request.makefile("rb") as incoming:
+            request_line = incoming.readline(4097)
+            if not request_line.endswith(b"\r\n") or len(request_line) > 4096:
+                return
+            seen_length = False
+            while True:
+                line = incoming.readline(4097)
+                header_bytes += len(line)
+                if not line or len(line) > 4096 or header_bytes > 16_384:
+                    return
+                if line in (b"\r\n", b"\n"):
+                    break
+                name, separator, value = line.partition(b":")
+                if not separator:
+                    return
+                name = name.strip().lower()
+                if name == b"transfer-encoding" or name == b"expect":
+                    return
+                if name == b"content-length":
+                    if seen_length or not value.strip().isdigit():
+                        return
+                    content_length = int(value.strip())
+                    if content_length > MAX_BODY_BYTES:
+                        return
+                    seen_length = True
+            if content_length and len(incoming.read(content_length)) != content_length:
+                return
+        request.sendall(
+            b"HTTP/1.1 503 Service Unavailable\r\n"
+            b"Content-Type: application/json; charset=utf-8\r\n"
+            b"Content-Length: 26\r\n"
+            b"Retry-After: 1\r\n"
+            b"Connection: close\r\n\r\n"
+            b'{"error":"server is busy"}'
+        )
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._request_slots.release()
 
 
 def _reject_constant(value):
     raise ValueError("non-finite JSON numbers are not accepted")
 
 
-def create_server(application, *, host="127.0.0.1", port=8765):
+def create_server(application, *, host="127.0.0.1", port=8765,
+                  max_concurrent_requests=MAX_CONCURRENT_REQUESTS,
+                  request_timeout_sec=REQUEST_SOCKET_TIMEOUT_SEC):
     if host not in {"127.0.0.1", "localhost", "::1"}:
         raise ValueError("VEYRA binds to loopback only")
     if isinstance(port, bool) or not isinstance(port, int) or not 0 <= port <= 65535:
         raise ValueError("port must be an integer between 0 and 65535")
+    if (isinstance(max_concurrent_requests, bool) or not isinstance(max_concurrent_requests, int)
+            or not 1 <= max_concurrent_requests <= 128):
+        raise ValueError("max_concurrent_requests must be an integer between 1 and 128")
+    if (isinstance(request_timeout_sec, bool) or not isinstance(request_timeout_sec, (int, float))
+            or not 0 < request_timeout_sec <= 300):
+        raise ValueError("request_timeout_sec must be greater than 0 and at most 300")
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "VEYRA/" + VERSION
         sys_version = ""
+
+        def setup(self):
+            super().setup()
+            self.connection.settimeout(self.server.request_timeout_sec)
 
         def log_message(self, format, *args):  # noqa: A002
             return
@@ -203,6 +289,9 @@ def create_server(application, *, host="127.0.0.1", port=8765):
                 self._json(200, result)
             except PermissionError as exc:
                 self._json(403, {"error": str(exc)})
+            except socket.timeout:
+                self.close_connection = True
+                self._json(408, {"error": "request timed out"})
             except (ValueError, TypeError, UnicodeDecodeError, json.JSONDecodeError) as exc:
                 self._json(400, {"error": str(exc)[:300]})
             except Exception:
@@ -217,7 +306,11 @@ def create_server(application, *, host="127.0.0.1", port=8765):
         def do_OPTIONS(self):
             self._json(405, {"error": "method not allowed"})
 
-    server = ThreadingHTTPServer((host, port), Handler)
+    server = _BoundedThreadingHTTPServer(
+        (host, port), Handler,
+        max_concurrent_requests=max_concurrent_requests,
+        request_timeout_sec=float(request_timeout_sec),
+    )
     server.daemon_threads = True
     server.block_on_close = True
     server.application = application
