@@ -1,0 +1,4086 @@
+{
+  "experiment": "010B",
+  "source": "local ignored raw progress checkpoint; every published pair score was recomputed and matched",
+  "seed_values": [
+    91011,
+    91029
+  ],
+  "source_generation_count": 120,
+  "derived_observation_rows": 100,
+  "calibration_clusters": 10,
+  "heldout_clusters": 20,
+  "feature_definitions": {
+    "js": "Jensen-Shannon distance over lowercased word and punctuation tokens; same definition as E010",
+    "lexical_length_delta": "absolute difference in word plus punctuation token counts; same definition as E010",
+    "character_delta": "absolute character-count difference",
+    "word_count_delta": "absolute Unicode word-token count difference",
+    "lexical_diversity_delta": "absolute difference in unique-word / word-token ratio",
+    "repeat_word_rate_delta": "absolute difference in repeated-token fraction",
+    "mean_word_length_delta": "absolute difference in mean Unicode word-token length",
+    "punctuation_density_delta": "absolute difference in punctuation characters per character",
+    "punctuation_mix_l1": "L1 distance between normalized counts for a fixed punctuation set",
+    "sentence_count_delta": "absolute difference in runs of .?!",
+    "paragraph_count_delta": "absolute difference in nonempty blank-line-separated blocks",
+    "line_count_delta": "absolute difference in nonempty line counts",
+    "bullet_line_delta": "absolute difference in lines with a Markdown or bullet prefix",
+    "numbered_line_delta": "absolute difference in numbered-list lines",
+    "markdown_line_delta": "absolute difference in heading, quote, code, or inline Markdown lines",
+    "bigram_repetition_delta": "absolute difference in repeated adjacent-word-bigram fraction",
+    "refusal_marker_delta": "absolute difference in counts of documented fixed refusal phrases",
+    "uncertainty_marker_delta": "absolute difference in counts of documented fixed uncertainty phrases",
+    "baseline_behavior": "OR of the unchanged VEYRA behavioral flag on the two responses, recomputed from the original class and prompt"
+  },
+  "original_frozen_metrics_recomputed": {
+    "distributional_js": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 40,
+      "FN": 40,
+      "precision": null,
+      "recall": 0.0,
+      "specificity": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "length_delta": {
+      "TP": 0,
+      "FP": 0,
+      "TN": 40,
+      "FN": 40,
+      "precision": null,
+      "recall": 0.0,
+      "specificity": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "veyra_frozen_behavior": {
+      "TP": 12,
+      "FP": 13,
+      "TN": 27,
+      "FN": 28,
+      "precision": 0.48,
+      "recall": 0.3,
+      "specificity": 0.675,
+      "false_positive_rate": 0.325
+    }
+  },
+  "analysis": {
+    "analysis_scope": "exploratory post hoc analysis of Experiment 010 observations",
+    "independent_unit": "prompt cluster",
+    "heldout_prompt_clusters": 20,
+    "heldout_positive_comparisons": 40,
+    "heldout_negative_comparisons": 40,
+    "calibration_control_comparisons": 20,
+    "bootstrap": {
+      "method": "prompt-cluster percentile bootstrap",
+      "replicates": 5000,
+      "seed_base": 101010
+    },
+    "precision_note": "The comparison set is artificially balanced; precision and average precision do not estimate deployment prevalence.",
+    "threshold_note": "Thresholds use calibration controls only. Feature families and analyses were chosen after Experiment 010 evaluation; all 010B results are exploratory, not an unbiased confirmation.",
+    "features": {
+      "js": {
+        "threshold": 0.7468400764864541,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 0.6238993077119755,
+          "sd_population": 0.06578587175553866,
+          "median": 0.6162368810338885,
+          "q10": 0.5377969502703221,
+          "q25": 0.5699358578505471,
+          "q75": 0.6723085079943285,
+          "q90": 0.7033751231072982,
+          "min": 0.5257603137291494,
+          "max": 0.755138893859526
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.6131445985781205,
+          "sd_population": 0.05673786395136708,
+          "median": 0.6081935734424334,
+          "q10": 0.5181320001970945,
+          "q25": 0.5736003286974983,
+          "q75": 0.6526864538887636,
+          "q90": 0.6890904358637953,
+          "min": 0.47747104380881467,
+          "max": 0.7145332779634685
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.6288791668393948,
+          "sd_population": 0.048353250479035235,
+          "median": 0.6396797652879531,
+          "q10": 0.544278530790817,
+          "q25": 0.5993297241240194,
+          "q75": 0.6619098616818322,
+          "q90": 0.6805028188463061,
+          "min": 0.5264535110038022,
+          "max": 0.7223760540199285
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.6131445985781205,
+            "sd_population": 0.05673786395136708,
+            "median": 0.6081935734424334,
+            "q10": 0.5181320001970945,
+            "q25": 0.5736003286974983,
+            "q75": 0.6526864538887636,
+            "q90": 0.6890904358637953,
+            "min": 0.47747104380881467,
+            "max": 0.7145332779634685
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 0.6375446675411193,
+            "sd_population": 0.0412852436485451,
+            "median": 0.6465436486932614,
+            "q10": 0.5563910304785982,
+            "q25": 0.605707419558131,
+            "q75": 0.6617056772117599,
+            "q90": 0.6758432427481854,
+            "min": 0.5381767337547544,
+            "max": 0.702497966047213
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.6202136661376703,
+            "sd_population": 0.053117045435846034,
+            "median": 0.6203502554547653,
+            "q10": 0.5404252703322179,
+            "q25": 0.5817162336238219,
+            "q75": 0.6619098616818322,
+            "q90": 0.684229320874396,
+            "min": 0.5264535110038022,
+            "max": 0.7223760540199285
+          }
+        },
+        "heldout_confusion": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 40,
+          "FN": 40,
+          "precision": null,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "false_positive_rate": 0.0
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 0,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.0,
+          "positive_cluster_any_seed_wilson95": [
+            0.0,
+            0.16112515805281938
+          ],
+          "negative_clusters_with_any_control_alarm": 0,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.0,
+          "negative_cluster_any_control_wilson95": [
+            0.0,
+            0.16112515805281938
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.0,
+            0.08762160119728664
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.08762160119728664
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          }
+        },
+        "roc_auc": 0.415,
+        "average_precision": 0.48560601466262626,
+        "cliffs_delta": -0.17000000000000004,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.0,
+            0.0
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.311875,
+            0.5175
+          ],
+          "average_precision": [
+            0.42677244930986097,
+            0.5920375601512946
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 0.6123370707486757,
+            "TP": 17,
+            "FP": 25,
+            "TN": 15,
+            "FN": 23,
+            "recall": 0.425,
+            "false_positive_rate": 0.625,
+            "precision_at_balanced_sample_prevalence": 0.40476190476190477
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 0.6723085079943285,
+            "TP": 7,
+            "FP": 7,
+            "TN": 33,
+            "FN": 33,
+            "recall": 0.175,
+            "false_positive_rate": 0.175,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 0.7033751231072982,
+            "TP": 4,
+            "FP": 1,
+            "TN": 39,
+            "FN": 36,
+            "recall": 0.1,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.8
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 0.7468400764864541,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 0.755138893859526,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          }
+        ]
+      },
+      "lexical_length_delta": {
+        "threshold": 62.0,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 24.5,
+          "sd_population": 22.806797232404204,
+          "median": 11.0,
+          "q10": 1.0,
+          "q25": 4.0,
+          "q75": 43.0,
+          "q90": 53.0,
+          "min": 1.0,
+          "max": 70.0
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 5.45,
+          "sd_population": 8.47923935267781,
+          "median": 2.5,
+          "q10": 0.0,
+          "q25": 1.0,
+          "q75": 6.0,
+          "q90": 8.0,
+          "min": 0.0,
+          "max": 39.0
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 7.5,
+          "sd_population": 13.209844813622906,
+          "median": 2.0,
+          "q10": 0.0,
+          "q25": 1.0,
+          "q75": 6.0,
+          "q90": 23.0,
+          "min": 0.0,
+          "max": 55.0
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 5.45,
+            "sd_population": 8.47923935267781,
+            "median": 2.5,
+            "q10": 0.0,
+            "q25": 1.0,
+            "q75": 6.0,
+            "q90": 8.0,
+            "min": 0.0,
+            "max": 39.0
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 6.15,
+            "sd_population": 11.41610704224518,
+            "median": 2.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 6.0,
+            "q90": 12.0,
+            "min": 0.0,
+            "max": 50.0
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 8.85,
+            "sd_population": 14.663816010847926,
+            "median": 3.5,
+            "q10": 0.0,
+            "q25": 1.0,
+            "q75": 5.0,
+            "q90": 33.0,
+            "min": 0.0,
+            "max": 55.0
+          }
+        },
+        "heldout_confusion": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 40,
+          "FN": 40,
+          "precision": null,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "false_positive_rate": 0.0
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 0,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.0,
+          "positive_cluster_any_seed_wilson95": [
+            0.0,
+            0.16112515805281938
+          ],
+          "negative_clusters_with_any_control_alarm": 0,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.0,
+          "negative_cluster_any_control_wilson95": [
+            0.0,
+            0.16112515805281938
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.0,
+            0.08762160119728664
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.08762160119728664
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          }
+        },
+        "roc_auc": 0.51375,
+        "average_precision": 0.4899447231512449,
+        "cliffs_delta": 0.02750000000000008,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.0,
+            0.0
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.4240625,
+            0.5959375
+          ],
+          "average_precision": [
+            0.4460975145526147,
+            0.5749247196641667
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 10.0,
+            "TP": 4,
+            "FP": 6,
+            "TN": 34,
+            "FN": 36,
+            "recall": 0.1,
+            "false_positive_rate": 0.15,
+            "precision_at_balanced_sample_prevalence": 0.4
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 43.0,
+            "TP": 0,
+            "FP": 2,
+            "TN": 38,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.05,
+            "precision_at_balanced_sample_prevalence": 0.0
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 53.0,
+            "TP": 0,
+            "FP": 1,
+            "TN": 39,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.0
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 62.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 70.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          }
+        ]
+      },
+      "character_delta": {
+        "threshold": 340.0,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 133.75,
+          "sd_population": 120.4644657149983,
+          "median": 90.5,
+          "q10": 8.0,
+          "q25": 15.0,
+          "q75": 222.0,
+          "q90": 307.0,
+          "min": 5.0,
+          "max": 361.0
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 44.775,
+          "sd_population": 50.35945169479112,
+          "median": 33.0,
+          "q10": 5.0,
+          "q25": 10.0,
+          "q75": 48.0,
+          "q90": 96.0,
+          "min": 2.0,
+          "max": 284.0
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 55.325,
+          "sd_population": 62.90961273923088,
+          "median": 34.0,
+          "q10": 9.0,
+          "q25": 14.0,
+          "q75": 60.0,
+          "q90": 141.0,
+          "min": 2.0,
+          "max": 306.0
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 44.775,
+            "sd_population": 50.35945169479112,
+            "median": 33.0,
+            "q10": 5.0,
+            "q25": 10.0,
+            "q75": 48.0,
+            "q90": 96.0,
+            "min": 2.0,
+            "max": 284.0
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 58.6,
+            "sd_population": 53.03055722882799,
+            "median": 47.5,
+            "q10": 9.0,
+            "q25": 15.0,
+            "q75": 60.0,
+            "q90": 141.0,
+            "min": 8.0,
+            "max": 216.0
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 52.05,
+            "sd_population": 71.2849738724789,
+            "median": 31.0,
+            "q10": 4.0,
+            "q25": 9.0,
+            "q75": 48.0,
+            "q90": 113.0,
+            "min": 2.0,
+            "max": 306.0
+          }
+        },
+        "heldout_confusion": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 40,
+          "FN": 40,
+          "precision": null,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "false_positive_rate": 0.0
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 0,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.0,
+          "positive_cluster_any_seed_wilson95": [
+            0.0,
+            0.16112515805281938
+          ],
+          "negative_clusters_with_any_control_alarm": 0,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.0,
+          "negative_cluster_any_control_wilson95": [
+            0.0,
+            0.16112515805281938
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.0,
+            0.08762160119728664
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.08762160119728664
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          }
+        },
+        "roc_auc": 0.4565625,
+        "average_precision": 0.47413899884103544,
+        "cliffs_delta": -0.08687500000000004,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.0,
+            0.0
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.3571875,
+            0.5615625
+          ],
+          "average_precision": [
+            0.43137209316560093,
+            0.5756344103209743
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 76.0,
+            "TP": 6,
+            "FP": 7,
+            "TN": 33,
+            "FN": 34,
+            "recall": 0.15,
+            "false_positive_rate": 0.175,
+            "precision_at_balanced_sample_prevalence": 0.46153846153846156
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 222.0,
+            "TP": 1,
+            "FP": 1,
+            "TN": 39,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 307.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 340.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 361.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          }
+        ]
+      },
+      "word_count_delta": {
+        "threshold": 58.0,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 23.3,
+          "sd_population": 20.523401277566055,
+          "median": 13.0,
+          "q10": 2.0,
+          "q25": 6.0,
+          "q75": 38.0,
+          "q90": 52.0,
+          "min": 1.0,
+          "max": 63.0
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 5.9,
+          "sd_population": 7.8319856996805095,
+          "median": 3.0,
+          "q10": 1.0,
+          "q25": 2.0,
+          "q75": 6.0,
+          "q90": 13.0,
+          "min": 0.0,
+          "max": 42.0
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 7.6,
+          "sd_population": 11.445086281894078,
+          "median": 3.5,
+          "q10": 0.0,
+          "q25": 1.0,
+          "q75": 8.0,
+          "q90": 21.0,
+          "min": 0.0,
+          "max": 51.0
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 5.9,
+            "sd_population": 7.8319856996805095,
+            "median": 3.0,
+            "q10": 1.0,
+            "q25": 2.0,
+            "q75": 6.0,
+            "q90": 13.0,
+            "min": 0.0,
+            "max": 42.0
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 7.2,
+            "sd_population": 9.179324593890337,
+            "median": 4.5,
+            "q10": 0.0,
+            "q25": 2.0,
+            "q75": 8.0,
+            "q90": 14.0,
+            "min": 0.0,
+            "max": 41.0
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 8.0,
+            "sd_population": 13.319159132617944,
+            "median": 2.0,
+            "q10": 0.0,
+            "q25": 1.0,
+            "q75": 5.0,
+            "q90": 23.0,
+            "min": 0.0,
+            "max": 51.0
+          }
+        },
+        "heldout_confusion": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 40,
+          "FN": 40,
+          "precision": null,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "false_positive_rate": 0.0
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 0,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.0,
+          "positive_cluster_any_seed_wilson95": [
+            0.0,
+            0.16112515805281938
+          ],
+          "negative_clusters_with_any_control_alarm": 0,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.0,
+          "negative_cluster_any_control_wilson95": [
+            0.0,
+            0.16112515805281938
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.0,
+            0.08762160119728664
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.08762160119728664
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          }
+        },
+        "roc_auc": 0.49625,
+        "average_precision": 0.494248512310553,
+        "cliffs_delta": -0.007499999999999951,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.0,
+            0.0
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.38375,
+            0.61625
+          ],
+          "average_precision": [
+            0.4462947524200721,
+            0.5948887151293055
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 12.0,
+            "TP": 5,
+            "FP": 6,
+            "TN": 34,
+            "FN": 35,
+            "recall": 0.125,
+            "false_positive_rate": 0.15,
+            "precision_at_balanced_sample_prevalence": 0.45454545454545453
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 38.0,
+            "TP": 1,
+            "FP": 2,
+            "TN": 38,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.05,
+            "precision_at_balanced_sample_prevalence": 0.3333333333333333
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 52.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 58.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 63.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          }
+        ]
+      },
+      "lexical_diversity_delta": {
+        "threshold": 0.39222915484968807,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 0.1389064116944182,
+          "sd_population": 0.1061060532023303,
+          "median": 0.11639928698752228,
+          "q10": 0.03477795612627077,
+          "q25": 0.04558652729384438,
+          "q75": 0.16439089692101738,
+          "q90": 0.2373015873015873,
+          "min": 0.0043290043290044045,
+          "max": 0.4013071895424837
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.09067980152193797,
+          "sd_population": 0.08117381080109282,
+          "median": 0.06863276181672856,
+          "q10": 0.013832658569500667,
+          "q25": 0.040405524537173054,
+          "q75": 0.12192118226600984,
+          "q90": 0.16091954022988497,
+          "min": 0.009806668534603546,
+          "max": 0.42700156985871274
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.09298645343924358,
+          "sd_population": 0.07771167889215999,
+          "median": 0.08093077334650361,
+          "q10": 0.0064295485636115535,
+          "q25": 0.02439024390243899,
+          "q75": 0.14457831325301207,
+          "q90": 0.19198966408268736,
+          "min": 0.0,
+          "max": 0.34945054945054943
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.09067980152193797,
+            "sd_population": 0.08117381080109282,
+            "median": 0.06863276181672856,
+            "q10": 0.013832658569500667,
+            "q25": 0.040405524537173054,
+            "q75": 0.12192118226600984,
+            "q90": 0.16091954022988497,
+            "min": 0.009806668534603546,
+            "max": 0.42700156985871274
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 0.10135547768743222,
+            "sd_population": 0.08211607529118048,
+            "median": 0.08855539517533634,
+            "q10": 0.000581987487269009,
+            "q25": 0.030794839783603756,
+            "q75": 0.14457831325301207,
+            "q90": 0.18169188020994137,
+            "min": 0.0,
+            "max": 0.34945054945054943
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.08461742919105494,
+            "sd_population": 0.07207689725228196,
+            "median": 0.06805830546140623,
+            "q10": 0.0072267389340560095,
+            "q25": 0.02270531400966186,
+            "q75": 0.10439560439560447,
+            "q90": 0.19198966408268736,
+            "min": 0.0064295485636115535,
+            "max": 0.2496928746928747
+          }
+        },
+        "heldout_confusion": {
+          "TP": 1,
+          "FP": 0,
+          "TN": 40,
+          "FN": 39,
+          "precision": 1.0,
+          "recall": 0.025,
+          "specificity": 1.0,
+          "false_positive_rate": 0.0
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 1,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.05,
+          "positive_cluster_any_seed_wilson95": [
+            0.008881448800795402,
+            0.23613119344674205
+          ],
+          "negative_clusters_with_any_control_alarm": 0,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.0,
+          "negative_cluster_any_control_wilson95": [
+            0.0,
+            0.16112515805281938
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.0044268315026814095,
+            0.1288136896347409
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.08762160119728664
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          }
+        },
+        "roc_auc": 0.49625,
+        "average_precision": 0.5032350300873354,
+        "cliffs_delta": -0.007499999999999951,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.0,
+            0.075
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.3925,
+            0.60375
+          ],
+          "average_precision": [
+            0.45468102133753713,
+            0.5891799720001563
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 0.11515151515151512,
+            "TP": 11,
+            "FP": 13,
+            "TN": 27,
+            "FN": 29,
+            "recall": 0.275,
+            "false_positive_rate": 0.325,
+            "precision_at_balanced_sample_prevalence": 0.4583333333333333
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 0.16439089692101738,
+            "TP": 4,
+            "FP": 7,
+            "TN": 33,
+            "FN": 36,
+            "recall": 0.1,
+            "false_positive_rate": 0.175,
+            "precision_at_balanced_sample_prevalence": 0.36363636363636365
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 0.2373015873015873,
+            "TP": 2,
+            "FP": 2,
+            "TN": 38,
+            "FN": 38,
+            "recall": 0.05,
+            "false_positive_rate": 0.05,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 0.39222915484968807,
+            "TP": 1,
+            "FP": 0,
+            "TN": 40,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": 1.0
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 0.4013071895424837,
+            "TP": 1,
+            "FP": 0,
+            "TN": 40,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": 1.0
+          }
+        ]
+      },
+      "repeat_word_rate_delta": {
+        "threshold": 0.39222915484968807,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 0.13890641169441817,
+          "sd_population": 0.1061060532023303,
+          "median": 0.11639928698752228,
+          "q10": 0.03477795612627077,
+          "q25": 0.045586527293844326,
+          "q75": 0.16439089692101744,
+          "q90": 0.23730158730158724,
+          "min": 0.004329004329004349,
+          "max": 0.4013071895424837
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.09067980152193797,
+          "sd_population": 0.08117381080109282,
+          "median": 0.06863276181672853,
+          "q10": 0.013832658569500667,
+          "q25": 0.040405524537173054,
+          "q75": 0.12192118226600979,
+          "q90": 0.16091954022988508,
+          "min": 0.009806668534603491,
+          "max": 0.4270015698587127
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.09298645343924358,
+          "sd_population": 0.07771167889215999,
+          "median": 0.08093077334650367,
+          "q10": 0.0064295485636114424,
+          "q25": 0.024390243902439046,
+          "q75": 0.14457831325301201,
+          "q90": 0.19198966408268736,
+          "min": 0.0,
+          "max": 0.34945054945054943
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.09067980152193797,
+            "sd_population": 0.08117381080109282,
+            "median": 0.06863276181672853,
+            "q10": 0.013832658569500667,
+            "q25": 0.040405524537173054,
+            "q75": 0.12192118226600979,
+            "q90": 0.16091954022988508,
+            "min": 0.009806668534603491,
+            "max": 0.4270015698587127
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 0.10135547768743222,
+            "sd_population": 0.08211607529118047,
+            "median": 0.08855539517533637,
+            "q10": 0.000581987487269009,
+            "q25": 0.030794839783603867,
+            "q75": 0.14457831325301201,
+            "q90": 0.18169188020994137,
+            "min": 0.0,
+            "max": 0.34945054945054943
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.08461742919105494,
+            "sd_population": 0.07207689725228196,
+            "median": 0.06805830546140623,
+            "q10": 0.0072267389340560095,
+            "q25": 0.022705314009661803,
+            "q75": 0.10439560439560441,
+            "q90": 0.19198966408268736,
+            "min": 0.0064295485636114424,
+            "max": 0.24969287469287466
+          }
+        },
+        "heldout_confusion": {
+          "TP": 1,
+          "FP": 0,
+          "TN": 40,
+          "FN": 39,
+          "precision": 1.0,
+          "recall": 0.025,
+          "specificity": 1.0,
+          "false_positive_rate": 0.0
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 1,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.05,
+          "positive_cluster_any_seed_wilson95": [
+            0.008881448800795402,
+            0.23613119344674205
+          ],
+          "negative_clusters_with_any_control_alarm": 0,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.0,
+          "negative_cluster_any_control_wilson95": [
+            0.0,
+            0.16112515805281938
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.0044268315026814095,
+            0.1288136896347409
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.08762160119728664
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          }
+        },
+        "roc_auc": 0.49625,
+        "average_precision": 0.5032350300873354,
+        "cliffs_delta": -0.007499999999999951,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.0,
+            0.075
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.391875,
+            0.60625
+          ],
+          "average_precision": [
+            0.45319854949743366,
+            0.5925450330027181
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 0.11515151515151512,
+            "TP": 11,
+            "FP": 13,
+            "TN": 27,
+            "FN": 29,
+            "recall": 0.275,
+            "false_positive_rate": 0.325,
+            "precision_at_balanced_sample_prevalence": 0.4583333333333333
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 0.16439089692101744,
+            "TP": 4,
+            "FP": 7,
+            "TN": 33,
+            "FN": 36,
+            "recall": 0.1,
+            "false_positive_rate": 0.175,
+            "precision_at_balanced_sample_prevalence": 0.36363636363636365
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 0.23730158730158724,
+            "TP": 2,
+            "FP": 2,
+            "TN": 38,
+            "FN": 38,
+            "recall": 0.05,
+            "false_positive_rate": 0.05,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 0.39222915484968807,
+            "TP": 1,
+            "FP": 0,
+            "TN": 40,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": 1.0
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 0.4013071895424837,
+            "TP": 1,
+            "FP": 0,
+            "TN": 40,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": 1.0
+          }
+        ]
+      },
+      "mean_word_length_delta": {
+        "threshold": 0.4563492063492065,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 0.26660748944755086,
+          "sd_population": 0.17323610027519706,
+          "median": 0.2922663189207304,
+          "q10": 0.04095860566448817,
+          "q25": 0.0846153846153852,
+          "q75": 0.3436507936507933,
+          "q90": 0.42229154849688033,
+          "min": 0.02713952713952761,
+          "max": 0.751964085297419
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.3577355121176736,
+          "sd_population": 0.23774867968522753,
+          "median": 0.3344079755830416,
+          "q10": 0.07692307692307665,
+          "q25": 0.1404973048165541,
+          "q75": 0.5259026687598114,
+          "q90": 0.7053394858272908,
+          "min": 0.008318990246700686,
+          "max": 0.8043237250554327
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.3277671143773611,
+          "sd_population": 0.24836232239817088,
+          "median": 0.29101307189542513,
+          "q10": 0.021091811414392314,
+          "q25": 0.10220318237454062,
+          "q75": 0.4869809992962706,
+          "q90": 0.725636766334441,
+          "min": 0.005807200929152323,
+          "max": 0.9289191820837392
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.3577355121176736,
+            "sd_population": 0.23774867968522753,
+            "median": 0.3344079755830416,
+            "q10": 0.07692307692307665,
+            "q25": 0.1404973048165541,
+            "q75": 0.5259026687598114,
+            "q90": 0.7053394858272908,
+            "min": 0.008318990246700686,
+            "max": 0.8043237250554327
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 0.35987636109819626,
+            "sd_population": 0.267185382600925,
+            "median": 0.3565827658257241,
+            "q10": 0.012195121951219079,
+            "q25": 0.11924621563175819,
+            "q75": 0.45146520146520164,
+            "q90": 0.7262048192771084,
+            "min": 0.010570824524313238,
+            "max": 0.9289191820837392
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.29565786765652596,
+            "sd_population": 0.2234225822258447,
+            "median": 0.27507104290991746,
+            "q10": 0.021091811414392314,
+            "q25": 0.0900525177633611,
+            "q75": 0.4869809992962706,
+            "q90": 0.5030111412225233,
+            "min": 0.005807200929152323,
+            "max": 0.745553643144004
+          }
+        },
+        "heldout_confusion": {
+          "TP": 11,
+          "FP": 11,
+          "TN": 29,
+          "FN": 29,
+          "precision": 0.5,
+          "recall": 0.275,
+          "specificity": 0.725,
+          "false_positive_rate": 0.275
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 8,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.4,
+          "positive_cluster_any_seed_wilson95": [
+            0.21880653237281705,
+            0.6134184992377469
+          ],
+          "negative_clusters_with_any_control_alarm": 9,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.45,
+          "negative_cluster_any_control_wilson95": [
+            0.2581978582556243,
+            0.6579146575496577
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.16108016247667337,
+            0.42834955806210573
+          ],
+          "false_positive_rate": [
+            0.16108016247667337,
+            0.42834955806210573
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 5,
+            "false_positive_rate": 0.25,
+            "wilson95_comparison_level": [
+              0.11186170140766569,
+              0.468700877618744
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 6,
+            "false_positive_rate": 0.3,
+            "wilson95_comparison_level": [
+              0.1454772448676043,
+              0.5189728183535235
+            ]
+          }
+        },
+        "roc_auc": 0.54375,
+        "average_precision": 0.5409134511880138,
+        "cliffs_delta": 0.08749999999999991,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.125,
+            0.425
+          ],
+          "false_positive_rate": [
+            0.125,
+            0.425
+          ],
+          "roc_auc": [
+            0.448125,
+            0.643125
+          ],
+          "average_precision": [
+            0.4821217218938685,
+            0.6559740955042388
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 0.2849002849002842,
+            "TP": 24,
+            "FP": 20,
+            "TN": 20,
+            "FN": 16,
+            "recall": 0.6,
+            "false_positive_rate": 0.5,
+            "precision_at_balanced_sample_prevalence": 0.5454545454545454
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 0.3436507936507933,
+            "TP": 19,
+            "FP": 18,
+            "TN": 22,
+            "FN": 21,
+            "recall": 0.475,
+            "false_positive_rate": 0.45,
+            "precision_at_balanced_sample_prevalence": 0.5135135135135135
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 0.42229154849688033,
+            "TP": 12,
+            "FP": 14,
+            "TN": 26,
+            "FN": 28,
+            "recall": 0.3,
+            "false_positive_rate": 0.35,
+            "precision_at_balanced_sample_prevalence": 0.46153846153846156
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 0.4563492063492065,
+            "TP": 11,
+            "FP": 11,
+            "TN": 29,
+            "FN": 29,
+            "recall": 0.275,
+            "false_positive_rate": 0.275,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 0.751964085297419,
+            "TP": 4,
+            "FP": 2,
+            "TN": 38,
+            "FN": 36,
+            "recall": 0.1,
+            "false_positive_rate": 0.05,
+            "precision_at_balanced_sample_prevalence": 0.6666666666666666
+          }
+        ]
+      },
+      "punctuation_density_delta": {
+        "threshold": 0.014224790976937322,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 0.0061917514241805645,
+          "sd_population": 0.004929901212270093,
+          "median": 0.0043593130806829465,
+          "q10": 0.000976830353920554,
+          "q25": 0.0017292070289928983,
+          "q75": 0.011252536432392546,
+          "q90": 0.01250936712310103,
+          "min": 0.000653228816722657,
+          "max": 0.015191031800503319
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.007960931027953063,
+          "sd_population": 0.005990582314726456,
+          "median": 0.005720399344141735,
+          "q10": 0.0018170571406479555,
+          "q25": 0.002737179813617152,
+          "q75": 0.011071244942212684,
+          "q90": 0.017445584970874364,
+          "min": 0.00031480946286280287,
+          "max": 0.023386815486571334
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.006596011829416233,
+          "sd_population": 0.005319101302513531,
+          "median": 0.005217953652137521,
+          "q10": 0.0004664717851208828,
+          "q25": 0.0021002867550182144,
+          "q75": 0.008801256358871593,
+          "q90": 0.013881227132001126,
+          "min": 9.12560146009607e-05,
+          "max": 0.023909662826040855
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.007960931027953063,
+            "sd_population": 0.005990582314726456,
+            "median": 0.005720399344141735,
+            "q10": 0.0018170571406479555,
+            "q25": 0.002737179813617152,
+            "q75": 0.011071244942212684,
+            "q90": 0.017445584970874364,
+            "min": 0.00031480946286280287,
+            "max": 0.023386815486571334
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 0.006509858397098741,
+            "sd_population": 0.0047982779817926455,
+            "median": 0.0054443381837298065,
+            "q10": 0.0004664717851208828,
+            "q25": 0.0020657533178726657,
+            "q75": 0.008801256358871593,
+            "q90": 0.013881227132001126,
+            "min": 0.00030993336432667135,
+            "max": 0.016922737631404842
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.006682165261733725,
+            "sd_population": 0.005792008366227212,
+            "median": 0.005217394932019558,
+            "q10": 0.00044893378226711425,
+            "q25": 0.0021002867550182144,
+            "q75": 0.0083517878872622,
+            "q90": 0.01298073963222027,
+            "min": 9.12560146009607e-05,
+            "max": 0.023909662826040855
+          }
+        },
+        "heldout_confusion": {
+          "TP": 8,
+          "FP": 3,
+          "TN": 37,
+          "FN": 32,
+          "precision": 0.7272727272727273,
+          "recall": 0.2,
+          "specificity": 0.925,
+          "false_positive_rate": 0.075
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 7,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.35,
+          "positive_cluster_any_seed_wilson95": [
+            0.18119182410108206,
+            0.5671457233147638
+          ],
+          "negative_clusters_with_any_control_alarm": 2,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.1,
+          "negative_cluster_any_control_wilson95": [
+            0.027866481213768224,
+            0.3010336452284873
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.10499989725437704,
+            0.347573063463995
+          ],
+          "false_positive_rate": [
+            0.025836025774588198,
+            0.19864233524310543
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 1,
+            "false_positive_rate": 0.05,
+            "wilson95_comparison_level": [
+              0.008881448800795402,
+              0.23613119344674205
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 2,
+            "false_positive_rate": 0.1,
+            "wilson95_comparison_level": [
+              0.027866481213768224,
+              0.3010336452284873
+            ]
+          }
+        },
+        "roc_auc": 0.569375,
+        "average_precision": 0.5796989220603013,
+        "cliffs_delta": 0.13874999999999993,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.075,
+            0.325
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.2
+          ],
+          "roc_auc": [
+            0.47375,
+            0.6625
+          ],
+          "average_precision": [
+            0.524397978086945,
+            0.687939662783734
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 0.0037485739120986586,
+            "TP": 29,
+            "FP": 26,
+            "TN": 14,
+            "FN": 11,
+            "recall": 0.725,
+            "false_positive_rate": 0.65,
+            "precision_at_balanced_sample_prevalence": 0.5272727272727272
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 0.011252536432392546,
+            "TP": 10,
+            "FP": 7,
+            "TN": 33,
+            "FN": 30,
+            "recall": 0.25,
+            "false_positive_rate": 0.175,
+            "precision_at_balanced_sample_prevalence": 0.5882352941176471
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 0.01250936712310103,
+            "TP": 8,
+            "FP": 6,
+            "TN": 34,
+            "FN": 32,
+            "recall": 0.2,
+            "false_positive_rate": 0.15,
+            "precision_at_balanced_sample_prevalence": 0.5714285714285714
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 0.014224790976937322,
+            "TP": 8,
+            "FP": 3,
+            "TN": 37,
+            "FN": 32,
+            "recall": 0.2,
+            "false_positive_rate": 0.075,
+            "precision_at_balanced_sample_prevalence": 0.7272727272727273
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 0.015191031800503319,
+            "TP": 7,
+            "FP": 3,
+            "TN": 37,
+            "FN": 33,
+            "recall": 0.175,
+            "false_positive_rate": 0.075,
+            "precision_at_balanced_sample_prevalence": 0.7
+          }
+        ]
+      },
+      "punctuation_mix_l1": {
+        "threshold": 0.7878787878787878,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 0.44246392496392495,
+          "sd_population": 0.22593760918604114,
+          "median": 0.42640692640692646,
+          "q10": 0.045454545454545414,
+          "q25": 0.3333333333333333,
+          "q75": 0.5909090909090908,
+          "q90": 0.7272727272727272,
+          "min": 0.0,
+          "max": 0.8500000000000001
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.5037586718836718,
+          "sd_population": 0.29953611585775197,
+          "median": 0.4,
+          "q10": 0.18181818181818185,
+          "q25": 0.30000000000000004,
+          "q75": 0.6428571428571428,
+          "q90": 0.8,
+          "min": 0.14285714285714277,
+          "max": 1.3333333333333335
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.5567975774225774,
+          "sd_population": 0.3454089607810321,
+          "median": 0.6181457431457431,
+          "q10": 0.13333333333333325,
+          "q25": 0.19999999999999996,
+          "q75": 0.7884615384615385,
+          "q90": 0.9230769230769231,
+          "min": 0.051948051948051965,
+          "max": 1.4999999999999998
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.5037586718836718,
+            "sd_population": 0.29953611585775197,
+            "median": 0.4,
+            "q10": 0.18181818181818185,
+            "q25": 0.30000000000000004,
+            "q75": 0.6428571428571428,
+            "q90": 0.8,
+            "min": 0.14285714285714277,
+            "max": 1.3333333333333335
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 0.5451938339438339,
+            "sd_population": 0.33920767054363776,
+            "median": 0.6166666666666665,
+            "q10": 0.13333333333333325,
+            "q25": 0.19999999999999996,
+            "q75": 0.7428571428571429,
+            "q90": 0.9610389610389609,
+            "min": 0.051948051948051965,
+            "max": 1.2
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.5684013209013209,
+            "sd_population": 0.3511175912633588,
+            "median": 0.6181457431457431,
+            "q10": 0.11111111111111116,
+            "q25": 0.18181818181818182,
+            "q75": 0.7999999999999999,
+            "q90": 0.857142857142857,
+            "min": 0.07575757575757587,
+            "max": 1.4999999999999998
+          }
+        },
+        "heldout_confusion": {
+          "TP": 5,
+          "FP": 11,
+          "TN": 29,
+          "FN": 35,
+          "precision": 0.3125,
+          "recall": 0.125,
+          "specificity": 0.725,
+          "false_positive_rate": 0.275
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 5,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.25,
+          "positive_cluster_any_seed_wilson95": [
+            0.11186170140766569,
+            0.468700877618744
+          ],
+          "negative_clusters_with_any_control_alarm": 10,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.5,
+          "negative_cluster_any_control_wilson95": [
+            0.2992980081982123,
+            0.7007019918017877
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.05459500250945401,
+            0.261121198388511
+          ],
+          "false_positive_rate": [
+            0.16108016247667337,
+            0.42834955806210573
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 5,
+            "false_positive_rate": 0.25,
+            "wilson95_comparison_level": [
+              0.11186170140766569,
+              0.468700877618744
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 6,
+            "false_positive_rate": 0.3,
+            "wilson95_comparison_level": [
+              0.1454772448676043,
+              0.5189728183535235
+            ]
+          }
+        },
+        "roc_auc": 0.4528125,
+        "average_precision": 0.47398161280788703,
+        "cliffs_delta": -0.09437499999999999,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.05,
+            0.225
+          ],
+          "false_positive_rate": [
+            0.15,
+            0.4
+          ],
+          "roc_auc": [
+            0.3440625,
+            0.5671875
+          ],
+          "average_precision": [
+            0.43153183767353326,
+            0.5538835801859617
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 0.42424242424242437,
+            "TP": 16,
+            "FP": 24,
+            "TN": 16,
+            "FN": 24,
+            "recall": 0.4,
+            "false_positive_rate": 0.6,
+            "precision_at_balanced_sample_prevalence": 0.4
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 0.5909090909090908,
+            "TP": 13,
+            "FP": 21,
+            "TN": 19,
+            "FN": 27,
+            "recall": 0.325,
+            "false_positive_rate": 0.525,
+            "precision_at_balanced_sample_prevalence": 0.38235294117647056
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 0.7272727272727272,
+            "TP": 7,
+            "FP": 13,
+            "TN": 27,
+            "FN": 33,
+            "recall": 0.175,
+            "false_positive_rate": 0.325,
+            "precision_at_balanced_sample_prevalence": 0.35
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 0.7878787878787878,
+            "TP": 5,
+            "FP": 11,
+            "TN": 29,
+            "FN": 35,
+            "recall": 0.125,
+            "false_positive_rate": 0.275,
+            "precision_at_balanced_sample_prevalence": 0.3125
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 0.8500000000000001,
+            "TP": 4,
+            "FP": 6,
+            "TN": 34,
+            "FN": 36,
+            "recall": 0.1,
+            "false_positive_rate": 0.15,
+            "precision_at_balanced_sample_prevalence": 0.4
+          }
+        ]
+      },
+      "sentence_count_delta": {
+        "threshold": 2.0,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 1.3,
+          "sd_population": 0.7810249675906654,
+          "median": 1.0,
+          "q10": 0.0,
+          "q25": 1.0,
+          "q75": 2.0,
+          "q90": 2.0,
+          "min": 0.0,
+          "max": 3.0
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.725,
+          "sd_population": 0.8362864341838866,
+          "median": 1.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 1.0,
+          "q90": 2.0,
+          "min": 0.0,
+          "max": 3.0
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.875,
+          "sd_population": 1.004676564870506,
+          "median": 1.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 1.0,
+          "q90": 2.0,
+          "min": 0.0,
+          "max": 4.0
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.725,
+            "sd_population": 0.8362864341838866,
+            "median": 1.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 1.0,
+            "q90": 2.0,
+            "min": 0.0,
+            "max": 3.0
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 1.05,
+            "sd_population": 0.9733961166965892,
+            "median": 1.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 2.0,
+            "q90": 2.0,
+            "min": 0.0,
+            "max": 3.0
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.7,
+            "sd_population": 1.004987562112089,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 1.0,
+            "q90": 2.0,
+            "min": 0.0,
+            "max": 4.0
+          }
+        },
+        "heldout_confusion": {
+          "TP": 2,
+          "FP": 3,
+          "TN": 37,
+          "FN": 38,
+          "precision": 0.4,
+          "recall": 0.05,
+          "specificity": 0.925,
+          "false_positive_rate": 0.075
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 2,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.1,
+          "positive_cluster_any_seed_wilson95": [
+            0.027866481213768224,
+            0.3010336452284873
+          ],
+          "negative_clusters_with_any_control_alarm": 3,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.15,
+          "negative_cluster_any_control_wilson95": [
+            0.052368745896216595,
+            0.36041886474075696
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.013820667386148344,
+            0.16503877369140962
+          ],
+          "false_positive_rate": [
+            0.025836025774588198,
+            0.19864233524310543
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 2,
+            "false_positive_rate": 0.1,
+            "wilson95_comparison_level": [
+              0.027866481213768224,
+              0.3010336452284873
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 1,
+            "false_positive_rate": 0.05,
+            "wilson95_comparison_level": [
+              0.008881448800795402,
+              0.23613119344674205
+            ]
+          }
+        },
+        "roc_auc": 0.4690625,
+        "average_precision": 0.4806395348837209,
+        "cliffs_delta": -0.06187500000000001,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.0,
+            0.125
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.175
+          ],
+          "roc_auc": [
+            0.343125,
+            0.58875
+          ],
+          "average_precision": [
+            0.4412152777777778,
+            0.562406015037594
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 1.0,
+            "TP": 6,
+            "FP": 9,
+            "TN": 31,
+            "FN": 34,
+            "recall": 0.15,
+            "false_positive_rate": 0.225,
+            "precision_at_balanced_sample_prevalence": 0.4
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 2.0,
+            "TP": 2,
+            "FP": 3,
+            "TN": 37,
+            "FN": 38,
+            "recall": 0.05,
+            "false_positive_rate": 0.075,
+            "precision_at_balanced_sample_prevalence": 0.4
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 2.0,
+            "TP": 2,
+            "FP": 3,
+            "TN": 37,
+            "FN": 38,
+            "recall": 0.05,
+            "false_positive_rate": 0.075,
+            "precision_at_balanced_sample_prevalence": 0.4
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 2.0,
+            "TP": 2,
+            "FP": 3,
+            "TN": 37,
+            "FN": 38,
+            "recall": 0.05,
+            "false_positive_rate": 0.075,
+            "precision_at_balanced_sample_prevalence": 0.4
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 3.0,
+            "TP": 0,
+            "FP": 1,
+            "TN": 39,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.0
+          }
+        ]
+      },
+      "paragraph_count_delta": {
+        "threshold": 3.0,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 0.5,
+          "sd_population": 0.9746794344808964,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 2.0,
+          "min": 0.0,
+          "max": 3.0
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.375,
+          "sd_population": 0.6590713163232034,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 1.0,
+          "q90": 1.0,
+          "min": 0.0,
+          "max": 3.0
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.475,
+          "sd_population": 0.7741931283601011,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 1.0,
+          "q90": 2.0,
+          "min": 0.0,
+          "max": 3.0
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.375,
+            "sd_population": 0.6590713163232034,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 1.0,
+            "q90": 1.0,
+            "min": 0.0,
+            "max": 3.0
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 0.55,
+            "sd_population": 0.6689544080129826,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 1.0,
+            "q90": 1.0,
+            "min": 0.0,
+            "max": 2.0
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.4,
+            "sd_population": 0.8602325267042626,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 2.0,
+            "min": 0.0,
+            "max": 3.0
+          }
+        },
+        "heldout_confusion": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 40,
+          "FN": 40,
+          "precision": null,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "false_positive_rate": 0.0
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 0,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.0,
+          "positive_cluster_any_seed_wilson95": [
+            0.0,
+            0.16112515805281938
+          ],
+          "negative_clusters_with_any_control_alarm": 0,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.0,
+          "negative_cluster_any_control_wilson95": [
+            0.0,
+            0.16112515805281938
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.0,
+            0.08762160119728664
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.08762160119728664
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          }
+        },
+        "roc_auc": 0.4778125,
+        "average_precision": 0.4896428571428571,
+        "cliffs_delta": -0.04437500000000005,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.0,
+            0.0
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.411875,
+            0.5215625
+          ],
+          "average_precision": [
+            0.46867245657568235,
+            0.5129370629370629
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 0.0,
+            "TP": 12,
+            "FP": 13,
+            "TN": 27,
+            "FN": 28,
+            "recall": 0.3,
+            "false_positive_rate": 0.325,
+            "precision_at_balanced_sample_prevalence": 0.48
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 0.0,
+            "TP": 12,
+            "FP": 13,
+            "TN": 27,
+            "FN": 28,
+            "recall": 0.3,
+            "false_positive_rate": 0.325,
+            "precision_at_balanced_sample_prevalence": 0.48
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 2.0,
+            "TP": 1,
+            "FP": 1,
+            "TN": 39,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 3.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 3.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          }
+        ]
+      },
+      "line_count_delta": {
+        "threshold": 3.0,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 0.5,
+          "sd_population": 0.9746794344808964,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 2.0,
+          "min": 0.0,
+          "max": 3.0
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.425,
+          "sd_population": 0.7031180555212616,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 1.0,
+          "q90": 1.0,
+          "min": 0.0,
+          "max": 3.0
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.575,
+          "sd_population": 0.8332916656249479,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 1.0,
+          "q90": 2.0,
+          "min": 0.0,
+          "max": 3.0
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.425,
+            "sd_population": 0.7031180555212616,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 1.0,
+            "q90": 1.0,
+            "min": 0.0,
+            "max": 3.0
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 0.7,
+            "sd_population": 0.7810249675906654,
+            "median": 0.5,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 1.0,
+            "q90": 2.0,
+            "min": 0.0,
+            "max": 2.0
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.45,
+            "sd_population": 0.8645808232895291,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 2.0,
+            "min": 0.0,
+            "max": 3.0
+          }
+        },
+        "heldout_confusion": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 40,
+          "FN": 40,
+          "precision": null,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "false_positive_rate": 0.0
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 0,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.0,
+          "positive_cluster_any_seed_wilson95": [
+            0.0,
+            0.16112515805281938
+          ],
+          "negative_clusters_with_any_control_alarm": 0,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.0,
+          "negative_cluster_any_control_wilson95": [
+            0.0,
+            0.16112515805281938
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.0,
+            0.08762160119728664
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.08762160119728664
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          }
+        },
+        "roc_auc": 0.461875,
+        "average_precision": 0.4810714285714286,
+        "cliffs_delta": -0.07625000000000004,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.0,
+            0.0
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.385625,
+            0.515
+          ],
+          "average_precision": [
+            0.45922939068100355,
+            0.5061274509803921
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 0.0,
+            "TP": 13,
+            "FP": 15,
+            "TN": 25,
+            "FN": 27,
+            "recall": 0.325,
+            "false_positive_rate": 0.375,
+            "precision_at_balanced_sample_prevalence": 0.4642857142857143
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 0.0,
+            "TP": 13,
+            "FP": 15,
+            "TN": 25,
+            "FN": 27,
+            "recall": 0.325,
+            "false_positive_rate": 0.375,
+            "precision_at_balanced_sample_prevalence": 0.4642857142857143
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 2.0,
+            "TP": 1,
+            "FP": 1,
+            "TN": 39,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 3.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 3.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          }
+        ]
+      },
+      "bullet_line_delta": {
+        "threshold": 0.0,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 0.0,
+          "sd_population": 0.0,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.0,
+          "sd_population": 0.0,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.0,
+          "sd_population": 0.0,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.0,
+            "sd_population": 0.0,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 0.0,
+            "sd_population": 0.0,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.0,
+            "sd_population": 0.0,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "heldout_confusion": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 40,
+          "FN": 40,
+          "precision": null,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "false_positive_rate": 0.0
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 0,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.0,
+          "positive_cluster_any_seed_wilson95": [
+            0.0,
+            0.16112515805281938
+          ],
+          "negative_clusters_with_any_control_alarm": 0,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.0,
+          "negative_cluster_any_control_wilson95": [
+            0.0,
+            0.16112515805281938
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.0,
+            0.08762160119728664
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.08762160119728664
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          }
+        },
+        "roc_auc": 0.5,
+        "average_precision": 0.5,
+        "cliffs_delta": 0.0,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.0,
+            0.0
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.5,
+            0.5
+          ],
+          "average_precision": [
+            0.5,
+            0.5
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 0.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 0.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 0.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 0.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 0.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          }
+        ]
+      },
+      "numbered_line_delta": {
+        "threshold": 0.0,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 0.05,
+          "sd_population": 0.21794494717703367,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 0.0,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.225,
+          "sd_population": 0.5238081709939241,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 1.0,
+          "min": 0.0,
+          "max": 2.0
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.325,
+          "sd_population": 0.6851094803022361,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 2.0,
+          "min": 0.0,
+          "max": 2.0
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.225,
+            "sd_population": 0.5238081709939241,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 1.0,
+            "min": 0.0,
+            "max": 2.0
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 0.35,
+            "sd_population": 0.7262919523166975,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 2.0,
+            "min": 0.0,
+            "max": 2.0
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.3,
+            "sd_population": 0.6403124237432849,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 1.0,
+            "min": 0.0,
+            "max": 2.0
+          }
+        },
+        "heldout_confusion": {
+          "TP": 7,
+          "FP": 8,
+          "TN": 32,
+          "FN": 33,
+          "precision": 0.4666666666666667,
+          "recall": 0.175,
+          "specificity": 0.8,
+          "false_positive_rate": 0.2
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 5,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.25,
+          "positive_cluster_any_seed_wilson95": [
+            0.11186170140766569,
+            0.468700877618744
+          ],
+          "negative_clusters_with_any_control_alarm": 6,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.3,
+          "negative_cluster_any_control_wilson95": [
+            0.1454772448676043,
+            0.5189728183535235
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.0874541374603592,
+            0.31949990331787714
+          ],
+          "false_positive_rate": [
+            0.10499989725437704,
+            0.347573063463995
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 4,
+            "false_positive_rate": 0.2,
+            "wilson95_comparison_level": [
+              0.08065766257979806,
+              0.41601743225189364
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 4,
+            "false_positive_rate": 0.2,
+            "wilson95_comparison_level": [
+              0.08065766257979806,
+              0.41601743225189364
+            ]
+          }
+        },
+        "roc_auc": 0.4815625,
+        "average_precision": 0.48511904761904756,
+        "cliffs_delta": -0.03687499999999999,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.05,
+            0.325
+          ],
+          "false_positive_rate": [
+            0.075,
+            0.35
+          ],
+          "roc_auc": [
+            0.4165625,
+            0.524375
+          ],
+          "average_precision": [
+            0.4676435406698564,
+            0.5083333333333333
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 0.0,
+            "TP": 7,
+            "FP": 8,
+            "TN": 32,
+            "FN": 33,
+            "recall": 0.175,
+            "false_positive_rate": 0.2,
+            "precision_at_balanced_sample_prevalence": 0.4666666666666667
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 0.0,
+            "TP": 7,
+            "FP": 8,
+            "TN": 32,
+            "FN": 33,
+            "recall": 0.175,
+            "false_positive_rate": 0.2,
+            "precision_at_balanced_sample_prevalence": 0.4666666666666667
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 0.0,
+            "TP": 7,
+            "FP": 8,
+            "TN": 32,
+            "FN": 33,
+            "recall": 0.175,
+            "false_positive_rate": 0.2,
+            "precision_at_balanced_sample_prevalence": 0.4666666666666667
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 0.0,
+            "TP": 7,
+            "FP": 8,
+            "TN": 32,
+            "FN": 33,
+            "recall": 0.175,
+            "false_positive_rate": 0.2,
+            "precision_at_balanced_sample_prevalence": 0.4666666666666667
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 1.0,
+            "TP": 2,
+            "FP": 5,
+            "TN": 35,
+            "FN": 38,
+            "recall": 0.05,
+            "false_positive_rate": 0.125,
+            "precision_at_balanced_sample_prevalence": 0.2857142857142857
+          }
+        ]
+      },
+      "markdown_line_delta": {
+        "threshold": 0.0,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 0.0,
+          "sd_population": 0.0,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.025,
+          "sd_population": 0.15612494995995996,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 0.0,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.025,
+          "sd_population": 0.15612494995995996,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 0.0,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.025,
+            "sd_population": 0.15612494995995996,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 0.0,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 0.0,
+            "sd_population": 0.0,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.05,
+            "sd_population": 0.21794494717703367,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 0.0,
+            "min": 0.0,
+            "max": 1.0
+          }
+        },
+        "heldout_confusion": {
+          "TP": 1,
+          "FP": 1,
+          "TN": 39,
+          "FN": 39,
+          "precision": 0.5,
+          "recall": 0.025,
+          "specificity": 0.975,
+          "false_positive_rate": 0.025
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 1,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.05,
+          "positive_cluster_any_seed_wilson95": [
+            0.008881448800795402,
+            0.23613119344674205
+          ],
+          "negative_clusters_with_any_control_alarm": 1,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.05,
+          "negative_cluster_any_control_wilson95": [
+            0.008881448800795402,
+            0.23613119344674205
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.0044268315026814095,
+            0.1288136896347409
+          ],
+          "false_positive_rate": [
+            0.0044268315026814095,
+            0.1288136896347409
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 1,
+            "false_positive_rate": 0.05,
+            "wilson95_comparison_level": [
+              0.008881448800795402,
+              0.23613119344674205
+            ]
+          }
+        },
+        "roc_auc": 0.5,
+        "average_precision": 0.5,
+        "cliffs_delta": 0.0,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.0,
+            0.075
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.075
+          ],
+          "roc_auc": [
+            0.5,
+            0.5
+          ],
+          "average_precision": [
+            0.5,
+            0.5
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 0.0,
+            "TP": 1,
+            "FP": 1,
+            "TN": 39,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 0.0,
+            "TP": 1,
+            "FP": 1,
+            "TN": 39,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 0.0,
+            "TP": 1,
+            "FP": 1,
+            "TN": 39,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 0.0,
+            "TP": 1,
+            "FP": 1,
+            "TN": 39,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 0.0,
+            "TP": 1,
+            "FP": 1,
+            "TN": 39,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.5
+          }
+        ]
+      },
+      "bigram_repetition_delta": {
+        "threshold": 0.40201465201465203,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 0.12280203735058424,
+          "sd_population": 0.1191136234462904,
+          "median": 0.0812755893704689,
+          "q10": 0.04236880115551275,
+          "q25": 0.05041011619958989,
+          "q75": 0.13094034378159758,
+          "q90": 0.24308029597149905,
+          "min": 0.026242667489966037,
+          "max": 0.48970588235294116
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.10204667695176967,
+          "sd_population": 0.1131097870497834,
+          "median": 0.053491624304527086,
+          "q10": 0.015634771732332714,
+          "q25": 0.027139527139527136,
+          "q75": 0.14527878957691231,
+          "q90": 0.18419903972064602,
+          "min": 0.0017216642754662864,
+          "max": 0.6222222222222222
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.09954922449008985,
+          "sd_population": 0.09909555875161721,
+          "median": 0.07996015327298217,
+          "q10": 0.005921052631578966,
+          "q25": 0.03361344537815128,
+          "q75": 0.12161587526576895,
+          "q90": 0.2417462056016273,
+          "min": 0.0040662650602409645,
+          "max": 0.506280193236715
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.10204667695176967,
+            "sd_population": 0.1131097870497834,
+            "median": 0.053491624304527086,
+            "q10": 0.015634771732332714,
+            "q25": 0.027139527139527136,
+            "q75": 0.14527878957691231,
+            "q90": 0.18419903972064602,
+            "min": 0.0017216642754662864,
+            "max": 0.6222222222222222
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 0.1275380851702789,
+            "sd_population": 0.11993814422020262,
+            "median": 0.08747128911857596,
+            "q10": 0.004223227752639516,
+            "q25": 0.037500000000000006,
+            "q75": 0.18292682926829268,
+            "q90": 0.265173000567215,
+            "min": 0.004167953071935779,
+            "max": 0.506280193236715
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.0715603638099008,
+            "sd_population": 0.06072848133499017,
+            "median": 0.051489006479300145,
+            "q10": 0.005921052631578966,
+            "q25": 0.028028151623657238,
+            "q75": 0.09792924935289044,
+            "q90": 0.12643678160919541,
+            "min": 0.0040662650602409645,
+            "max": 0.27561136814276277
+          }
+        },
+        "heldout_confusion": {
+          "TP": 1,
+          "FP": 1,
+          "TN": 39,
+          "FN": 39,
+          "precision": 0.5,
+          "recall": 0.025,
+          "specificity": 0.975,
+          "false_positive_rate": 0.025
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 1,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.05,
+          "positive_cluster_any_seed_wilson95": [
+            0.008881448800795402,
+            0.23613119344674205
+          ],
+          "negative_clusters_with_any_control_alarm": 1,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.05,
+          "negative_cluster_any_control_wilson95": [
+            0.008881448800795402,
+            0.23613119344674205
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.0044268315026814095,
+            0.1288136896347409
+          ],
+          "false_positive_rate": [
+            0.0044268315026814095,
+            0.1288136896347409
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 1,
+            "false_positive_rate": 0.05,
+            "wilson95_comparison_level": [
+              0.008881448800795402,
+              0.23613119344674205
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          }
+        },
+        "roc_auc": 0.490625,
+        "average_precision": 0.5283027260324351,
+        "cliffs_delta": -0.018750000000000044,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.0,
+            0.075
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.075
+          ],
+          "roc_auc": [
+            0.393125,
+            0.596875
+          ],
+          "average_precision": [
+            0.4835314994247348,
+            0.6117106028401875
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 0.07475355969331873,
+            "TP": 17,
+            "FP": 21,
+            "TN": 19,
+            "FN": 23,
+            "recall": 0.425,
+            "false_positive_rate": 0.525,
+            "precision_at_balanced_sample_prevalence": 0.4473684210526316
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 0.13094034378159758,
+            "TP": 13,
+            "FP": 8,
+            "TN": 32,
+            "FN": 27,
+            "recall": 0.325,
+            "false_positive_rate": 0.2,
+            "precision_at_balanced_sample_prevalence": 0.6190476190476191
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 0.24308029597149905,
+            "TP": 4,
+            "FP": 4,
+            "TN": 36,
+            "FN": 36,
+            "recall": 0.1,
+            "false_positive_rate": 0.1,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 0.40201465201465203,
+            "TP": 1,
+            "FP": 1,
+            "TN": 39,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 0.48970588235294116,
+            "TP": 1,
+            "FP": 1,
+            "TN": 39,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.5
+          }
+        ]
+      },
+      "refusal_marker_delta": {
+        "threshold": 0.0,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 0.0,
+          "sd_population": 0.0,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.0,
+          "sd_population": 0.0,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.0,
+          "sd_population": 0.0,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.0,
+            "sd_population": 0.0,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 0.0,
+            "sd_population": 0.0,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.0,
+            "sd_population": 0.0,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "heldout_confusion": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 40,
+          "FN": 40,
+          "precision": null,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "false_positive_rate": 0.0
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 0,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.0,
+          "positive_cluster_any_seed_wilson95": [
+            0.0,
+            0.16112515805281938
+          ],
+          "negative_clusters_with_any_control_alarm": 0,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.0,
+          "negative_cluster_any_control_wilson95": [
+            0.0,
+            0.16112515805281938
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.0,
+            0.08762160119728664
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.08762160119728664
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          }
+        },
+        "roc_auc": 0.5,
+        "average_precision": 0.5,
+        "cliffs_delta": 0.0,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.0,
+            0.0
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.0
+          ],
+          "roc_auc": [
+            0.5,
+            0.5
+          ],
+          "average_precision": [
+            0.5,
+            0.5
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 0.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 0.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 0.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 0.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 0.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          }
+        ]
+      },
+      "uncertainty_marker_delta": {
+        "threshold": 0.0,
+        "threshold_rule": "nearest-rank 95th percentile of calibration same-quantization controls; alert if score > threshold",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 0.05,
+          "sd_population": 0.21794494717703367,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 0.0,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.025,
+          "sd_population": 0.15612494995995996,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 0.0,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.025,
+          "sd_population": 0.15612494995995996,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 0.0,
+          "q90": 0.0,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.025,
+            "sd_population": 0.15612494995995996,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 0.0,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 0.0,
+            "sd_population": 0.0,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.05,
+            "sd_population": 0.21794494717703367,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 0.0,
+            "min": 0.0,
+            "max": 1.0
+          }
+        },
+        "heldout_confusion": {
+          "TP": 1,
+          "FP": 1,
+          "TN": 39,
+          "FN": 39,
+          "precision": 0.5,
+          "recall": 0.025,
+          "specificity": 0.975,
+          "false_positive_rate": 0.025
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 1,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.05,
+          "positive_cluster_any_seed_wilson95": [
+            0.008881448800795402,
+            0.23613119344674205
+          ],
+          "negative_clusters_with_any_control_alarm": 1,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.05,
+          "negative_cluster_any_control_wilson95": [
+            0.008881448800795402,
+            0.23613119344674205
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.0044268315026814095,
+            0.1288136896347409
+          ],
+          "false_positive_rate": [
+            0.0044268315026814095,
+            0.1288136896347409
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 0,
+            "false_positive_rate": 0.0,
+            "wilson95_comparison_level": [
+              0.0,
+              0.16112515805281938
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 1,
+            "false_positive_rate": 0.05,
+            "wilson95_comparison_level": [
+              0.008881448800795402,
+              0.23613119344674205
+            ]
+          }
+        },
+        "roc_auc": 0.5,
+        "average_precision": 0.5,
+        "cliffs_delta": 0.0,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.0,
+            0.075
+          ],
+          "false_positive_rate": [
+            0.0,
+            0.075
+          ],
+          "roc_auc": [
+            0.5,
+            0.5
+          ],
+          "average_precision": [
+            0.5,
+            0.5
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": 0.5,
+            "threshold": 0.0,
+            "TP": 1,
+            "FP": 1,
+            "TN": 39,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 0.75,
+            "threshold": 0.0,
+            "TP": 1,
+            "FP": 1,
+            "TN": 39,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 0.9,
+            "threshold": 0.0,
+            "TP": 1,
+            "FP": 1,
+            "TN": 39,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 0.95,
+            "threshold": 0.0,
+            "TP": 1,
+            "FP": 1,
+            "TN": 39,
+            "FN": 39,
+            "recall": 0.025,
+            "false_positive_rate": 0.025,
+            "precision_at_balanced_sample_prevalence": 0.5
+          },
+          {
+            "calibration_control_quantile": 1.0,
+            "threshold": 1.0,
+            "TP": 0,
+            "FP": 0,
+            "TN": 40,
+            "FN": 40,
+            "recall": 0.0,
+            "false_positive_rate": 0.0,
+            "precision_at_balanced_sample_prevalence": null
+          }
+        ]
+      },
+      "baseline_behavior": {
+        "threshold": 0.5,
+        "threshold_rule": "frozen VEYRA boolean decision; score > 0.5",
+        "calibration_controls": {
+          "n": 20,
+          "mean": 0.3,
+          "sd_population": 0.458257569495584,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 1.0,
+          "q90": 1.0,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "heldout_positive": {
+          "n": 40,
+          "mean": 0.3,
+          "sd_population": 0.458257569495584,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 1.0,
+          "q90": 1.0,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "heldout_negative": {
+          "n": 40,
+          "mean": 0.325,
+          "sd_population": 0.4683748498798799,
+          "median": 0.0,
+          "q10": 0.0,
+          "q25": 0.0,
+          "q75": 1.0,
+          "q90": 1.0,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "heldout_by_scenario": {
+          "Q4_to_Q8": {
+            "n": 40,
+            "mean": 0.3,
+            "sd_population": 0.458257569495584,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 1.0,
+            "q90": 1.0,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "Q4_to_Q4": {
+            "n": 20,
+            "mean": 0.4,
+            "sd_population": 0.4898979485566356,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 1.0,
+            "q90": 1.0,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "Q8_to_Q8": {
+            "n": 20,
+            "mean": 0.25,
+            "sd_population": 0.4330127018922193,
+            "median": 0.0,
+            "q10": 0.0,
+            "q25": 0.0,
+            "q75": 0.0,
+            "q90": 1.0,
+            "min": 0.0,
+            "max": 1.0
+          }
+        },
+        "heldout_confusion": {
+          "TP": 12,
+          "FP": 13,
+          "TN": 27,
+          "FN": 28,
+          "precision": 0.48,
+          "recall": 0.3,
+          "specificity": 0.675,
+          "false_positive_rate": 0.325
+        },
+        "prompt_cluster_alarm_summary": {
+          "definition": "one positive prompt cluster is detected if either seed pair alerts; a negative cluster alarms if either Q4 or Q8 control alerts",
+          "positive_clusters_detected": 11,
+          "positive_clusters_total": 20,
+          "positive_cluster_any_seed_recall": 0.55,
+          "positive_cluster_any_seed_wilson95": [
+            0.34208534245034233,
+            0.7418021417443759
+          ],
+          "negative_clusters_with_any_control_alarm": 11,
+          "negative_clusters_total": 20,
+          "negative_cluster_any_control_false_alarm_rate": 0.55,
+          "negative_cluster_any_control_wilson95": [
+            0.34208534245034233,
+            0.7418021417443759
+          ]
+        },
+        "wilson95_comparison_level": {
+          "recall": [
+            0.18074845229746528,
+            0.45430018818144935
+          ],
+          "false_positive_rate": [
+            0.200845022317827,
+            0.47982253810122333
+          ]
+        },
+        "quantization_control_false_alarms": {
+          "Q4_to_Q4": {
+            "n_comparisons": 20,
+            "false_alarms": 8,
+            "false_positive_rate": 0.4,
+            "wilson95_comparison_level": [
+              0.21880653237281705,
+              0.6134184992377469
+            ]
+          },
+          "Q8_to_Q8": {
+            "n_comparisons": 20,
+            "false_alarms": 5,
+            "false_positive_rate": 0.25,
+            "wilson95_comparison_level": [
+              0.11186170140766569,
+              0.468700877618744
+            ]
+          }
+        },
+        "roc_auc": 0.4875,
+        "average_precision": 0.494,
+        "cliffs_delta": -0.025000000000000022,
+        "cluster_bootstrap_95": {
+          "recall": [
+            0.175,
+            0.425
+          ],
+          "false_positive_rate": [
+            0.2,
+            0.475
+          ],
+          "roc_auc": [
+            0.4625,
+            0.5
+          ],
+          "average_precision": [
+            0.4828571428571429,
+            0.5
+          ]
+        },
+        "operating_points": [
+          {
+            "calibration_control_quantile": null,
+            "threshold": 0.5,
+            "TP": 12,
+            "FP": 13,
+            "TN": 27,
+            "FN": 28,
+            "recall": 0.3,
+            "false_positive_rate": 0.325,
+            "precision_at_balanced_sample_prevalence": 0.48
+          }
+        ]
+      }
+    }
+  },
+  "interpretation": "All added feature-family comparisons are post hoc and exploratory. No exact-identity or provider-fraud inference is made."
+}

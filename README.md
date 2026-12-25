@@ -28,12 +28,13 @@ The ledger key and anchor are local artifacts. Since they are stored on the same
 
 ## Research status and results
 
-Research files present in this checkout cover Experiment 005B and Experiments 007–010. Source records for other experiment numbers are not present here. Existing results and historical outputs are retained; the README does not reinterpret them.
+Research files present in this checkout cover Experiment 005B, Experiments 007–010, and the post hoc Experiment 010B diagnosis. Source records for other experiment numbers are not present here. Existing results and historical outputs are retained; the README does not reinterpret them.
 
 - **Experiment 005B:** a 30-sample-per-model behavior-only pilot. The preserved metrics report a 0.0 false-alarm rate and 1.0 swap detection rate for its TTR rule, while its compression-ratio rule reported 0.0 for both. This small pilot is not a production estimate.
 - **Experiment 008:** balanced synthetic tests with 40 calibration observations and, per scenario, 40 positive and 40 normal controls. The frozen threshold detected the obvious behavior, latency, quality, combined, provider-error, and timeout cases in this synthetic setup, but missed all subtle-behavior cases. Synthetic outcomes do not establish real-model performance. The earlier invalid output set remains separately labeled as historical.
 - **Experiment 009:** audited the existing baseline and diagnosed the subtle-change miss without changing production detector rules. Its results are synthetic and diagnostic.
 - **Experiment 010:** compared two quantizations of one local Qwen2.5-0.5B-Instruct checkpoint. Distributional Jensen–Shannon distance and output-length delta detected 0/40 Q4→Q8 comparisons at thresholds calibrated from same-quantization controls. Frozen VEYRA behavior rules detected 12/40 positive pairs and alerted on 13/40 same-model controls (recall 0.30, false-positive rate 0.325). The 20 held-out prompt clusters are a small, clustered sample. These findings neither prove Q4 and Q8 identical nor establish model identity or provider misconduct.
+- **Experiment 010B:** post hoc feature diagnostics on those same outputs. A punctuation-density difference had the strongest exploratory AUC (0.569; prompt-cluster bootstrap 95% interval 0.474–0.663), which includes chance-level separation. No expanded feature establishes a reliable detector; the same 20 held-out clusters remain the evidence base.
 
 Experiment 010’s model weights, inference runtime, local progress checkpoint, and runtime logs are excluded from publication. Its manifest records upstream revisions and file hashes; reproduce only after obtaining the authorized files from their upstream sources and verifying those hashes. Detailed protocols, result tables, failures, and limitations are in each experiment directory.
 
