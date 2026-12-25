@@ -1,97 +1,120 @@
 # VEYRA — The Truth Behind Every Token
 
-**Team Infinity ∞**
+**Team Infinity ∞ · Experiment 014 · Version 0.3.0**
 
-VEYRA is an experimental AI inference integrity monitor. It records observations from inference adapters and applies behavioral, latency, quality, and provider-error checks to help investigate changes in model-serving behavior.
+VEYRA is an experimental local AI inference integrity monitor for observing provider behavior and preserving reviewable evidence. It helps investigate serving changes with latency, output, quality, provider status, and configuration signals. A behavior signal cannot prove exact model identity, provider fraud, or intent.
 
-## Problem and objectives
+## The problem
 
-An inference service can change because of model updates, quantization, sampling, infrastructure, or ordinary output variation. A monitoring signal may help identify a change, but an output difference alone cannot establish which model produced it or prove provider fraud. VEYRA explores what can be measured locally, preserves evidence with tamper-evident checks, and reports the limits of each experiment.
+An inference service can change because of a model update, quantization, sampling, infrastructure, configuration, or ordinary output variation. Users need visibility into what their client observed and a way to preserve those observations. VEYRA collects selected signals, explains detector decisions, and exports signed evidence with explicit limits on what the evidence establishes.
 
-Project objectives:
+## Current capabilities
 
-- Collect and inspect inference observations through a small adapter and monitoring pipeline.
-- Detect selected behavioral, latency, quality, timeout, and provider-error conditions with explainable rules.
-- Preserve local observations in an authenticated hash-chained ledger and show verification state in a read-only dashboard.
-- Compare monitoring ideas with reproducible, explicitly labeled synthetic and local-model experiments.
+- Local synthetic provider and configurable OpenAI-compatible HTTP adapter.
+- Provider-reported metadata, request correlation, bounded response sizes, timeout and error classification, optional streaming, and bounded retries (zero retries by default).
+- Latency, first-token time, throughput, provider status, quality probes, configuration changes, and explainable alerts when the available adapter supplies those measurements.
+- One loopback application with overview, provider monitoring, anomaly investigation, evidence center, and a reproducible synthetic judge demo.
+- Local authenticated ledger verification, Ed25519-signed privacy-filtered export, offline bundle verification, and an altered-copy check.
+- Experiment 013 matched telemetry simulator, with ground truth held outside the detector result until the judge requests its reveal.
+- Windows PowerShell launch and setup scripts; no paid API, model download, Docker, or cloud service is needed for the default demo.
 
-## Implemented capabilities
-
-- Python 3.11+ monitoring pipeline with mock and configurable HTTP adapters.
-- Behavioral, latency, quality-probe, provider-error, and timeout checks with alert explanations.
-- Local authenticated JSONL evidence ledger, local anchor verification, and append refusal after integrity failures.
-- Read-only local dashboard with ledger-derived charts and an explicit unverified state.
-- Deterministic unit, integration, ledger-tampering, timeout, and experiment-regression tests.
-- Reproducible synthetic Experiment 008 runner and local CPU real-model Experiment 010 scripts.
-- Experiment 012 privacy-filtered, hash-chained evidence bundles with Ed25519 checkpoints and a standalone verifier. This authenticates the exported bundle under a trusted key; it does not establish that model/provider claims are true.
-
-The ledger key and anchor are local artifacts. Since they are stored on the same machine by default, they do not provide independent attestation against a privileged attacker. The system is a research prototype, not production-certified monitoring.
-
-## Research status and results
-
-Research files present in this checkout cover Experiment 005B, Experiments 007–010, the post hoc Experiment 010B diagnosis, and the local simulator implementation for Experiment 011. Source records for other experiment numbers are not present here. Existing results and historical outputs are retained; the README does not reinterpret them.
-
-- **Experiment 005B:** a 30-sample-per-model behavior-only pilot. The preserved metrics report a 0.0 false-alarm rate and 1.0 swap detection rate for its TTR rule, while its compression-ratio rule reported 0.0 for both. This small pilot is not a production estimate.
-- **Experiment 008:** balanced synthetic tests with 40 calibration observations and, per scenario, 40 positive and 40 normal controls. The frozen threshold detected the obvious behavior, latency, quality, combined, provider-error, and timeout cases in this synthetic setup, but missed all subtle-behavior cases. Synthetic outcomes do not establish real-model performance. The earlier invalid output set remains separately labeled as historical.
-- **Experiment 009:** audited the existing baseline and diagnosed the subtle-change miss without changing production detector rules. Its results are synthetic and diagnostic.
-- **Experiment 010:** compared two quantizations of one local Qwen2.5-0.5B-Instruct checkpoint. Distributional Jensen–Shannon distance and output-length delta detected 0/40 Q4→Q8 comparisons at thresholds calibrated from same-quantization controls. Frozen VEYRA behavior rules detected 12/40 positive pairs and alerted on 13/40 same-model controls (recall 0.30, false-positive rate 0.325). The 20 held-out prompt clusters are a small, clustered sample. These findings neither prove Q4 and Q8 identical nor establish model identity or provider misconduct.
-- **Experiment 010B:** post hoc feature diagnostics on those same outputs. A punctuation-density difference had the strongest exploratory AUC (0.569; prompt-cluster bootstrap 95% interval 0.474–0.663), which includes chance-level separation. No expanded feature establishes a reliable detector; the same 20 held-out clusters remain the evidence base.
-- **Experiment 011:** extends monitoring with provider-reported identity metadata discrepancy, session-level robust latency/TTFB and throughput telemetry, explicit rate-limit/timeout events, a seven-task exact-reference quality suite, alerts, and optional integration with the existing authenticated ledger. Its preregistered evaluation is a deterministic local simulator with 50 calibration sessions and 100 sessions per scenario. It uses no real model or external provider; its metrics describe only the simulator and do not support production false-positive, exact identity, or fraud claims. See `experiment_011/` for the frozen protocol, raw session results, and limitations.
-- **Experiment 012:** adds a separate signed evidence export and offline verifier for locally HMAC-verified ledger data. In deterministic fixtures, 14/14 declared malformed/tampered cases were rejected; this is fixture coverage, not a real-world attack success estimate. A valid 48-record bundle was accepted, and a forged history made with a simulated compromised signing key was rejected only when compared with a separately held prior checkpoint. Without independent checkpoint custody, the forged history verified. See `experiment_012/` for protocol, outputs, security review, and limitations.
-- **Experiment 013:** compares the unchanged Experiment 011 rules with task/concurrency-matched telemetry rules on 1,320 newly generated synthetic sessions. On that new simulator mix, the matched latency rule retained 240/240 detections and reduced cross-scenario false positives from 44 to 22. The matched intermittent-slowdown rule detected 67/89 sessions with at least two realized slow requests and had 0/1,231 cross-signal false alarms. Missing-probe signals cannot establish evasion intent. These are simulator results only; the original Experiment 011 metrics remain unchanged. See `experiment_013/` for raw sessions, frozen protocol, uncertainty, red-team findings, and judge demo.
-
-Experiment 010’s model weights, inference runtime, local progress checkpoint, and runtime logs are excluded from publication. Its manifest records upstream revisions and file hashes; reproduce only after obtaining the authorized files from their upstream sources and verifying those hashes. Detailed protocols, result tables, failures, and limitations are in each experiment directory.
+The default application uses temporary local demo storage. Its synthetic calibration does not apply to an external provider. External calls are disabled unless the process is deliberately started with `-AllowExternal`, a compatible URL is configured, and the user confirms each request or 20-request calibration in the UI.
 
 ## Architecture
 
 ```text
-Provider adapter → Monitoring pipeline → Behavioral / latency / quality checks
-                           ↓
-                 Authenticated local ledger → Read-only dashboard
+Provider adapter
+      ↓
+Request observation → Monitoring pipeline → detector signals and explanations
+      ↓                                      ↓
+Authenticated local ledger ← alerts and measured telemetry
+      ↓
+Sanitized signed export → standalone verifier → dashboard evidence status
 ```
 
-The monitoring pipeline coordinates provider calls and checks, then appends observations and alert evidence to the local ledger. The dashboard reads persisted records and reports verification status; it suppresses verified-data charts when ledger verification fails. Behavioral flags are heuristics and are not identity proofs.
+The integrated HTTP server and dashboard use Python’s standard library. Existing experiment modules remain available for their original benchmark and research workflows. The new app composes the provider adapter, monitoring pipeline, Experiment 013 simulator, and Experiment 012 exporter/verifier.
 
-## Local setup
+## Windows quick start
 
-Requirements: Windows 10 or later, PowerShell, and Python 3.11 or later. The core project uses only the Python standard library.
+Requirements: Windows 10 or later, PowerShell, and Python 3.11 or later. From the repository root:
 
 ```powershell
-git clone https://github.com/the-nidhi-bhat/VEYRA.git
-cd VEYRA
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.\start_veyra.ps1
 ```
 
-No package installation is needed for monitoring tests or the local demo. The demo uses synthetic observations and creates local ledger artifacts. Keep generated keys, anchors, and evidence ledgers private; `.gitignore` excludes them.
+The script creates the ignored `.venv` if needed and installs only the pinned `cryptography==51.0.1` dependency when it is absent. It starts the local application at `http://127.0.0.1:8765`. Press Ctrl+C in that window to stop it. No model or runtime is downloaded.
 
-## Tests and demo
-
-Run the monitoring suite and security integration suite from the project root:
+To prepare the development environment and run the tests:
 
 ```powershell
-python -m unittest discover -s tests -v
-python integration_test.py
+.\setup.ps1
 ```
 
-Run the synthetic demo and dashboard in separate PowerShell windows:
+For manual startup after setup:
 
 ```powershell
-python demo.py
-python dashboard.py
+.\.venv\Scripts\python.exe -m veyra_app --port 8765
 ```
 
-Open `http://127.0.0.1:8000`. Do not expose this local development dashboard to an untrusted network.
+The server rejects non-loopback binds. Do not place it behind a public proxy or expose it to an untrusted network.
 
-## Reproducing research
+## Judge demo
 
-Run the Experiment 008 synthetic benchmark:
+1. Open **Provider monitoring**, leave **Local synthetic provider** selected, and run the normal control. The UI records measured timing and the available quality result.
+2. Run another local observation with a changed claimed model or a degraded local mode. Inspect the result and its explanation under **Anomaly investigation**. An alert may not be emitted for every change.
+3. Open **Judge demo** and run `honest_provider` as a negative control, then choose a scenario or use **Randomize behavior**. The simulator uses a fixed seed per run when one is provided; detector input does not include the evaluator label.
+4. Review the returned observations, detector statuses, and explanation. Ground truth is revealed only after pressing its button.
+5. Open **Evidence center**, create a signed evidence bundle, verify it, and run the altered-copy check. The check changes a copy; the original remains available.
+6. Download the bundle, trusted public key, and checkpoint. Verify outside the running dashboard using the command below.
 
 ```powershell
-python experiment_008.py
+Expand-Archive .\evidence-bundle.zip .\demo-output
+python verify_evidence.py --bundle .\demo-output\evidence-bundle --trusted-key .\trusted-public.pem --checkpoint .\independent-checkpoint.json
 ```
 
-Run Experiment 011's standard-library simulator benchmark, local demo, and loopback dashboard:
+The bundle signature proves integrity under the separately supplied public key and checkpoint. It does not prove provider claims, observation truth, completeness, or model identity. Keep signing keys and private local ledgers out of public repositories.
+
+### Optional OpenAI-compatible endpoint
+
+No endpoint is contacted by default. To enable one, set configuration in the current PowerShell process and explicitly launch with `-AllowExternal`:
+
+```powershell
+$env:VEYRA_OPENAI_COMPATIBLE_URL = 'http://127.0.0.1:9000/v1/chat/completions'
+$env:VEYRA_MODEL = 'your-configured-model-name'
+$env:VEYRA_API_KEY = 'your-secret-value'
+.\start_veyra.ps1 -AllowExternal
+```
+
+Use only an endpoint you control or are authorized to access. The key is read from the named environment variable and is never written to the project configuration. External calls can incur provider charges. The user must also confirm the operation in the UI.
+
+## Tests
+
+The full test suite uses pytest; the security integration suite is a separate script. After `setup.ps1`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe integration_test.py
+```
+
+The tests cover provider parsing and failure handling, monitoring regressions, signed export verification, ledger tampering and concurrency, API input bounds, loopback origin checks, and end-to-end judge-demo behavior. Test results are software-fixture results, not estimates of real-world provider detection performance.
+
+## Research results and limitations
+
+- **Experiment 005B:** the preserved 30-sample-per-model pilot reports 0.0 false alarms and 1.0 swap detection for its TTR rule; its compression-ratio rule reports 0.0 for both. This small pilot is not a production estimate.
+- **Experiment 008:** the valid synthetic benchmark used 40 calibration observations and 40 positive plus 40 normal controls per scenario. It detected obvious synthetic behavior, latency, quality, combined, provider-error, and timeout changes, while missing subtle-behavior cases. Earlier invalid outputs remain labeled in the historical folder.
+- **Experiment 009:** diagnosed the subtle-change miss in the existing rules without changing the production detector.
+- **Experiment 010:** on 40 Q4→Q8 quantization comparisons, frozen distributional distance and output-length baselines detected 0; frozen VEYRA behavior rules detected 12, with alerts on 13 of 40 same-model controls. This small, clustered, single-checkpoint evaluation shows substantial false alarms and misses. It is not identity or fraud evidence.
+- **Experiment 010B:** exploratory diagnostics on those same prompt clusters found punctuation-density AUC 0.569 (cluster-bootstrap 95% interval 0.474–0.663), including chance-level separation. No reliable expanded detector was established.
+- **Experiment 011:** a deterministic local simulator covered 50 calibration sessions and 100 sessions per scenario. Its results describe that simulator only, not real providers.
+- **Experiment 012:** the verifier rejected 14 of 14 declared tampered or malformed fixtures. A compromised signing key can forge a history unless an independently held checkpoint detects rollback. Fixture coverage is not a real-world attacker success estimate.
+- **Experiment 013:** a newly generated synthetic evaluation of 1,320 sessions found the matched latency rule detected 240/240 target sessions and reduced cross-scenario false positives from 44 to 22. Matched intermittent-slowdown detection was 67/89 sessions with at least two realized slow requests, with 0/1,231 cross-signal false alarms. These are simulator results only.
+- **Experiment 014:** integrates the app and records product validation separately. No external-provider evaluation or fresh scientific model benchmark is claimed as part of this milestone unless documented in `experiment_014/` with its actual sample source and results.
+
+Natural sampling variation can trigger alerts, and subtle changes can be missed. A provider-reported name is untrusted metadata. Local HMAC keys and anchors are not independent custody against a privileged attacker. An ephemeral dashboard signing key demonstrates export and verification; it is not a durable production key-management service. No production-grade false-positive rate, exact model identification, or fraud claim is supported.
+
+## Earlier research workflows
+
+Existing benchmarks and experiment reports are preserved. Their scripts and interpretation remain scoped to their own protocols. For example:
 
 ```powershell
 python -m experiment_011.benchmark_runner
@@ -99,21 +122,10 @@ python -m experiment_011.demo
 python -m experiment_011.dashboard
 ```
 
-The Experiment 011 demo writes private local ledger/key/anchor files under the system temporary directory. The benchmark refuses to overwrite existing result files. Its generated results must be interpreted only under the scope and limitations in `experiment_011/`.
+Experiment 010 model weights and inference runtime are excluded from the repository. Do not download models unless separately authorized; use that experiment’s manifest and exact hashes when its approved workflow is run.
 
-The valid published Experiment 008 outputs are retained in `experiment_008_results/`; the earlier invalid outputs are in `experiment_008_historical/invalid_initial_outputs/` and labeled as historical.
+## Security and roadmap
 
-Experiment 010 requires its exact Qwen GGUF model files and a compatible llama.cpp CPU runtime. The binaries are intentionally not in this repository. Follow `experiment_010/model_manifest.json` and the protocol files, place authorized artifacts in the ignored local `experiment_010/models/` and `experiment_010/runtime/` folders, then run:
+The app binds to loopback, bounds JSON bodies, rejects unexpected routes and artifacts, uses restrictive browser response headers, avoids rendering user data through HTML, verifies the ledger before showing persisted records, and keeps private signing keys out of API responses. These protections reduce risk; they do not certify the application as secure against a privileged local attacker or malicious provider.
 
-```powershell
-python experiment_010\run_experiment.py
-python experiment_010\postprocess_results.py
-```
-
-The scripts verify model hashes and use bounded local inference. Runtime logs and the progress checkpoint are local execution artifacts and are not part of the published result set.
-
-## Limitations and roadmap
-
-VEYRA uses narrow heuristics and small exploratory datasets. Natural sampling variation can trigger alerts, and subtle changes can be missed. The local anchor and key do not establish an independently trusted chain of custody. Experiment 010 tests only quantization changes in one small checkpoint under one local runtime and prompt set. No production-grade false-positive rate, exact model identity, or fraud detection claim is supported.
-
-Next research work should validate the frozen rules with authorized representative provider data, independent prompt and time clusters, and calibration uncertainty before making production-rate claims. Any new model downloads require explicit approval and source, license, and hash verification. Experiment 014 has not started.
+Experiment 014’s reports in [`experiment_014/`](experiment_014/) cover the integration audit, implementation plan, security review, performance, validation, installation, judge runbook, limitations, and final release status. Future work should use authorized representative provider sessions, independently held checkpoints, and separate calibration/evaluation clusters before making broader claims.

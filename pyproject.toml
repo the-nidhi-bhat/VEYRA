@@ -1,7 +1,10 @@
 [project]
 name = "team-infinity-ps7-prototype"
-version = "0.2.0"
-description = "Experimental local AI inference monitoring research prototype"
+version = "0.3.0"
+description = "Local experimental AI inference monitoring and evidence verification app"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["cryptography==51.0.1"]
+
+[project.optional-dependencies]
+test = ["pytest==9.1.1"]
