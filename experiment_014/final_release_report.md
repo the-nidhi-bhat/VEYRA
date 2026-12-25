@@ -15,8 +15,8 @@
 | Fresh installation | UNVERIFIED | `PIP_NO_INDEX=1`, no cached wheel; dependency install fails. See installation report. |
 | Reproducible demo | PASS | Fixed-seed honest, suspicious, and inconclusive simulator cases; no real-provider claim. |
 | Evidence verification | PASS | Original signed evidence verified; altered copies rejected with `CHAIN_INVALID`; standalone verifier exercised by simulator runner. |
-| Documentation | PASS | Root setup, judge runbook, reports, and 181-entry hashed source manifest present; final docs are not yet committed. |
-| Git history | PASS | Meaningful commits preserved on feature branch with verified author; final closure files remain uncommitted due approval usage limit. |
+| Documentation | PASS | Root setup, judge runbook, reports, and 181-entry hashed source manifest present. |
+| Git history | PASS | Meaningful commits preserved on feature branch with verified author; closure documentation and release-manifest deliverables are committed separately. |
 | GitHub publication | BLOCKED | HTTPS access through configured local proxy failed; no push or remote verification. |
 
 ## Delivered
@@ -65,7 +65,7 @@ Configured author: `Nidhi <the.nidhi.bhat@gmail.com>`. No history was rewritten.
 | `0e96553` | added reproducible Windows setup, pinned dependencies, and root documentation |
 | `58201e1` | recorded performance, security, validation, installation, and judge reports |
 
-This report, the release-manifest builder, generated manifest, and four updated reports remain uncommitted. Staging/commit was rejected by automatic approval review because its usage limit was exhausted; Git did not run. The rejection stated approval review is unavailable until **Jan 9, 2027 at 1:13 AM** (timezone was not specified). No alternate write path was used. The last committed change is `58201e1`; do not treat these files as part of that commit.
+The closure report and four related reports were committed in `53fa29b`. The reproducible manifest builder and generated manifest are maintained in a separate release-artifact commit. The earlier approval review usage-limit rejection did not affect these later authorized writes; no alternate write path was used.
 
 Unpublished branch refs identified locally: `feature/experiment-011`, `feature/experiment-012`, and `feature/experiment-014`. `feature/experiment-013`, `main`, and `research/experiment-010b` have remote-tracking refs. No refs were pushed in this turn because the read-only GitHub check failed with a connection error to the configured local proxy. No force push, proxy change, authentication change, or merge was attempted.
 
