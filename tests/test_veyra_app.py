@@ -53,9 +53,23 @@ def test_local_monitor_persists_safe_telemetry_and_detects_profile_change(applic
     status = application.status()
     assert status["verified"] is True
     assert status["observation_count"] == 2
+    assert status["last_successful"]["observation_id"] == second["request_id"]
     raw = application.ledger_path.read_text(encoding="utf-8")
     assert "Summarize a simple topic." not in raw
     assert first["response_text"]
+
+
+def test_alert_projection_withholds_prompt_terms_and_labels_confidence():
+    safe = VeyraApplication._safe_alert({
+        "category": "behavioral_anomaly",
+        "rule_id": "BEHAVIOR_PROMPT_INCONSISTENT",
+        "severity": "warning",
+        "message": "prompt keywords=['account-number-9081']",
+        "evidence": {"keywords": ["account-number-9081"], "ttr": 0.25, "threshold": 0.4},
+    })
+    assert "account-number-9081" not in json.dumps(safe)
+    assert safe["evidence"] == {"ttr": 0.25, "threshold": 0.4}
+    assert "not a calibrated probability" in safe["confidence_status"]
 
 
 def test_signed_export_verifies_and_tamper_test_changes_only_copy(application):

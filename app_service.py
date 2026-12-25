@@ -118,6 +118,38 @@ class VeyraApplication:
             self._pipeline_provider[config_id] = provider_id
             return pipeline
 
+    @staticmethod
+    def _safe_alert(alert):
+        evidence = alert.get("evidence") if isinstance(alert.get("evidence"), dict) else {}
+        allowed = {
+            "evaluated", "passed", "ttr", "threshold", "word_count", "min_words",
+            "repetition_ratio", "max_repetition_ratio", "latency_sec", "threshold_sec",
+            "baseline_median_sec", "baseline_mad_sec", "breach", "persistent",
+            "recent_breach_count", "persistence_window", "persistence_min_breaches",
+            "score", "dimension", "kind", "status_code", "explanation", "method",
+        }
+        safe_evidence = {
+            key: value for key, value in evidence.items()
+            if key in allowed and isinstance(value, (str, int, float, bool, type(None)))
+        }
+        rule_id = str(alert.get("rule_id", "ALERT"))[:100]
+        category = str(alert.get("category", "unknown"))[:80]
+        explanations = {
+            "BEHAVIOR_PROMPT_INCONSISTENT": "The response did not overlap with the prompt terms. Prompt terms are withheld.",
+            "PROVIDER_ERROR": "The provider request failed; inspect the sanitized status and error classification.",
+        }
+        message = explanations.get(rule_id)
+        if message is None:
+            message = str(alert.get("message", "Measured rule condition met."))[:500]
+        return {
+            "category": category,
+            "rule_id": rule_id,
+            "severity": str(alert.get("severity", "warning"))[:40],
+            "message": message,
+            "evidence": safe_evidence,
+            "confidence_status": "rule-based signal; not a calibrated probability",
+        }
+
     def calibrate(self, provider_id, *, mode="normal", external_confirmed=False):
         if provider_id == "openai_compatible" and not external_confirmed:
             raise PermissionError("external calibration requires explicit confirmation")
@@ -187,7 +219,14 @@ class VeyraApplication:
             "latency": outcome.get("latency"),
             "quality": outcome.get("quality"),
             "behavior": outcome.get("behavior"),
-            "alerts": outcome.get("alerts", []),
+            "alerts": [self._safe_alert(alert) for alert in outcome.get("alerts", [])],
+            "detector_versions": outcome["record"].get("details", {}).get("experiment_014", {}).get("detector_versions", {}),
+            "observation_completeness": {
+                "status_code_available": event.get("status_code") is not None,
+                "first_token_latency_available": event.get("first_token_latency_sec") is not None,
+                "output_token_count_available": event.get("output_tokens") is not None,
+                "provider_reported_model_available": event.get("observed_model") is not None,
+            },
             "telemetry": {
                 "first_token_latency_sec": event.get("first_token_latency_sec"),
                 "total_latency_sec": event.get("total_latency_sec"),
@@ -208,10 +247,8 @@ class VeyraApplication:
         e014 = details.get("experiment_014") if isinstance(details.get("experiment_014"), dict) else {}
         event = e014.get("event") if isinstance(e014.get("event"), dict) else {}
         alerts = e014.get("alerts") if isinstance(e014.get("alerts"), list) else details.get("alerts", [])
-        safe_alerts = []
-        for alert in alerts:
-            if isinstance(alert, dict):
-                safe_alerts.append({key: str(alert.get(key, ""))[:500] for key in ("category", "rule_id", "severity", "message")})
+        safe_alerts = [self._safe_alert(alert) for alert in alerts if isinstance(alert, dict)]
+        detector_versions = e014.get("detector_versions") if isinstance(e014.get("detector_versions"), dict) else {}
         return {
             "observation_id": record.get("observation_id"),
             "timestamp_utc": record.get("timestamp_utc"),
@@ -225,6 +262,7 @@ class VeyraApplication:
             "throughput_tps": event.get("throughput_tps"),
             "status_code": event.get("status_code"),
             "error_kind": event.get("error_kind"),
+            "detector_versions": detector_versions,
             "alerts": safe_alerts,
         }
 
@@ -238,11 +276,14 @@ class VeyraApplication:
                 "observation_count": None,
                 "alert_count": None,
                 "recent": [],
+                "last_successful": None,
                 "providers": [],
                 "demo_scenarios": sorted(SCENARIOS),
             }
         safe = [self._safe_record(record) for record in records]
         alerts = [alert for record in safe for alert in record["alerts"]]
+        last_successful = next((record for record in reversed(safe)
+                                if not record.get("error_kind") and record.get("latency_sec") is not None), None)
         providers = [{"id": "mock", "enabled": True, "calibrated": any(
             self._pipeline_provider.get(key) == "mock" and pipeline.baseline is not None
             for key, pipeline in self._pipelines.items()
@@ -259,6 +300,7 @@ class VeyraApplication:
             "observation_count": len(records),
             "alert_count": len(alerts),
             "recent": list(reversed(safe[-50:])),
+            "last_successful": last_successful,
             "alerts": list(reversed(alerts[-100:])),
             "providers": providers,
             "demo_scenarios": sorted(SCENARIOS),

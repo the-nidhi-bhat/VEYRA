@@ -84,6 +84,8 @@ function renderAlerts(alerts) {
     const card = element("article", undefined, "alert-card");
     card.append(element("strong", `${alert.severity || "signal"} · ${alert.rule_id || alert.category || "Observed event"}`));
     card.append(element("p", alert.message || "A measured signal was recorded.")); list.append(card);
+    if (alert.evidence && Object.keys(alert.evidence).length) card.append(element("pre", JSON.stringify(alert.evidence, null, 2), "response-preview"));
+    if (alert.confidence_status) card.append(element("small", alert.confidence_status, "muted"));
   }
 }
 
@@ -95,7 +97,7 @@ async function refreshStatus() {
     byId("ledger-note").textContent = data.verification_note || "No verification details.";
     byId("observation-count").textContent = data.observation_count ?? "Unavailable";
     byId("alert-count").textContent = data.alert_count ?? "Unavailable";
-    byId("last-observation").textContent = data.recent?.[0]?.timestamp_utc || "None";
+    byId("last-observation").textContent = data.last_successful?.timestamp_utc || "None";
     byId("evidence-status").textContent = data.verification_note || "No verification details.";
     renderRecent(data.verified ? (data.recent || []) : []);
     renderAlerts(data.verified ? (data.alerts || []) : []);
@@ -130,6 +132,8 @@ function showMonitorResult(result) {
     metric("Throughput", result.telemetry?.throughput_tps == null ? "—" : `${Number(result.telemetry.throughput_tps).toFixed(2)} tok/s`),
     metric("Baseline", result.calibrated ? "Present" : "Not calibrated"));
   target.append(grid);
+  target.append(element("p", `Detector versions: ${JSON.stringify(result.detector_versions || {})}`, "fine-print"));
+  target.append(element("p", `Telemetry completeness: ${JSON.stringify(result.observation_completeness || {})}`, "fine-print"));
   if (result.configuration_change_evidence?.changed) target.append(element("p", "Configuration changed. Calibrate the new profile before interpreting baseline comparisons.", "warning-text"));
   if (result.error) target.append(element("p", result.error.message || result.error.kind || "Provider error", "error-text"));
   if (result.alerts?.length) {
@@ -138,6 +142,8 @@ function showMonitorResult(result) {
       const item = element("article", undefined, "alert-card");
       item.append(element("strong", `${alert.severity || "signal"} · ${alert.rule_id || alert.category || "Alert"}`));
       item.append(element("p", alert.message || "Measured rule condition met.")); target.append(item);
+      if (alert.evidence && Object.keys(alert.evidence).length) item.append(element("pre", JSON.stringify(alert.evidence, null, 2), "response-preview"));
+      if (alert.confidence_status) item.append(element("small", alert.confidence_status, "muted"));
     }
   } else target.append(element("p", "No alert was emitted for this observation.", "muted"));
   if (result.response_text) {
@@ -280,6 +286,7 @@ async function initialize() {
   const data = await api("/api/status").catch(() => null);
   const scenarios = data?.demo_scenarios || [];
   const select = byId("scenario-select");
+  clear(select);
   for (const scenario of scenarios) { const option = element("option", scenario.replaceAll("_", " ")); option.value = scenario; select.append(option); }
   await refreshStatus();
   window.setInterval(() => { if (!document.hidden) refreshStatus(); }, 15000);
