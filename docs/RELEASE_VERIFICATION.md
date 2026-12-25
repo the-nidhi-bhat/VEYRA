@@ -21,7 +21,7 @@ This record distinguishes checks completed in the current local environment from
 | Tamper rejection and hidden-truth flow | PASS | A disposable altered evidence copy was rejected as `CHAIN_INVALID`; original export remained valid. Demo response omitted ground truth until the designated reveal. |
 | Scientific claims | PASS WITH LIMITS | `docs/EVALUATION.md` reports source-separated observed results, sample counts, and limitations. No external provider was contacted; experiments do not prove exact model identity or provider misconduct. |
 | Bandit dispositions | PASS WITH ACCEPTED FINDINGS | 0 high, 13 medium, 97 low across 78 Python files. Findings remain visible and are dispositioned in `SECURITY_AUDIT.md`; Bandit exits nonzero because findings remain. |
-| Gitleaks final-history scan | PENDING | A prior full-history scan found no leaks. Repeat against the final committed history before publication. |
+| Gitleaks final-history scan | PASS | Final scan covered 58 commits and about 181.19 MB; zero leaks detected. The report was written under the OS temp directory. |
 | Dependency vulnerability audit | BLOCKED | `pip-audit` advisory lookup failed through the configured proxy at `127.0.0.1:9`. No current vulnerability-free claim is made. |
 | Fresh isolated installation | BLOCKED | Git clone into a unique OS temp directory failed because bundled `sh.exe` could not create a signal pipe (`Win32 error 5`). A committed-source archive was then extracted to a unique OS temp directory and a new Python 3.11 venv was created. `pip install --no-cache-dir --retries 0 --timeout 5 -r requirements.txt` failed: no versions were available for pinned `cryptography==51.0.1`. No clean install or smoke-test success is claimed. |
 | Persistent Windows data-directory ACL | UNVERIFIED | An ACL restriction attempt against a newly created isolated sandbox temp directory returned `Access is denied`. The actual persistent user data directory was not touched. Operator procedure is in `RELEASE_SECURITY_CHECKLIST.md`. |
@@ -39,7 +39,7 @@ The eight pre-existing untracked Experiment 011 failure outputs were preserved a
 
 1. In an authenticated normal Windows PowerShell session with working GitHub access, publish `feature/final-release` without force and verify the remote SHA equals the local release commit.
 2. In an environment where the authorized package index is reachable, install `requirements.txt` into a new Python 3.11 environment without using an existing environment, then rerun application, evidence, and demo smoke checks.
-3. Run Gitleaks against the complete final Git history and exact staged/committed files; retain a no-leak result.
+3. Re-run Gitleaks against the complete final Git history after any additional commits or file changes.
 4. Review ACLs on the intended persistent data directory using the documented operator procedure before storing real evidence.
 5. Rerun `pip-audit -r requirements.txt` when advisory access works and record its actual result.
 

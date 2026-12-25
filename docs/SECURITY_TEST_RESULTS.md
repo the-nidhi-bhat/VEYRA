@@ -18,7 +18,7 @@
 | Live local app rehearsal | `start_veyra.ps1` on loopback with isolated `-DataDir` | PASS for app/CSS/JS/status HTTP 200, normal and degraded quality probes, signed export, independent offline verification, and tamper rejection. Exact scope is recorded in `RELEASE_VERIFICATION.md`. |
 | Dependency consistency | `python -m pip check` | PASS: no broken requirements. |
 | Bandit, complete first-party source | Full-source scan of 78 Python files | COMPLETED: 12,117 lines, 0 skipped, 0 high, 13 medium, 97 low. Exit 1 because findings remain; dispositions are in `SECURITY_AUDIT.md`. |
-| Gitleaks full Git history | `gitleaks git --redact --report-format json --report-path <temporary-report> --no-banner --timeout 120 .` | PASS: scan completed without detected leaks. A final post-commit history scan is still required before release; report remains in OS temp. |
+| Gitleaks full Git history | `gitleaks git --redact --report-format json --report-path <temporary-report> --no-banner --timeout 120 .` | PASS: final scan covered 58 commits / about 181.19 MB and detected no leaks. Report stayed in OS temp. |
 | Dependency vulnerability service | `pip-audit -r requirements.txt --no-deps --disable-pip --timeout 12` | BLOCKED: PyPI advisory lookup failed through configured proxy `127.0.0.1:9` with connection refused. No vulnerability-free claim. |
 
 ## Bandit detail
