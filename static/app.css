@@ -54,7 +54,7 @@ h2 { margin-bottom: 12px; font-size: 17px; line-height: 1.35; }
 .live-status { min-height: 22px; margin: 0 0 17px; color: var(--muted); font-size: 12px; }
 .live-status.error { color: var(--red); }
 .panel-section[hidden] { display: none; }
-.stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 .stat-card, .card { border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
 .stat-card { min-height: 112px; padding: 16px; }
 .stat-card strong { display: block; margin: 8px 0 2px; font-size: 25px; line-height: 1.2; font-weight: 650; }

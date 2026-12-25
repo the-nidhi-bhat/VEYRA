@@ -48,6 +48,7 @@ class VeyraApplication:
         self._pipelines = {}
         self._pipeline_provider = {}
         self._previous_configuration = {}
+        self._monitor_sessions = {}
         self._demo_detector = None
         self._demo_truth = {}
         self._demo_artifacts = {}
@@ -191,6 +192,12 @@ class VeyraApplication:
         pipeline = self._pipeline(provider_id, config_id)
         with self._guard:
             previous = self._previous_configuration.get(provider_id)
+            session_key = (provider_id, config_id)
+            session = self._monitor_sessions.get(session_key)
+            if session is None:
+                session = {"session_id": uuid.uuid4().hex, "observation_count": 0}
+                self._monitor_sessions[session_key] = session
+            session["observation_count"] += 1
             outcome = pipeline.run_observation(
                 provider,
                 prompt,
@@ -201,6 +208,8 @@ class VeyraApplication:
                 configuration_id=config_id,
                 previous_configuration_id=previous,
                 provider_id=provider_id,
+                provider_session_id=session["session_id"],
+                session_sequence=session["observation_count"],
             )
             self._previous_configuration[provider_id] = config_id
 
@@ -208,6 +217,8 @@ class VeyraApplication:
         configuration_change = outcome["record"]["details"].get("experiment_014", {}).get("configuration_change_evidence", {})
         return {
             "request_id": outcome["observation_id"],
+            "provider_session_id": session["session_id"],
+            "session_sequence": session["observation_count"],
             "provider_id": provider_id,
             "provider": outcome["record"]["provider"],
             "claimed_model": chosen_model,
@@ -251,6 +262,8 @@ class VeyraApplication:
         detector_versions = e014.get("detector_versions") if isinstance(e014.get("detector_versions"), dict) else {}
         return {
             "observation_id": record.get("observation_id"),
+            "provider_session_id": event.get("provider_session_id"),
+            "session_sequence": event.get("session_sequence"),
             "timestamp_utc": record.get("timestamp_utc"),
             "provider": record.get("provider"),
             "claimed_model": record.get("claimed_model"),
@@ -277,6 +290,8 @@ class VeyraApplication:
                 "alert_count": None,
                 "recent": [],
                 "last_successful": None,
+                "sessions": [],
+                "session_count": None,
                 "providers": [],
                 "demo_scenarios": sorted(SCENARIOS),
             }
@@ -284,12 +299,31 @@ class VeyraApplication:
         alerts = [alert for record in safe for alert in record["alerts"]]
         last_successful = next((record for record in reversed(safe)
                                 if not record.get("error_kind") and record.get("latency_sec") is not None), None)
-        providers = [{"id": "mock", "enabled": True, "calibrated": any(
+        session_index = {}
+        for record in safe:
+            session_id = record.get("provider_session_id")
+            if not isinstance(session_id, str) or not session_id:
+                continue
+            session = session_index.setdefault(session_id, {
+                "session_id": session_id,
+                "provider": record.get("provider"),
+                "claimed_model": record.get("claimed_model"),
+                "configuration_id": record.get("configuration_id"),
+                "started_at": record.get("timestamp_utc"),
+                "last_observation_at": record.get("timestamp_utc"),
+                "observation_count": 0,
+                "last_sequence": None,
+            })
+            session["observation_count"] += 1
+            session["last_sequence"] = record.get("session_sequence")
+            session["last_observation_at"] = record.get("timestamp_utc")
+        sessions = sorted(session_index.values(), key=lambda item: item["last_observation_at"] or "", reverse=True)
+        providers = [{"id": "mock", "model": "DEMO-MOCK", "enabled": True, "calibrated": any(
             self._pipeline_provider.get(key) == "mock" and pipeline.baseline is not None
             for key, pipeline in self._pipelines.items()
         )}]
         if self.external_enabled:
-            providers.append({"id": "openai_compatible", "enabled": True,
+            providers.append({"id": "openai_compatible", "model": self.external_model, "enabled": True,
                               "calibrated": any(
                                   self._pipeline_provider.get(key) == "openai_compatible" and pipeline.baseline is not None
                                   for key, pipeline in self._pipelines.items()
@@ -301,6 +335,8 @@ class VeyraApplication:
             "alert_count": len(alerts),
             "recent": list(reversed(safe[-50:])),
             "last_successful": last_successful,
+            "sessions": sessions[:50],
+            "session_count": len(sessions),
             "alerts": list(reversed(alerts[-100:])),
             "providers": providers,
             "demo_scenarios": sorted(SCENARIOS),

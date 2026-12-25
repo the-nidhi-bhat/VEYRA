@@ -80,6 +80,8 @@ class MonitoringPipeline:
         configuration_id=None,
         previous_configuration_id=None,
         provider_id=None,
+        provider_session_id=None,
+        session_sequence=None,
     ) -> dict:
         if configuration_id is not None and (
             not isinstance(configuration_id, str) or not configuration_id or len(configuration_id) > 128
@@ -223,6 +225,8 @@ class MonitoringPipeline:
                 "event_id": observation_id,
                 "provider": provider_label,
                 "provider_id": provider_id or provider_label,
+                "provider_session_id": provider_session_id,
+                "session_sequence": session_sequence,
                 "declared_model": model_label,
                 "declared_version": None,
                 "observed_model": provider_data.get("provider_reported_model") or provider_data.get("model"),

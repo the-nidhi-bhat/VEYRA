@@ -50,10 +50,15 @@ def test_local_monitor_persists_safe_telemetry_and_detects_profile_change(applic
     second = application.monitor("mock", "Summarize a simple topic.", model="different-claim")
     assert second["configuration_change_evidence"]["changed"] is True
     assert second["configuration_change_evidence"]["recalibration_required"] is True
+    third = application.monitor("mock", "A related request.", model="different-claim")
+    assert second["provider_session_id"] != first["provider_session_id"]
+    assert third["provider_session_id"] == second["provider_session_id"]
+    assert third["session_sequence"] == 2
     status = application.status()
     assert status["verified"] is True
-    assert status["observation_count"] == 2
-    assert status["last_successful"]["observation_id"] == second["request_id"]
+    assert status["observation_count"] == 3
+    assert status["session_count"] == 2
+    assert status["last_successful"]["observation_id"] == third["request_id"]
     raw = application.ledger_path.read_text(encoding="utf-8")
     assert "Summarize a simple topic." not in raw
     assert first["response_text"]

@@ -95,6 +95,7 @@ async function refreshStatus() {
     byId("ledger-state").textContent = data.verified ? "Verified" : "Unverified";
     byId("ledger-state").className = data.verified ? "good-text" : "error-text";
     byId("ledger-note").textContent = data.verification_note || "No verification details.";
+    byId("session-count").textContent = data.session_count ?? "Unavailable";
     byId("observation-count").textContent = data.observation_count ?? "Unavailable";
     byId("alert-count").textContent = data.alert_count ?? "Unavailable";
     byId("last-observation").textContent = data.last_successful?.timestamp_utc || "None";
@@ -113,9 +114,10 @@ async function refreshStatus() {
     clear(select);
     for (const provider of data.providers || []) if (provider.enabled) {
       const option = element("option", provider.id === "mock" ? "Local synthetic provider" : "OpenAI-compatible endpoint");
-      option.value = provider.id; select.append(option);
+      option.value = provider.id; option.dataset.model = provider.model || ""; select.append(option);
     }
     if ([...select.options].some((o) => o.value === current)) select.value = current;
+    byId("model-name").value = select.selectedOptions[0]?.dataset.model || "";
     setStatus(data.verified ? "Local ledger verified · independent custody is not established." : "Ledger verification failed · persisted rows withheld.", !data.verified);
   } catch (error) { setStatus(error.message, true); }
 }
@@ -125,13 +127,17 @@ function showMonitorResult(result) {
   byId("monitor-result-title").textContent = result.error ? "Request completed with an error signal" : "Observation recorded";
   const grid = element("div", undefined, "metric-grid");
   grid.append(metric("Provider", result.provider_id), metric("Claimed model", result.claimed_model),
+    metric("Provider session", result.provider_session_id ? `${result.provider_session_id.slice(0, 12)} · #${result.session_sequence}` : "—"),
     metric("Provider-reported model", result.observed_model || "Not reported"),
     metric("Total latency", result.telemetry?.total_latency_sec == null ? "—" : `${Number(result.telemetry.total_latency_sec).toFixed(3)} s`),
     metric("First token", result.telemetry?.first_token_latency_sec == null ? "—" : `${Number(result.telemetry.first_token_latency_sec).toFixed(3)} s`),
     metric("Output tokens", result.telemetry?.output_tokens ?? "—"),
     metric("Throughput", result.telemetry?.throughput_tps == null ? "—" : `${Number(result.telemetry.throughput_tps).toFixed(2)} tok/s`),
+    metric("Quality probe", result.quality?.probe_id || "Not assigned"),
+    metric("Quality outcome", result.quality?.evaluated ? (result.quality.passed ? "Passed" : "Failed") : "Inconclusive"),
     metric("Baseline", result.calibrated ? "Present" : "Not calibrated"));
   target.append(grid);
+  if (result.quality?.explanation) target.append(element("p", result.quality.explanation, "fine-print"));
   target.append(element("p", `Detector versions: ${JSON.stringify(result.detector_versions || {})}`, "fine-print"));
   target.append(element("p", `Telemetry completeness: ${JSON.stringify(result.observation_completeness || {})}`, "fine-print"));
   if (result.configuration_change_evidence?.changed) target.append(element("p", "Configuration changed. Calibrate the new profile before interpreting baseline comparisons.", "warning-text"));
@@ -212,6 +218,9 @@ document.querySelectorAll(".nav-button").forEach((button) => button.addEventList
 }));
 document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => document.querySelector(`[data-panel="${button.dataset.go}"]`)?.click()));
 byId("refresh-status").addEventListener("click", refreshStatus);
+byId("provider-select").addEventListener("change", (event) => {
+  byId("model-name").value = event.target.selectedOptions[0]?.dataset.model || "";
+});
 
 byId("run-monitor").addEventListener("click", async () => {
   if (state.busy) return;
