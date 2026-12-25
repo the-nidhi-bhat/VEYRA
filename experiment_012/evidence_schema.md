@@ -26,6 +26,12 @@ Every record has exactly these top-level fields:
 
 Unsupported schema versions, extra/missing fields, invalid value types, duplicate record IDs, noncanonical encodings, and invalid chain order are errors. The hash chain covers the entire canonical record including signature metadata. Records are not individually signed: a signed checkpoint authenticates the chain head and bundle manifest.
 
+## Portable bundle manifest and checkpoint
+
+A portable bundle contains exactly `README.md`, `manifest.json`, `records.jsonl`, `checkpoint.json`, and `public_key.pem`. `manifest.json` is canonical JSON with fields `bundle_schema` (`veyra-evidence-bundle/v1`), `record_schema`, `records_file`, `record_count`, `records_sha256`, `chain_head`, `signing_key_id`, `readme_sha256`, `source_ledger_schema_versions`, `source_ledger_hmac_verified_at_export`, `exporter_version`, `exported_at_utc`, sorted `detector_versions`, and the fixed privacy object declaring that raw prompts, raw responses, and their hashes are absent. The human README is included in the manifest digest so its instructions cannot be silently edited while retaining a successful verification.
+
+`checkpoint.json` is canonical JSON `{payload, signature}`. The payload fields are `schema_version` (`veyra-signed-checkpoint/v1`), positive `record_count`, `chain_head`, `records_sha256`, `manifest_sha256`, `key_id`, and `signed_at_utc`. The signature object contains exactly `algorithm` (`Ed25519`), `key_id`, and canonical standard Base64 `value_base64`. The signature covers canonical payload bytes without a newline. The checkpoint’s local clock value is not a trusted timestamp. A separately stored copy of the signed checkpoint is an independent freshness reference only when the verifier obtains it through a separately trusted channel.
+
 ## Privacy
 
 Raw prompts, responses, prompt hashes, response hashes, HMAC secrets, local paths, and private ledger details are excluded. Prompt/response hashes can reveal low-entropy content through guessing and are therefore omitted. Sanitized alerts and measurements can still disclose provider usage patterns; bundle owners must review and protect exports before sharing.
