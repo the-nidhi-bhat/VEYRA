@@ -5,9 +5,17 @@ with sync_playwright() as w:
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.set_default_timeout(12000)
- for width in [1440,390]:
+ for width in [1440,820,390]:
   p.set_viewport_size(dict(width=width,height=900))
-  p.goto('http://127.0.0.1:8892/')
+  p.goto('http://127.0.0.1:8893/')
+  p.wait_for_selector('#scene circle')
+  for theme in ['dark','light']:
+   if p.locator('html').get_attribute('data-theme')!=theme:
+    p.click('#theme')
+   p.reload()
+   assert p.locator('html').get_attribute('data-theme')==theme
+   assert p.evaluate('document.documentElement.scrollWidth')<=width
+  if width != 820: p.click('#theme')
   p.click('#compare')
   p.locator('[data-go="monitoring"]').first.focus()
   p.keyboard.press('Enter')
@@ -22,6 +30,8 @@ with sync_playwright() as w:
   for name in ['overview','monitoring','investigation','evidence','judge-demo']:
    p.click('[data-panel="'+name+'"]')
    p.wait_for_selector('#'+name)
+   p.click('#theme')
+   p.click('#theme')
    print(width,name,p.evaluate('document.documentElement.scrollWidth'))
    assert p.evaluate('document.documentElement.scrollWidth')<=width
    if name=='evidence':
@@ -33,6 +43,8 @@ with sync_playwright() as w:
   p.click('#run-scenario')
   p.click('#demo-result button')
   p.wait_for_selector('#demo-result a')
+  p.click('#reset')
+  assert p.locator('#progress').get_attribute('value')=='1'
   p.route('**/api/status',lambda route:route.abort())
   p.click('#refresh-status')
   p.wait_for_selector('#global-status:text("Connection lost")')
