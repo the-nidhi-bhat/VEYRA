@@ -1,0 +1,46 @@
+﻿{
+  "evidence": {
+    "altered_copy_rejected": true,
+    "original_verified": true,
+    "signed_bundle_bytes": 3659,
+    "signed_bundle_records": 10
+  },
+  "experiment": "014",
+  "fixture": "local synthetic provider and honest Experiment 013 simulator scenario",
+  "memory": {
+    "note": "Windows process working set is process RSS-like usage; tracemalloc covers Python allocations only.",
+    "process_rss_after_all_work_bytes": 38440960,
+    "process_rss_after_startup_bytes": 34635776,
+    "process_rss_before_export_bytes": 35131392,
+    "python_tracemalloc_peak_during_export_bytes": 358140
+  },
+  "runtime": {
+    "external_calls": 0,
+    "model_downloads": 0,
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9"
+  },
+  "sample_counts": {
+    "http_status_reads": 30,
+    "judge_demo_observations": 8,
+    "judge_demo_sessions": 1,
+    "ledger_verifications": 30,
+    "signed_bundle_verifications": 10,
+    "synthetic_monitor_requests": 10
+  },
+  "timestamp_utc": "2026-12-25T14:21:43.251454+00:00",
+  "timings_seconds": {
+    "application_and_server_startup": 0.06530199999997421,
+    "http_status_median": 0.01742980000017269,
+    "http_status_p95": 0.03620600000022023,
+    "judge_demo_end_to_end": 2.501551699999709,
+    "ledger_verification_median": 0.0038116499997613573,
+    "ledger_verification_p95": 0.012348600000223087,
+    "signed_bundle_export": 0.4812942000003204,
+    "signed_bundle_verification_median": 0.008292449999999008,
+    "signed_bundle_verification_p95": 0.03156970000009096,
+    "synthetic_observation_median": 0.2652322499998263,
+    "synthetic_observation_p95": 0.27430439999989176,
+    "tamper_copy_and_rejection": 0.07992000000012922
+  }
+}

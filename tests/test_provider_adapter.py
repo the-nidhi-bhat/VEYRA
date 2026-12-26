@@ -52,6 +52,8 @@ class LoopbackHandler(BaseHTTPRequestHandler):
             if self.path == "/error":
                 body = b'{"error": "secret-body-value"}'
                 self._send(500, body)
+            elif self.path == "/rate-limit":
+                self._send(429, b"provider detail must not be forwarded")
             elif self.path == "/badjson":
                 self._send(200, b"not-json-secret-body")
             elif self.path == "/wrongshape":
@@ -76,6 +78,25 @@ class LoopbackHandler(BaseHTTPRequestHandler):
                     }
                 ).encode("utf-8")
                 self._send(200, body)
+            elif self.path == "/stream":
+                body = b"".join([
+                    b'data: {"choices":[{"delta":{"content":"stream "}}]}\n\n',
+                    b'data: {"choices":[{"delta":{"content":"response"}}]}\n\n',
+                    b'data: {"choices":[],"usage":{"total_tokens":4}}\n\n',
+                    b"data: [DONE]\n\n",
+                ])
+                self._send(200, body, content_type="text/event-stream", extra_headers={"X-Request-ID": "local-server-id"})
+            elif self.path == "/retry-once":
+                self.server.retry_requests += 1
+                if self.server.retry_requests == 1:
+                    self._send(503, b"untrusted provider body")
+                else:
+                    body = json.dumps({
+                        "model": "test-model",
+                        "choices": [{"message": {"content": "retry succeeded"}}],
+                        "usage": {"total_tokens": 2},
+                    }).encode("utf-8")
+                    self._send(200, body)
             else:
                 body = json.dumps(
                     {
@@ -95,6 +116,7 @@ class ProviderAdapterTests(unittest.TestCase):
     def setUpClass(cls):
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), LoopbackHandler)
         cls.server.requests = []
+        cls.server.retry_requests = 0
         cls.port = cls.server.server_address[1]
         cls.base_url = "http://127.0.0.1:%d" % cls.port
         cls.thread = threading.Thread(
@@ -110,6 +132,7 @@ class ProviderAdapterTests(unittest.TestCase):
 
     def setUp(self):
         self.server.requests.clear()
+        self.server.retry_requests = 0
 
     def test_mock_requires_no_api_key(self):
         # The mock needs no API key environment variable and makes no calls.
@@ -283,6 +306,74 @@ class ProviderAdapterTests(unittest.TestCase):
         custom_result = custom.generate("Hello again", None)
         self.assertEqual(custom_result["response_text"], "no usage response")
         self.assertEqual(custom_result["tokens_used"], 3)
+
+    def test_http_adapter_propagates_request_correlation_id(self):
+        request_id = "e014-local-request-123"
+        adapter = HttpProviderAdapter(self.base_url + "/ok", approved=True)
+        result = adapter.generate("short prompt", "test-model", request_id=request_id)
+        self.assertEqual(result["request_id"], request_id)
+        self.assertEqual(self.server.requests[-1]["headers"]["x-request-id"], request_id)
+        self.assertEqual(result["status_code"], 200)
+
+    def test_openai_sse_stream_tracks_first_token_and_usage(self):
+        adapter = HttpProviderAdapter(self.base_url + "/stream", approved=True, streaming=True)
+        result = adapter.generate("short prompt", "test-model", request_id="stream-test")
+        self.assertEqual(result["response_text"], "stream response")
+        self.assertEqual(result["tokens_used"], 4)
+        self.assertEqual(result["token_count_source"], "provider_usage")
+        self.assertIsNotNone(result["first_token_latency_sec"])
+        self.assertGreaterEqual(result["generation_duration_sec"], 0)
+        self.assertEqual(result["provider_request_id"], "local-server-id")
+        self.assertTrue(json.loads(self.server.requests[-1]["body"])["stream"])
+
+    def test_bounded_retry_is_opt_in_and_does_not_expose_error_body(self):
+        adapter = HttpProviderAdapter(
+            self.base_url + "/retry-once", approved=True, max_retries=1, retry_backoff_sec=0
+        )
+        result = adapter.generate("short prompt", "test-model", request_id="retry-test")
+        self.assertEqual(self.server.retry_requests, 2)
+        self.assertEqual(result["retry_count"], 1)
+        self.assertEqual(result["response_text"], "retry succeeded")
+        self.assertNotIn("untrusted provider body", str(result))
+
+    def test_http_adapter_bounds_request_payload(self):
+        adapter = HttpProviderAdapter(
+            self.base_url + "/ok", approved=True, max_request_bytes=80
+        )
+        with self.assertRaises(ProviderError) as caught:
+            adapter.generate("x" * 200, "test-model")
+        self.assertEqual(caught.exception.kind, "request_too_large")
+        self.assertEqual(self.server.requests, [])
+
+    def test_monitoring_pipeline_records_safe_provider_telemetry(self):
+        with tempfile.TemporaryDirectory() as temp:
+            ledger = EvidenceLedger(Path(temp) / "ledger.jsonl")
+            pipeline = MonitoringPipeline(ledger, store_previews=False, monitoring_version="014.1")
+            adapter = HttpProviderAdapter(self.base_url + "/ok", approved=True, streaming=True)
+            outcome = pipeline.run_observation(
+                adapter,
+                "A private test prompt",
+                model_name="claimed-model",
+                source="external_http",
+                configuration_id="sha256:fixture-configuration",
+                store_previews=False,
+            )
+            event = outcome["record"]["details"]["experiment_014"]["event"]
+            self.assertEqual(event["declared_model"], "claimed-model")
+            self.assertEqual(event["observed_model"], "test-model")
+            self.assertEqual(event["status_code"], 200)
+            self.assertEqual(event["request_id"], outcome["observation_id"])
+            self.assertNotIn("prompt_preview", outcome["record"]["details"])
+            self.assertNotIn("response_preview", outcome["record"]["details"])
+            self.assertTrue(ledger.verify_chain()[0])
+
+    def test_rate_limit_has_stable_error_category(self):
+        adapter = HttpProviderAdapter(self.base_url + "/rate-limit", approved=True)
+        with self.assertRaises(ProviderError) as caught:
+            adapter.generate("short prompt", "test-model")
+        self.assertEqual(caught.exception.kind, "rate_limit")
+        self.assertEqual(caught.exception.status_code, 429)
+        self.assertNotIn("provider detail", str(caught.exception))
 
     def test_timeout_enforced(self):
         adapter = HttpProviderAdapter(

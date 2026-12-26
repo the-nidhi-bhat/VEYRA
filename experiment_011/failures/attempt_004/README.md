@@ -1,0 +1,3 @@
+# Preserved completed export before final statistical metadata refinement
+
+This 1,100-session JSON/CSV export completed with the fixed simulator timestamps and simple baselines. The final output adds a clean-control Wilson interval and clamps floating-point zero-lower-bound noise in Wilson intervals; the protocol, threshold, detector, prompts, scenario definitions, and seeds remain unchanged. The output is retained locally and superseded by the final results. Historical raw exports are intentionally not included in the commit because they duplicate the final session data; this note preserves what changed and why.

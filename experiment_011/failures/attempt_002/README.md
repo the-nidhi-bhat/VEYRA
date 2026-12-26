@@ -1,0 +1,3 @@
+# Preserved completed evaluation before reporting correction
+
+This was the first successful 1,100-session JSON/CSV export. A post-run audit found that quality and probe-evasion detection delays were looked up under the prediction dimension names even though the monitor stores them as `quality` and `behavior`; confusion counts and predictions were unaffected, but those two delay summaries were blank. The monitor's ledger writer also repeated session-level alerts on each request record. The current run corrects those reporting/persistence issues with the same frozen protocol, seeds, thresholds, scenarios, and predictions. This earlier output is retained unchanged and is not the final result.

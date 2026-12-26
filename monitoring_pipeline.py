@@ -77,7 +77,16 @@ class MonitoringPipeline:
         provider_name=None,
         evaluation_role="monitored",
         store_previews=None,
+        configuration_id=None,
+        previous_configuration_id=None,
+        provider_id=None,
+        provider_session_id=None,
+        session_sequence=None,
     ) -> dict:
+        if configuration_id is not None and (
+            not isinstance(configuration_id, str) or not configuration_id or len(configuration_id) > 128
+        ):
+            raise ValueError("configuration_id must be a nonempty string of at most 128 characters")
         observation_id = str(uuid.uuid4())
         timestamp_utc = datetime.now(timezone.utc).isoformat()
         provider_label = (
@@ -95,13 +104,16 @@ class MonitoringPipeline:
         provider_error = None
         result = None
         try:
-            result = provider.generate(prompt, model_label)
+            if getattr(provider, "supports_request_id", False):
+                result = provider.generate(prompt, model_label, request_id=observation_id)
+            else:
+                result = provider.generate(prompt, model_label)
         except ProviderError as exc:
             provider_error = exc.as_dict()
         except Exception as exc:
             provider_error = {
                 "kind": "unexpected_error",
-                "message": "%s: %s" % (type(exc).__name__, str(exc)[:200]),
+                "message": "%s: provider raised an unexpected error; details were suppressed" % type(exc).__name__,
                 "status_code": None,
             }
         measured_latency = max(0.0, time.perf_counter() - start_time)
@@ -207,6 +219,66 @@ class MonitoringPipeline:
             "error": provider_error,
             "previews_included": bool(effective_previews),
         }
+        if configuration_id is not None:
+            provider_data = result if isinstance(result, dict) else {}
+            telemetry = {
+                "event_id": observation_id,
+                "provider": provider_label,
+                "provider_id": provider_id or provider_label,
+                "provider_session_id": provider_session_id,
+                "session_sequence": session_sequence,
+                "declared_model": model_label,
+                "declared_version": None,
+                "observed_model": provider_data.get("provider_reported_model") or provider_data.get("model"),
+                "observed_version": provider_data.get("version"),
+                "config_id": configuration_id,
+                "task_id": probe_id or "freeform",
+                "first_token_latency_sec": provider_data.get("first_token_latency_sec"),
+                "total_latency_sec": latency,
+                "generation_duration_sec": provider_data.get("generation_duration_sec"),
+                "output_tokens": provider_data.get("tokens_used"),
+                "token_count_source": provider_data.get("token_count_source", "adapter_reported"),
+                "throughput_tps": (
+                    provider_data.get("tokens_used") / provider_data.get("generation_duration_sec")
+                    if isinstance(provider_data.get("tokens_used"), int)
+                    and not isinstance(provider_data.get("tokens_used"), bool)
+                    and isinstance(provider_data.get("generation_duration_sec"), (int, float))
+                    and provider_data["generation_duration_sec"] > 0
+                    else None
+                ),
+                "status_code": provider_data.get("status_code") or (provider_error or {}).get("status_code"),
+                "error_kind": (provider_error or {}).get("kind"),
+                "concurrency": 1,
+                "request_id": provider_data.get("request_id", observation_id),
+                "provider_request_id": provider_data.get("provider_request_id"),
+            }
+            details["experiment_014"] = {
+                "monitoring_version": self.monitoring_version,
+                "detector_versions": {
+                    "behavior": "VEYRA-frozen-1",
+                    "latency": "median-mad-6-1",
+                    "quality": PROBE_METHOD,
+                },
+                "event": telemetry,
+                "alerts": alerts,
+                "session_summary": {
+                    "model_change_evidence": {"status": "insufficient evidence"},
+                    "note": "Single-request product observation; exact model identity is not established.",
+                },
+                "configuration_change_evidence": {
+                    "changed": previous_configuration_id is not None and previous_configuration_id != configuration_id,
+                    "previous_configuration_id": previous_configuration_id,
+                    "current_configuration_id": configuration_id,
+                    "status": (
+                        "configuration change observed"
+                        if previous_configuration_id is not None and previous_configuration_id != configuration_id
+                        else "no prior configuration baseline"
+                        if previous_configuration_id is None
+                        else "configuration unchanged"
+                    ),
+                    "recalibration_required": previous_configuration_id is not None and previous_configuration_id != configuration_id,
+                },
+            }
         if effective_previews:
             prompt_text = "" if prompt is None else str(prompt)
             details["prompt_preview"] = prompt_text[:160]
@@ -242,6 +314,7 @@ class MonitoringPipeline:
             "source": source,
             "mode": mode,
             "probe_id": quality_result.get("probe_id"),
+            "response_text": response_text,
         }
 
     def calibrate_baseline(
@@ -253,6 +326,8 @@ class MonitoringPipeline:
         persist_path="monitoring_baseline.json",
         source="synthetic",
         force=False,
+        configuration_id=None,
+        provider_id=None,
     ) -> dict:
         """Calibrate a demo baseline from normal synthetic observations only.
 
@@ -288,6 +363,8 @@ class MonitoringPipeline:
                     probe_id="factual_photosynthesis",
                     mode="normal",
                     evaluation_role="baseline",
+                    configuration_id=configuration_id,
+                    provider_id=provider_id,
                 )
                 if outcome.get("error") is not None:
                     continue
