@@ -29,14 +29,14 @@ Open **Judge demo**. Run `honest_provider` as a negative control, then a selecte
 
 ## 4. Export and independently verify evidence
 
-In **Evidence center**, export and verify the bundle, then run the altered-copy check. Explain that the altered copy should fail and the original should remain valid. For a downloaded bundle, use the public key and independent checkpoint from that same export:
+In **Evidence center**, export and verify the bundle, then run the altered-copy check. Explain that the altered copy should fail and the original should remain valid. For a downloaded bundle, pass the public key and checkpoint produced by that export as verification inputs, and keep them separate from the bundle being checked. This demonstrates integrity relative to those trust inputs; it does not establish independent custody or observation truth:
 
 ```powershell
 Expand-Archive .\evidence-bundle.zip .\demo-output
 py -3.11 verify_evidence.py --bundle .\demo-output\evidence-bundle --trusted-key .\trusted-public.pem --checkpoint .\independent-checkpoint.json
 ```
 
-Expected: verifier exit code 0 and `verified: true`; altered copy rejected as `CHAIN_INVALID`.
+Expected: verifier exit code 0 and `verified: true`; altered copy rejected as `CHAIN_INVALID`. Do not describe an export-supplied checkpoint as independently held unless it was actually retained through a separate trusted channel.
 
 ## 5. Close with limitations
 

@@ -17,7 +17,8 @@
 ## Required owner/organizer decisions
 
 - [ ] Fill the pitch deck’s `[Verified team member names]`, `[Institution]`, and `[Contact]` placeholders with confirmed information. The deck was inspected but intentionally not edited.
-- [ ] Decide whether a project license should be published and, if so, select it. No `LICENSE` or `NOTICE` file is currently present, and no project license is claimed.
+- [x] Review the project's Apache-2.0 `LICENSE` and `THIRD_PARTY_NOTICES.md`; keep third-party dependency and model materials under their respective upstream terms.
+- [ ] Confirm the project contributors are authorized to license the original project source and documentation under Apache-2.0; no copyright owner or contributor list has been inferred.
 - [ ] Check the competition portal’s required formats, team details, and submission deadline directly before uploading.
 - [ ] Obtain human review and explicit approval before merging PR #1 or creating/publishing the proposed `v1.0.0` tag.
 

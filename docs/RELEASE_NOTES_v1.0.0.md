@@ -31,4 +31,4 @@ From PowerShell at the repository root, run `.\setup.ps1` for development tests 
 
 ## License status
 
-No project `LICENSE` or `NOTICE` file has been selected or included. These notes do not claim an open-source project license. The owner should confirm the licensing requirement and make the license decision before describing the source as reusable under a specific license.
+VEYRA's original project source and documentation are offered under Apache License 2.0 in [`LICENSE`](../LICENSE). [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) records declared runtime/test dependency and historical model/runtime provenance. Third-party dependencies, model weights, provider services, and other upstream materials remain subject to their own terms; the project license does not grant rights to those materials. The proposed release tag has not been created.
