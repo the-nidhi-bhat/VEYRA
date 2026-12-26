@@ -1,0 +1,153 @@
+{
+  "attacks": [
+    {
+      "case": "modify recorded latency",
+      "expected": "rejected",
+      "expected_codes": [
+        "CHAIN_INVALID"
+      ],
+      "observed_code": "CHAIN_INVALID",
+      "passed": true
+    },
+    {
+      "case": "change provider name",
+      "expected": "rejected",
+      "expected_codes": [
+        "CHAIN_INVALID"
+      ],
+      "observed_code": "CHAIN_INVALID",
+      "passed": true
+    },
+    {
+      "case": "modify alert reason",
+      "expected": "rejected",
+      "expected_codes": [
+        "CHAIN_INVALID"
+      ],
+      "observed_code": "CHAIN_INVALID",
+      "passed": true
+    },
+    {
+      "case": "delete interior record",
+      "expected": "rejected",
+      "expected_codes": [
+        "CHAIN_INVALID"
+      ],
+      "observed_code": "CHAIN_INVALID",
+      "passed": true
+    },
+    {
+      "case": "reorder records",
+      "expected": "rejected",
+      "expected_codes": [
+        "CHAIN_INVALID"
+      ],
+      "observed_code": "CHAIN_INVALID",
+      "passed": true
+    },
+    {
+      "case": "duplicate a record",
+      "expected": "rejected",
+      "expected_codes": [
+        "BUNDLE_FORMAT_INVALID",
+        "CHAIN_INVALID"
+      ],
+      "observed_code": "BUNDLE_FORMAT_INVALID",
+      "passed": true
+    },
+    {
+      "case": "replace signature",
+      "expected": "rejected",
+      "expected_codes": [
+        "SIGNATURE_INVALID"
+      ],
+      "observed_code": "SIGNATURE_INVALID",
+      "passed": true
+    },
+    {
+      "case": "substitute untrusted public key",
+      "expected": "rejected",
+      "expected_codes": [
+        "UNTRUSTED_KEY"
+      ],
+      "observed_code": "UNTRUSTED_KEY",
+      "passed": true
+    },
+    {
+      "case": "truncate evidence bundle",
+      "expected": "rejected",
+      "expected_codes": [
+        "MANIFEST_MISMATCH",
+        "CHAIN_INVALID"
+      ],
+      "observed_code": "MANIFEST_MISMATCH",
+      "passed": true
+    },
+    {
+      "case": "present older valid bundle against newer checkpoint",
+      "expected": "rejected",
+      "expected_codes": [
+        "CHECKPOINT_MISMATCH"
+      ],
+      "observed_code": "CHECKPOINT_MISMATCH",
+      "passed": true
+    },
+    {
+      "case": "corrupt checkpoint",
+      "expected": "rejected",
+      "expected_codes": [
+        "SIGNATURE_INVALID"
+      ],
+      "observed_code": "SIGNATURE_INVALID",
+      "passed": true
+    },
+    {
+      "case": "unsupported schema version",
+      "expected": "rejected",
+      "expected_codes": [
+        "UNSUPPORTED_SCHEMA"
+      ],
+      "observed_code": "UNSUPPORTED_SCHEMA",
+      "passed": true
+    },
+    {
+      "case": "malformed serialized data",
+      "expected": "rejected",
+      "expected_codes": [
+        "BUNDLE_FORMAT_INVALID"
+      ],
+      "observed_code": "BUNDLE_FORMAT_INVALID",
+      "passed": true
+    },
+    {
+      "case": "unsupported signature algorithm",
+      "expected": "rejected",
+      "expected_codes": [
+        "UNSUPPORTED_ALGORITHM"
+      ],
+      "observed_code": "UNSUPPORTED_ALGORITHM",
+      "passed": true
+    }
+  ],
+  "baseline_valid_bundle_accepted": true,
+  "bundle_size_bytes": 69002,
+  "evidence_type": "temporary synthetic Experiment 011 demo ledger; no external provider/model",
+  "experiment": "012",
+  "export_seconds": 0.45531689999916125,
+  "fixture_rejection_fraction": 1.0,
+  "interpretation_guard": "Deterministic fixture coverage only; not an empirical attacker success rate or proof of universal tamper resistance.",
+  "protocol_cases": 14,
+  "python_tracemalloc_peak_bytes": 1064431,
+  "record_count": 48,
+  "rejection_cases_passed": 14,
+  "rejection_cases_total": 14,
+  "signing_key_compromise_demonstration": {
+    "forged_history_rejected_with_prior_external_checkpoint": true,
+    "meaning": "A trusted private-key holder can sign fabricated history; a separately held old checkpoint detects this different head, but compromise is not intrinsically detectable.",
+    "observed_code_with_external_checkpoint": "CHECKPOINT_MISMATCH",
+    "valid_forged_history_accepted_without_independent_checkpoint": true
+  },
+  "valid_bundle_false_rejections": 0,
+  "verification_seconds": 0.43651819999831787,
+  "verification_without_external_checkpoint": "not-independently-established"
+}

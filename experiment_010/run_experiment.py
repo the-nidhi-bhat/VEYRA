@@ -1,9 +1,11 @@
 """Run the preregistered paired local Qwen quantization experiment."""
 import ctypes, hashlib, json, math, os, random, re, subprocess, time
+from http.client import HTTPConnection
 import sys
 from collections import Counter
 from pathlib import Path
-from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+from urllib.parse import urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]; HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT))
@@ -85,17 +87,42 @@ def js_distance(a,b):
  kl=lambda u:sum(v*math.log(v/m[k],2) for k,v in u.items() if v>0)
  return math.sqrt(max(0,(kl(p)+kl(q))/2))
 def lexical_score(a,b):return abs(len(tokens(a))-len(tokens(b)))
+def _local_http_target(url, expected_path):
+ parsed=urlsplit(url)
+ try:port=parsed.port
+ except ValueError as exc:raise ValueError('invalid local inference port') from exc
+ if (parsed.scheme!='http' or parsed.hostname!='127.0.0.1' or port is None or not 1<=port<=65535
+     or parsed.username is not None or parsed.password is not None
+     or parsed.path!=expected_path or parsed.query or parsed.fragment):
+  raise ValueError('inference HTTP requests must target the expected loopback path')
+ return port,parsed.path
+
 def post(url,obj,timeout=240):
- data=json.dumps(obj).encode();req=Request(url,data=data,headers={'Content-Type':'application/json'},method='POST')
- with urlopen(req,timeout=timeout) as res:return json.loads(res.read())
+ port,path=_local_http_target(url,'/completion')
+ data=json.dumps(obj).encode()
+ conn=HTTPConnection('127.0.0.1',port,timeout=timeout)
+ try:
+  conn.request('POST',path,body=data,headers={'Content-Type':'application/json'})
+  res=conn.getresponse();body=res.read()
+  if not 200<=res.status<300:raise HTTPError(url,res.status,res.reason,res.headers,None)
+  return json.loads(body)
+ finally:conn.close()
+
+def _health_check(port,timeout=2):
+ if isinstance(port,bool) or not isinstance(port,int) or not 1<=port<=65535:
+  raise ValueError('inference server port must be between 1 and 65535')
+ conn=HTTPConnection('127.0.0.1',port,timeout=timeout)
+ try:
+  conn.request('GET','/health')
+  return conn.getresponse().status==200
+ finally:conn.close()
 def launch(model,port,logpath):
  p=subprocess.Popen([str(CLI),'-m',str(model),'-c',str(CTX),'-t',str(THREADS),'-tb',str(THREADS),'--host','127.0.0.1','--port',str(port),'--no-webui'],stdout=open(logpath,'wb'),stderr=subprocess.STDOUT)
- url='http://127.0.0.1:%d/health'%port;deadline=time.time()+180
+ deadline=time.time()+180
  while time.time()<deadline:
   if p.poll() is not None:raise RuntimeError('llama-server exited; inspect local runtime log')
   try:
-   with urlopen(url,timeout=2) as r:
-    if r.status==200:return p
+   if _health_check(port,timeout=2):return p
   except Exception:time.sleep(.5)
  raise TimeoutError('llama-server health check timed out')
 def infer(port,prompt,seed):

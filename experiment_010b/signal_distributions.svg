@@ -1,0 +1,289 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="745" viewBox="0 0 760 745">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<style>text{font-family:Segoe UI,Arial,sans-serif;fill:#17212b}.axis{stroke:#80909e;stroke-width:1}.grid{stroke:#e2e8ed;stroke-width:1}.point{opacity:.78}</style>
+<text x="40" y="30" font-size="20" font-weight="700">Experiment 010B — held-out pair-score distributions</text>
+<text x="40" y="48" font-size="11">80 comparisons across 20 prompt clusters; points within a cluster are dependent.</text>
+<text x="40" y="70" font-size="14" font-weight="700">Token-distribution JS distance</text>
+<line class="grid" x1="90" y1="208.00" x2="690" y2="208.00"/>
+<text x="82" y="212.00" text-anchor="end" font-size="10">0</text>
+<line class="grid" x1="90" y1="147.00" x2="690" y2="147.00"/>
+<text x="82" y="151.00" text-anchor="end" font-size="10">0.3901</text>
+<line class="grid" x1="90" y1="86.00" x2="690" y2="86.00"/>
+<text x="82" y="90.00" text-anchor="end" font-size="10">0.7802</text>
+<line x1="135" y1="112.89" x2="215" y2="112.89" stroke="#147d64" stroke-width="3"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="10" data-score="0.657613579794" cx="173" cy="105.16" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="10" data-score="0.628844618768" cx="165" cy="109.66" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="11" data-score="0.580947194713" cx="168" cy="117.15" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="11" data-score="0.595779583727" cx="160" cy="114.83" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="12" data-score="0.689090435864" cx="163" cy="100.24" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="12" data-score="0.666304124671" cx="155" cy="103.81" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="13" data-score="0.707878802187" cx="158" cy="97.30" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="13" data-score="0.645829783317" cx="195" cy="107.01" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="14" data-score="0.619766390981" cx="153" cy="111.08" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="14" data-score="0.64757382292" cx="190" cy="106.73" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="15" data-score="0.652686453889" cx="193" cy="105.93" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="15" data-score="0.518132000197" cx="185" cy="126.98" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="16" data-score="0.58925883041" cx="188" cy="115.85" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="16" data-score="0.662022429659" cx="180" cy="104.47" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="17" data-score="0.60919035147" cx="183" cy="112.74" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="17" data-score="0.605311697894" cx="175" cy="113.34" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="18" data-score="0.565921059427" cx="178" cy="119.50" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="18" data-score="0.673291389324" cx="170" cy="102.71" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="19" data-score="0.601333554099" cx="173" cy="113.97" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="19" data-score="0.675850376859" cx="165" cy="102.31" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="20" data-score="0.594436760826" cx="168" cy="115.04" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="20" data-score="0.560171611354" cx="160" cy="120.40" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="21" data-score="0.611142211032" cx="163" cy="112.43" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="21" data-score="0.619801353295" cx="155" cy="111.08" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="22" data-score="0.709263209011" cx="158" cy="97.09" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="22" data-score="0.559806627237" cx="195" cy="120.46" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="23" data-score="0.609916839855" cx="153" cy="112.62" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="23" data-score="0.573600328697" cx="190" cy="118.30" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="24" data-score="0.599660319037" cx="193" cy="114.23" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="24" data-score="0.650614845006" cx="185" cy="106.26" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="25" data-score="0.504982032636" cx="188" cy="129.03" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="25" data-score="0.517928568711" cx="180" cy="127.01" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="26" data-score="0.570316871841" cx="183" cy="118.82" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="26" data-score="0.580186063037" cx="175" cy="117.27" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="27" data-score="0.607196795414" cx="178" cy="113.05" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="27" data-score="0.705119893115" cx="170" cy="97.74" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="28" data-score="0.714533277963" cx="173" cy="96.26" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="28" data-score="0.602476498222" cx="165" cy="113.79" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="29" data-score="0.477471043809" cx="168" cy="133.33" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q8" data-cluster="29" data-score="0.564532312854" cx="160" cy="119.72" r="3.3" fill="#147d64"/>
+<text x="175" y="227" text-anchor="middle" font-size="11">Q4 → Q8 (n=40)</text>
+<line x1="345" y1="106.90" x2="425" y2="106.90" stroke="#bd5c2c" stroke-width="3"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="10" data-score="0.595842894168" cx="383" cy="114.82" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="11" data-score="0.661155209106" cx="386" cy="104.61" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="12" data-score="0.644257162334" cx="389" cy="107.25" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="13" data-score="0.680502818846" cx="392" cy="101.59" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="14" data-score="0.611612648984" cx="395" cy="112.36" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="15" data-score="0.645909375738" cx="398" cy="106.99" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="16" data-score="0.658767150358" cx="401" cy="104.98" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="17" data-score="0.643804668253" cx="404" cy="107.32" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="18" data-score="0.605707419558" cx="407" cy="113.28" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="19" data-score="0.661705677212" cx="365" cy="104.52" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="20" data-score="0.675843242748" cx="368" cy="102.31" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="21" data-score="0.635554862323" cx="371" cy="108.61" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="22" data-score="0.672250241741" cx="374" cy="102.88" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="23" data-score="0.651264411462" cx="377" cy="106.16" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="24" data-score="0.538176733755" cx="380" cy="123.84" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="25" data-score="0.590257859269" cx="383" cy="115.70" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="26" data-score="0.556391030479" cx="386" cy="120.99" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="27" data-score="0.672214056792" cx="389" cy="102.88" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="28" data-score="0.702497966047" cx="392" cy="98.15" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="js" data-scenario="Q4_to_Q4" data-cluster="29" data-score="0.647177921649" cx="395" cy="106.80" r="3.3" fill="#bd5c2c"/>
+<text x="385" y="227" text-anchor="middle" font-size="11">Q4 → Q4 (n=20)</text>
+<line x1="555" y1="110.99" x2="635" y2="110.99" stroke="#315b9a" stroke-width="3"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="10" data-score="0.581716233624" cx="593" cy="117.03" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="11" data-score="0.544278530791" cx="596" cy="122.89" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="12" data-score="0.677087548686" cx="599" cy="102.12" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="13" data-score="0.661909861682" cx="602" cy="104.49" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="14" data-score="0.599329724124" cx="605" cy="114.28" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="15" data-score="0.603765169413" cx="608" cy="113.59" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="16" data-score="0.72237605402" cx="611" cy="95.04" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="17" data-score="0.614849727024" cx="614" cy="111.85" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="18" data-score="0.691168066706" cx="617" cy="99.92" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="19" data-score="0.526453511004" cx="575" cy="125.67" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="20" data-score="0.64728985232" cx="578" cy="106.78" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="21" data-score="0.605010080923" cx="581" cy="113.39" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="22" data-score="0.547218046801" cx="584" cy="122.43" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="23" data-score="0.662502876693" cx="587" cy="104.40" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="24" data-score="0.625850783886" cx="590" cy="110.13" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="25" data-score="0.540425270332" cx="593" cy="123.49" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="26" data-score="0.602805454235" cx="596" cy="113.74" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="27" data-score="0.684229320874" cx="599" cy="101.00" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="28" data-score="0.632080531952" cx="602" cy="109.16" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="js" data-scenario="Q8_to_Q8" data-cluster="29" data-score="0.633926677665" cx="605" cy="108.87" r="3.3" fill="#315b9a"/>
+<text x="595" y="227" text-anchor="middle" font-size="11">Q8 → Q8 (n=20)</text>
+<line class="axis" x1="90" y1="208" x2="690" y2="208"/>
+<text x="40" y="285" font-size="14" font-weight="700">Token-count difference</text>
+<line class="grid" x1="90" y1="423.00" x2="690" y2="423.00"/>
+<text x="82" y="427.00" text-anchor="end" font-size="10">0</text>
+<line class="grid" x1="90" y1="362.00" x2="690" y2="362.00"/>
+<text x="82" y="366.00" text-anchor="end" font-size="10">29.7</text>
+<line class="grid" x1="90" y1="301.00" x2="690" y2="301.00"/>
+<text x="82" y="305.00" text-anchor="end" font-size="10">59.4</text>
+<line x1="135" y1="417.87" x2="215" y2="417.87" stroke="#147d64" stroke-width="3"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="10" data-score="39" cx="173" cy="342.90" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="10" data-score="23" cx="165" cy="375.76" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="11" data-score="2" cx="168" cy="418.89" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="11" data-score="6" cx="160" cy="410.68" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="12" data-score="1" cx="163" cy="420.95" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="12" data-score="3" cx="155" cy="416.84" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="13" data-score="2" cx="158" cy="418.89" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="13" data-score="1" cx="195" cy="420.95" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="14" data-score="2" cx="153" cy="418.89" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="14" data-score="5" cx="190" cy="412.73" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="15" data-score="7" cx="193" cy="408.62" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="15" data-score="2" cx="185" cy="418.89" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="16" data-score="15" cx="188" cy="392.19" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="16" data-score="36" cx="180" cy="349.06" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="17" data-score="5" cx="183" cy="412.73" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="17" data-score="0" cx="175" cy="423.00" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="18" data-score="1" cx="178" cy="420.95" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="18" data-score="4" cx="170" cy="414.78" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="19" data-score="6" cx="173" cy="410.68" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="19" data-score="3" cx="165" cy="416.84" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="20" data-score="1" cx="168" cy="420.95" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="20" data-score="1" cx="160" cy="420.95" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="21" data-score="7" cx="163" cy="408.62" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="21" data-score="0" cx="155" cy="423.00" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="22" data-score="6" cx="158" cy="410.68" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="22" data-score="1" cx="195" cy="420.95" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="23" data-score="0" cx="153" cy="423.00" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="23" data-score="1" cx="190" cy="420.95" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="24" data-score="5" cx="193" cy="412.73" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="24" data-score="8" cx="185" cy="406.57" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="25" data-score="2" cx="188" cy="418.89" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="25" data-score="4" cx="180" cy="414.78" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="26" data-score="2" cx="183" cy="418.89" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="26" data-score="0" cx="175" cy="423.00" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="27" data-score="1" cx="178" cy="420.95" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="27" data-score="4" cx="170" cy="414.78" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="28" data-score="1" cx="173" cy="420.95" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="28" data-score="3" cx="165" cy="416.84" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="29" data-score="2" cx="168" cy="418.89" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q8" data-cluster="29" data-score="6" cx="160" cy="410.68" r="3.3" fill="#147d64"/>
+<text x="175" y="442" text-anchor="middle" font-size="11">Q4 → Q8 (n=40)</text>
+<line x1="345" y1="418.89" x2="425" y2="418.89" stroke="#bd5c2c" stroke-width="3"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="10" data-score="23" cx="383" cy="375.76" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="11" data-score="2" cx="386" cy="418.89" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="12" data-score="1" cx="389" cy="420.95" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="13" data-score="1" cx="392" cy="420.95" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="14" data-score="0" cx="395" cy="423.00" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="15" data-score="1" cx="398" cy="420.95" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="16" data-score="12" cx="401" cy="398.35" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="17" data-score="6" cx="404" cy="410.68" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="18" data-score="50" cx="407" cy="320.31" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="19" data-score="1" cx="365" cy="420.95" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="20" data-score="4" cx="368" cy="414.78" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="21" data-score="2" cx="371" cy="418.89" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="22" data-score="7" cx="374" cy="408.62" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="23" data-score="0" cx="377" cy="423.00" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="24" data-score="8" cx="380" cy="406.57" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="25" data-score="2" cx="383" cy="418.89" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="26" data-score="0" cx="386" cy="423.00" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="27" data-score="0" cx="389" cy="423.00" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="28" data-score="3" cx="392" cy="416.84" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q4_to_Q4" data-cluster="29" data-score="0" cx="395" cy="423.00" r="3.3" fill="#bd5c2c"/>
+<text x="385" y="442" text-anchor="middle" font-size="11">Q4 → Q4 (n=20)</text>
+<line x1="555" y1="415.81" x2="635" y2="415.81" stroke="#315b9a" stroke-width="3"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="10" data-score="39" cx="593" cy="342.90" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="11" data-score="2" cx="596" cy="418.89" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="12" data-score="1" cx="599" cy="420.95" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="13" data-score="0" cx="602" cy="423.00" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="14" data-score="3" cx="605" cy="416.84" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="15" data-score="6" cx="608" cy="410.68" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="16" data-score="33" cx="611" cy="355.22" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="17" data-score="1" cx="614" cy="420.95" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="18" data-score="55" cx="617" cy="310.04" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="19" data-score="4" cx="575" cy="414.78" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="20" data-score="2" cx="578" cy="418.89" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="21" data-score="5" cx="581" cy="412.73" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="22" data-score="0" cx="584" cy="423.00" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="23" data-score="1" cx="587" cy="420.95" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="24" data-score="5" cx="590" cy="412.73" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="25" data-score="8" cx="593" cy="406.57" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="26" data-score="2" cx="596" cy="418.89" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="27" data-score="5" cx="599" cy="412.73" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="28" data-score="1" cx="602" cy="420.95" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="lexical_length_delta" data-scenario="Q8_to_Q8" data-cluster="29" data-score="4" cx="605" cy="414.78" r="3.3" fill="#315b9a"/>
+<text x="595" y="442" text-anchor="middle" font-size="11">Q8 → Q8 (n=20)</text>
+<line class="axis" x1="90" y1="423" x2="690" y2="423"/>
+<text x="40" y="500" font-size="14" font-weight="700">Punctuation-density difference</text>
+<line class="grid" x1="90" y1="638.00" x2="690" y2="638.00"/>
+<text x="82" y="642.00" text-anchor="end" font-size="10">0</text>
+<line class="grid" x1="90" y1="577.00" x2="690" y2="577.00"/>
+<text x="82" y="581.00" text-anchor="end" font-size="10">0.01291</text>
+<line class="grid" x1="90" y1="516.00" x2="690" y2="516.00"/>
+<text x="82" y="520.00" text-anchor="end" font-size="10">0.02582</text>
+<line x1="135" y1="610.97" x2="215" y2="610.97" stroke="#147d64" stroke-width="3"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="10" data-score="0.0191179970344" cx="173" cy="547.68" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="10" data-score="0.00983754654846" cx="165" cy="591.52" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="11" data-score="0.00569439087273" cx="168" cy="611.10" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="11" data-score="0.0110712449422" cx="160" cy="585.69" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="12" data-score="0.00392156862745" cx="163" cy="619.47" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="12" data-score="0.0056851970789" cx="155" cy="611.14" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="13" data-score="0.000326586441668" cx="158" cy="636.46" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="13" data-score="0.00183042289081" cx="195" cy="629.35" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="14" data-score="0.0158158813264" cx="153" cy="563.28" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="14" data-score="0.0100488650694" cx="190" cy="590.52" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="15" data-score="0.0179685877115" cx="193" cy="553.11" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="15" data-score="0.00376378974692" cx="185" cy="620.22" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="16" data-score="0.0174455849709" cx="188" cy="555.58" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="16" data-score="0.0233868154866" cx="180" cy="527.51" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="17" data-score="0.0105093137169" cx="183" cy="588.35" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="17" data-score="0.00532930509511" cx="175" cy="612.82" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="18" data-score="0.0147995935418" cx="178" cy="568.08" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="18" data-score="0.00425058417714" cx="170" cy="617.92" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="19" data-score="0.00708676890829" cx="173" cy="604.52" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="19" data-score="0.00181705714065" cx="165" cy="629.42" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="20" data-score="0.00224866689284" cx="168" cy="627.38" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="20" data-score="0.00352922515663" cx="160" cy="621.33" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="21" data-score="0.00217261904762" cx="163" cy="627.74" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="21" data-score="0.00846875132589" cx="155" cy="597.99" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="22" data-score="0.000314809462863" cx="158" cy="636.51" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="22" data-score="0.0022813477012" cx="195" cy="627.22" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="23" data-score="0.00674882629108" cx="153" cy="606.11" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="23" data-score="0.00529047379876" cx="190" cy="613.00" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="24" data-score="0.0161740265907" cx="193" cy="561.58" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="24" data-score="0.00782170401409" cx="185" cy="601.05" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="25" data-score="0.00574640781555" cx="188" cy="610.85" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="25" data-score="0.00410592059861" cx="180" cy="618.60" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="26" data-score="0.00231688425133" cx="183" cy="627.05" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="26" data-score="0.00273717981362" cx="175" cy="625.07" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="27" data-score="0.00561439918336" cx="178" cy="611.47" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="27" data-score="0.0201750582054" cx="170" cy="542.68" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="28" data-score="0.00159222928102" cx="173" cy="630.48" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="28" data-score="0.0114536002292" cx="165" cy="583.89" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="29" data-score="0.00858217208582" cx="168" cy="597.45" r="3.3" fill="#147d64"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q8" data-cluster="29" data-score="0.0113558380445" cx="160" cy="584.35" r="3.3" fill="#147d64"/>
+<text x="175" y="657" text-anchor="middle" font-size="11">Q4 → Q8 (n=40)</text>
+<line x1="345" y1="612.28" x2="425" y2="612.28" stroke="#bd5c2c" stroke-width="3"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="10" data-score="0.000928662598644" cx="383" cy="633.61" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="11" data-score="0.0040992118582" cx="386" cy="618.63" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="12" data-score="0.00302240356644" cx="389" cy="623.72" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="13" data-score="0.00206575331787" cx="392" cy="628.24" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="14" data-score="0.00443989071038" cx="395" cy="617.02" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="15" data-score="0.0138826823964" cx="398" cy="572.41" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="16" data-score="0.0169227376314" cx="401" cy="558.05" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="17" data-score="0.00860876792756" cx="404" cy="597.33" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="18" data-score="0.013881227132" cx="407" cy="572.42" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="19" data-score="0.000309933364327" cx="365" cy="636.54" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="20" data-score="0.000466471785121" cx="368" cy="635.80" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="21" data-score="0.00517006802721" cx="371" cy="613.57" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="22" data-score="0.0072323775154" cx="374" cy="603.83" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="23" data-score="0.00794198895028" cx="377" cy="600.48" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="24" data-score="0.00880125635887" cx="380" cy="596.42" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="25" data-score="0.0113402524153" cx="383" cy="584.42" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="26" data-score="0.00166899740691" cx="386" cy="630.11" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="27" data-score="0.00275033388419" cx="389" cy="625.01" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="28" data-score="0.0109455427552" cx="392" cy="586.29" r="3.3" fill="#bd5c2c"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q4_to_Q4" data-cluster="29" data-score="0.00571860834025" cx="395" cy="610.98" r="3.3" fill="#bd5c2c"/>
+<text x="385" y="657" text-anchor="middle" font-size="11">Q4 → Q4 (n=20)</text>
+<line x1="555" y1="613.35" x2="635" y2="613.35" stroke="#315b9a" stroke-width="3"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="10" data-score="0.00835178788726" cx="593" cy="598.54" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="11" data-score="0.00947606592768" cx="596" cy="593.23" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="12" data-score="0.00658436213992" cx="599" cy="606.89" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="13" data-score="9.1256014601e-05" cx="602" cy="637.57" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="14" data-score="0.0102069069674" cx="605" cy="589.78" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="15" data-score="0.00784969506197" cx="608" cy="600.91" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="16" data-score="0.023909662826" cx="611" cy="525.04" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="17" data-score="0.00342875930579" cx="614" cy="621.80" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="18" data-score="0.00516895058697" cx="617" cy="613.58" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="19" data-score="0.00495977840331" cx="575" cy="614.57" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="20" data-score="0.00174703004892" cx="578" cy="629.75" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="21" data-score="0.0054713023463" cx="581" cy="612.15" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="22" data-score="0.00526583927706" cx="584" cy="613.12" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="23" data-score="0.00409731113956" cx="587" cy="618.64" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="24" data-score="0.000448933782267" cx="590" cy="635.88" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="25" data-score="0.0129807396322" cx="593" cy="576.67" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="26" data-score="0.00124870184462" cx="596" cy="632.10" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="27" data-score="0.0173109929062" cx="599" cy="556.21" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="28" data-score="0.00210028675502" cx="602" cy="628.08" r="3.3" fill="#315b9a"/>
+<circle class="point" data-feature="punctuation_density_delta" data-scenario="Q8_to_Q8" data-cluster="29" data-score="0.00294494238156" cx="605" cy="624.09" r="3.3" fill="#315b9a"/>
+<text x="595" y="657" text-anchor="middle" font-size="11">Q8 → Q8 (n=20)</text>
+<line class="axis" x1="90" y1="638" x2="690" y2="638"/>
+<text x="40" y="700" font-size="10">Dots are individual pair scores; short bars mark medians. All values are derived from recorded outputs.</text>
+</svg>
