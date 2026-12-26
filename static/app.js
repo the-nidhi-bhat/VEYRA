@@ -14,6 +14,10 @@ function clear(node) {
   while (node.firstChild) node.removeChild(node.firstChild);
 }
 
+function announceTourAction(name, detail = {}) {
+  document.dispatchEvent(new CustomEvent(`veyra:${name}`, { detail }));
+}
+
 async function api(path, body) {
   const options = { method: body === undefined ? "GET" : "POST", headers: { Accept: "application/json" } };
   if (body !== undefined) {
@@ -298,7 +302,8 @@ function renderDemo(result) {
   htmlTable.append(body); table.append(htmlTable); card.append(table);
   const finding = analysis.evaluated ? signals.join(", ") || "No rule triggered" : "Insufficient measurements";
   const reveal = element("button","4. Reveal simulator truth","button primary");
-  card.append(element("h2","3. Review findings"),element("p",finding),reveal);
+  reveal.classList.add("demo-reveal");
+  card.append(element("h2","3. Review findings"),element("p",finding,"finding"),reveal);
   reveal.onclick = async () => {
     reveal.disabled = true;
     try {
@@ -319,6 +324,7 @@ function renderDemo(result) {
       card.append(element("p","These synthetic signals depend on the simulated workload. The signed export covers this session only."));
       card.append(element("p","6. Automatic integrity check: " + (result.valid_verification?.verified && result.tampered_verification?.verified === false ? "Original verified. Altered copy rejected." : "Verification incomplete or failed.")));
       setStatus("Scenario revealed. Run another scenario to restart.");
+      announceTourAction("truth-revealed", { runId: result.run_id, scenario: truth.scenario });
     } catch(error) { reveal.disabled=false; setStatus(error.message,true); }
   };
   target.append(card);
@@ -360,6 +366,9 @@ byId("refresh-status").addEventListener("click", refreshStatus);
 byId("provider-select").addEventListener("change", (event) => {
   byId("model-name").value = event.target.selectedOptions[0]?.dataset.model || "";
 });
+byId("mode-select").addEventListener("change", (event) => {
+  announceTourAction("mode-selected", { mode: event.target.value });
+});
 
 byId("run-monitor").addEventListener("click", async () => {
   if (state.busy) return;
@@ -369,12 +378,14 @@ byId("run-monitor").addEventListener("click", async () => {
     if (!field.reportValidity()) return;
   }
   const provider_id = byId("provider-select").value;
+  if (tourActive && provider_id !== "mock") return setStatus("Select the local synthetic provider for the tour.", true);
   const external_confirmed = provider_id !== "mock" && window.confirm("Send this prompt to the configured external provider? It may incur provider charges and will leave this computer.");
   if (provider_id !== "mock" && !external_confirmed) return;
   busy(true); setStatus("Running one monitored inference request…");
   try {
     const result = await api("/api/monitor", { provider_id, prompt: byId("prompt-input").value, mode: byId("mode-select").value, model: byId("model-name").value, external_confirmed });
     showMonitorResult(result); setStatus(result.error ? "Provider error recorded" : "Observation saved", Boolean(result.error));
+    announceTourAction("monitor-complete", { mode: byId("mode-select").value, error: Boolean(result.error) });
   } catch (error) { byId("monitor-result-title").textContent = "Request failed"; showError(byId("monitor-result"), error); setStatus(error.message, true); }
   finally { busy(false); }
 });
@@ -382,6 +393,7 @@ byId("run-monitor").addEventListener("click", async () => {
 byId("calibrate-provider").addEventListener("click", async () => {
   if (state.busy) return;
   const provider_id = byId("provider-select").value;
+  if (tourActive && provider_id !== "mock") return setStatus("Select the local synthetic provider for the tour.", true);
   const external_confirmed = provider_id !== "mock" && window.confirm("Send 20 calibration requests to the configured external provider? This may incur charges.");
   if (provider_id !== "mock" && !external_confirmed) return;
   busy(true); setStatus("Calibrating provider profile…");
@@ -404,6 +416,7 @@ async function runDemo(randomize) {
     const scenario = randomize ? undefined : byId("scenario-select").value;
     const result = await api("/api/demo/run", randomize ? { randomize: true } : { scenario });
     renderDemo(result); setStatus("Synthetic judge demo finished. Ground truth remains hidden until requested.");
+    announceTourAction("demo-run", { runId: result.run_id, observations: result.observations?.length || 0 });
   } catch (error) { byId("progress").value = 1; showError(byId("demo-result"), error); setStatus(error.message, true); }
   finally { busy(false); }
 }
@@ -431,13 +444,14 @@ byId("export-evidence").addEventListener("click", async () => {
     byId("integrity").textContent = "Signature and chain verified at export.";
     byId("verify-export").disabled = false; byId("tamper-export").disabled = false;
     setStatus("Evidence export created and locally verified.");
+    announceTourAction("evidence-exported", { exportId: result.export_id, verified: true });
   } catch (error) { showError(byId("export-result"), error); setStatus(error.message, true); }
   finally { busy(false); }
 });
 byId("verify-export").addEventListener("click", async () => {
   if (!state.exportId || state.busy) return;
   busy(true);
-  try { const result = await api("/api/evidence/verify", { export_id: state.exportId }); setStatus(result.verified ? "Signed evidence verifies against the supplied key and checkpoint." : "Evidence verification failed.", !result.verified); }
+  try { const result = await api("/api/evidence/verify", { export_id: state.exportId }); setStatus(result.verified ? "Signed evidence verifies against the supplied key and checkpoint." : "Evidence verification failed.", !result.verified); announceTourAction("evidence-verified", { verified: Boolean(result.verified) }); }
   catch (error) { setStatus(error.message, true); }
   finally { busy(false); }
 });
@@ -475,29 +489,179 @@ const observer = new IntersectionObserver(entries => {
 observer.observe(byId("scene"));
 
 byId("workflow-link").onclick = () => byId("workflow").focus();
-const lessons = [
-  ["Choose a scenario","Start in Demo Lab with Honest provider. This local session uses synthetic responses and requires no account."],
-  ["Run a comparison","Run selected, then try metadata substitution. Compare reported names and response times before revealing the scenario."],
-  ["Inspect signals","In Overview select a metric. Each bar shows one request, scaled to the largest visible value. A threshold is the rule limit. Investigation shows the supporting measurements."],
-  ["Review a record","Demo downloads cover the simulation. To create your own evidence, use Provider monitoring with the sample prompt and open Evidence center."],
-  ["Verify the export","Sign the verified records, verify the original and test a disposable altered copy. Protect the key and checkpoint independently for later review."]
+
+const helpText = {
+  ledger: ["Ledger status", "VEYRA checks whether its local observation chain is internally consistent. A verified local chain is useful for detecting edits, but it is not independent custody against someone who controls the machine.", "The local HMAC chain and anchor are checked by the application. Portable evidence uses a separate signed export and still needs independently trusted key and checkpoint custody."],
+  sessions: ["Provider sessions", "A session groups related requests made with one provider configuration. Grouping helps avoid treating every request as an unrelated measurement.", "Session grouping follows recorded provider and configuration identifiers; it does not establish who operated the service."],
+  observations: ["Observations", "These are persisted request measurements that passed local ledger verification. Synthetic demo observations are labelled separately in Demo Lab.", "The record may include response timing, reported metadata, quality checks and detector outputs, depending on what the provider adapter returned."],
+  alerts: ["Alerts", "An alert means a monitored rule crossed its threshold. It is a prompt to investigate a measured difference, not proof of model identity, intent or misconduct.", "Open Anomaly investigation to inspect the rule and supporting measurements. Latency and quality checks have different denominators and failure modes."],
+  latency: ["Latency and trend metrics", "Response time is measured for each persisted observation. Trends can reflect network load, prompt size, queueing or a serving change.", "The timeline reads persisted, locally verified observations. Its scale is relative to the currently visible series; it is not a causal analysis."]
+};
+let helpReturnFocus = null;
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-help]");
+  if (!button) return;
+  const item = helpText[button.dataset.help];
+  if (!item) return;
+  helpReturnFocus = button;
+  byId("context-title").textContent = item[0]; byId("context-copy").textContent = item[1];
+  byId("context-technical").textContent = item[2]; byId("context-help").showModal();
+});
+byId("context-close").onclick = () => byId("context-help").close();
+byId("context-help").addEventListener("close", () => helpReturnFocus?.focus?.());
+
+const tourSteps = [
+  { page: "judge-demo", target: "#scenario-select", title: "Choose a synthetic scenario", copy: "Demo Lab runs local synthetic requests. Choose a scenario to see what the detector can and cannot observe. Nothing here represents a real provider.", technical: "The simulator keeps ground truth separate from detector predictions and reveals it only after the run.", next: "Continue" },
+  { page: "judge-demo", target: "#run-scenario", title: "Run the real local simulation", copy: "Start the selected scenario. The tour will wait for VEYRA’s actual local result before continuing.", technical: "The existing /api/demo/run route executes the simulation and returns signed demo artifacts.", wait: "demo-run", next: "Run selected / replay" },
+  { page: "judge-demo", target: ".finding", title: "Inspect the returned observations", copy: "Review the session measurements and detector findings. Empty or missed signals are meaningful outcomes; no result is filled in for the tour.", technical: "Predictions shown here come from the existing frozen detector path used by the simulator.", next: "Continue" },
+  { page: "judge-demo", target: ".demo-reveal", title: "Compare with simulator truth", copy: "Reveal the simulator’s recorded scenario and compare it with the signals VEYRA observed. This synthetic comparison does not establish anything about a real provider.", technical: "Ground truth is retrieved only after the simulated run completes and the user requests the reveal.", wait: "truth-revealed", next: "Reveal simulator truth" },
+  { page: "monitoring", target: "#mode-select", title: "Set up a monitored request", copy: "Choose Quality degradation from this local behavior menu. Then run the sample prompt to create a real workspace observation for the next steps.", technical: "This changes the local mock provider behavior. No external endpoint is contacted.", wait: "mode-selected", accept: detail => detail.mode === "degraded_quality", next: "Choose Quality degradation" },
+  { page: "monitoring", target: "#run-monitor", title: "Record the observation", copy: "Run the request. The tour waits for the monitoring API to finish and will use the resulting workspace state.", technical: "The request follows the ordinary monitoring and ledger flow, including its normal validation.", wait: "monitor-complete", next: "Run observation" },
+  { page: "monitoring", target: "#monitor-result > h3", title: "Read the quality result", copy: "Check the score and expand Measurements and rule details to see timing and the response.", technical: "Only recognized prompts can receive a quality score." },
+  { page: "investigation", target: "#alert-list > :first-child", title: "Review the alert explanation", copy: "Inspect the actual alert and its supporting measurements. If the rule did not fire, that is the result: VEYRA does not invent an alert for the tour.", technical: "An alert is a rule crossing under the selected configuration. It cannot establish exact model identity or provider intent.", next: "Continue" },
+  { page: "evidence", target: "#export-evidence", title: "Create a signed evidence export", copy: "Export the verified local records. VEYRA uses its existing evidence workflow; the export says what was recorded, not whether a provider’s claims were true.", technical: "The bundle contains privacy-filtered evidence and a public verification key. The private signing key is not exported.", wait: "evidence-exported", next: "Sign and export evidence" },
+  { page: "evidence", target: "#verify-export", title: "Verify the original bundle", copy: "Verify the original export. A successful signature check supports bundle integrity under the supplied key and checkpoint; independent trust still depends on how those are held.", technical: "This calls the existing verification endpoint against the current export ID.", wait: "evidence-verified", accept: detail => detail.verified },
+  { page: "evidence", target: ".command-block", title: "Verify independently", copy: "Download the bundle from Exports this visit. Obtain a trusted public key and checkpoint separately. Run this command offline after extraction.", technical: "The dashboard check uses supplied material. The standalone verifier can check integrity independently. Neither check establishes provider intent." }
 ];
-let step = 0;
-function lesson() {
-  byId("step-number").textContent = "GUIDE / " + (step+1) + " OF " + lessons.length;
-  byId("tour-title").textContent = lessons[step][0];
-  byId("lesson").textContent = lessons[step][1];
-  byId("back").disabled = step === 0;
-  byId("next").textContent = step === lessons.length-1 ? "Open Demo Lab" : "Next";
+let tourIndex = 0, tourActive = false, tourReturnFocus = null, tourWaitHandler = null;
+const shade = byId("tour-shade"), spotlight = byId("tour-spotlight"), tip = byId("tour-tip");
+function tourCleanupWait() {
+  if (tourWaitHandler) document.removeEventListener(tourWaitHandler.name, tourWaitHandler.fn);
+  tourWaitHandler = null;
 }
-byId("help").onclick = () => {
-  step = 0;
-  lesson();
-  byId("tour").showModal();
+function setTourMask(rect) {
+  if (!rect || rect.width <= 0 || rect.height <= 0) {
+    shade.hidden = spotlight.hidden = true; return;
+  }
+  const pad = 7, x = Math.max(0, rect.left - pad), y = Math.max(0, rect.top - pad);
+  const right = Math.min(innerWidth, rect.right + pad), bottom = Math.min(innerHeight, rect.bottom + pad);
+  const [topPanel, leftPanel, rightPanel, bottomPanel] = shade.children;
+  Object.assign(topPanel.style, { left: "0px", top: "0px", width: `${innerWidth}px`, height: `${y}px` });
+  Object.assign(leftPanel.style, { left: "0px", top: `${y}px`, width: `${x}px`, height: `${bottom-y}px` });
+  Object.assign(rightPanel.style, { left: `${right}px`, top: `${y}px`, width: `${Math.max(0,innerWidth-right)}px`, height: `${bottom-y}px` });
+  Object.assign(bottomPanel.style, { left: "0px", top: `${bottom}px`, width: `${innerWidth}px`, height: `${Math.max(0,innerHeight-bottom)}px` });
+  Object.assign(spotlight.style, { left: `${x}px`, top: `${y}px`, width: `${right-x}px`, height: `${bottom-y}px` });
+  shade.hidden = spotlight.hidden = false;
+}
+function placeTourTip(target) {
+  if (!tourActive || tip.hidden) return;
+  const rect = target?.getBoundingClientRect(); setTourMask(rect);
+  const margin = 12, box = tip.getBoundingClientRect();
+  let left = margin, top = Math.max(margin, innerHeight - box.height - margin);
+  if (rect && rect.width && rect.height) {
+    const rightSpace = innerWidth - rect.right, leftSpace = rect.left;
+    if (rightSpace >= box.width + 20) { left = rect.right + 14; top = rect.top + Math.min(24, Math.max(0,(rect.height-box.height)/2)); }
+    else if (leftSpace >= box.width + 20) { left = rect.left - box.width - 14; top = rect.top + Math.min(24, Math.max(0,(rect.height-box.height)/2)); }
+    else if (innerHeight - rect.bottom >= box.height + 20) { left = Math.min(innerWidth-box.width-margin, Math.max(margin,rect.left)); top = rect.bottom + 14; }
+    else { left = Math.min(innerWidth-box.width-margin, Math.max(margin,rect.left)); top = Math.max(margin,rect.top-box.height-14); }
+  } else { shade.hidden = spotlight.hidden = true; }
+  tip.style.left = `${Math.max(margin,Math.min(innerWidth-box.width-margin,left))}px`;
+  tip.style.top = `${Math.max(margin,Math.min(innerHeight-box.height-margin,top))}px`;
+}
+async function showTourStep() {
+  if (!tourActive) return;
+  tourCleanupWait();
+  const step = tourSteps[tourIndex];
+  if (location.hash !== `#${step.page}`) {
+    location.hash = step.page;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }
+  if (!tourActive) return;
+  if (step !== tourSteps[tourIndex]) return;
+  if (step.wait === "mode-selected") {
+    byId("provider-select").value = "mock";
+    byId("provider-select").dispatchEvent(new Event("change"));
+  }
+  tip.scrollTop = 0;
+  byId("tour-technical").open = false;
+  const target = document.querySelector(step.target);
+  document.querySelectorAll(".tour-target").forEach(node => node.classList.remove("tour-target"));
+  if (target) target.classList.add("tour-target");
+  byId("tour-progress").textContent = `QUICK TOUR · ${tourIndex+1} OF ${tourSteps.length}`;
+  byId("tour-title").textContent = step.title;
+  byId("tour-copy").textContent = target ? step.copy : `${step.copy} This control is not available in the current view, so you can continue.`;
+  byId("tour-technical-copy").textContent = step.technical;
+  byId("tour-back").disabled = tourIndex === 0;
+  byId("tour-next").textContent = tourIndex === tourSteps.length-1 ? "Finish" : "Next";
+  byId("tour-next").disabled = Boolean(step.wait && target);
+  byId("tour-skip").textContent = "Skip tour";
+  tip.hidden = false;
+  if (target) {
+    target.scrollIntoView({ block: "center", inline: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    requestAnimationFrame(() => placeTourTip(target));
+  } else requestAnimationFrame(() => placeTourTip(null));
+  const focusTarget = step.wait && target && target.matches("button,select,input,textarea,[tabindex]") ? target : byId("tour-title");
+  focusTarget.focus({ preventScroll: true });
+  if (step.wait && target) {
+    const name = `veyra:${step.wait}`;
+    const fn = event => {
+      if (step.accept && !step.accept(event.detail || {})) return;
+      tourCleanupWait();
+      byId("tour-next").disabled = false;
+      byId("tour-next").focus({preventScroll:true});
+      placeTourTip(target);
+      byId("tour-copy").textContent = step.wait === "evidence-verified" && !event.detail?.verified
+        ? "The actual verification request completed and reported failure. Review that result before continuing."
+        : "Action completed. Review the result, then continue when ready.";
+    };
+    tourWaitHandler = { name, fn };
+    if (step.wait === "mode-selected" && byId("mode-select").value === "degraded_quality") fn({ detail: { mode: "degraded_quality" } });
+    else document.addEventListener(name, fn);
+  }
+}
+function closeTour() {
+  tourActive = false; tourCleanupWait();
+  document.querySelectorAll(".tour-target").forEach(node => node.classList.remove("tour-target"));
+  tip.hidden = shade.hidden = spotlight.hidden = true;
+  tourReturnFocus?.focus?.();
+}
+function beginTour() {
+  byId("tour-choice").close(); tourIndex = 0; tourActive = true;
+  try { localStorage.setItem("veyra-tour-mode", "quick"); } catch (_) {}
+  showTourStep();
+}
+byId("help").onclick = () => { if (tourActive) closeTour();
+  try {
+    if(localStorage.getItem("veyra-tour-complete")) byId("quick-tour").textContent = "Replay quick tour";
+  } catch {}
+  tourReturnFocus = byId("help"); byId("tour-choice").showModal(); };
+byId("quick-tour").onclick = beginTour;
+byId("own-pace").onclick = () => {
+  byId("tour-choice").close();
+  try { localStorage.setItem("veyra-tour-mode", "explore"); } catch (_) {}
+  location.hash = "overview";
+  requestAnimationFrame(() => document.querySelector("[data-help]")?.focus());
 };
-byId("back").onclick = () => { step--; lesson(); };
-byId("next").onclick = () => {
-  if (step < lessons.length-1) { step++; lesson(); return; }
-  byId("tour").close();
-  location.hash = "judge-demo";
+byId("choice-close").onclick = () => byId("tour-choice").close();
+byId("tour-close").onclick = closeTour;
+byId("tour-skip").onclick = closeTour;
+byId("tour-back").onclick = () => { if (tourIndex > 0) { tourIndex--; showTourStep(); } };
+byId("tour-next").onclick = () => {
+  if (byId("tour-next").disabled) return;
+  if (tourIndex + 1 >= tourSteps.length) {
+    try { localStorage.setItem("veyra-tour-complete", "true"); } catch (_) {}
+    closeTour(); return;
+  }
+  tourIndex++; showTourStep();
 };
+document.addEventListener("keydown", event => {
+  if (!tourActive) return;
+  if (document.querySelector("dialog[open]")) return;
+  if (event.key === "Tab" && event.target.matches(".tour-target")) {
+    event.preventDefault();
+    byId("tour-close").focus();
+    return;
+  }
+  if (event.key !== "Escape" && event.target.matches("select,input,textarea")) return;
+  if (event.key === "Escape") { event.preventDefault(); closeTour(); }
+  else if (event.key === "ArrowLeft" && !byId("tour-back").disabled) { event.preventDefault(); byId("tour-back").click(); }
+  else if (event.key === "ArrowRight" && !byId("tour-next").disabled) { event.preventDefault(); byId("tour-next").click(); }
+});
+window.addEventListener("resize", () => { if (tourActive) placeTourTip(document.querySelector(tourSteps[tourIndex].target)); });
+window.addEventListener("scroll", () => { if (tourActive) placeTourTip(document.querySelector(tourSteps[tourIndex].target)); }, { passive: true });
+new ResizeObserver(() => {
+  if (tourActive) placeTourTip(document.querySelector(tourSteps[tourIndex].target));
+}).observe(tip);
+window.addEventListener("hashchange", () => {
+  if (tourActive && location.hash !== "#" + tourSteps[tourIndex].page) closeTour();
+});

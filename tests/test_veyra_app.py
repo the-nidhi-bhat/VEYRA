@@ -265,3 +265,19 @@ def test_icon_is_local(running_server):
     assert status == 200
     assert headers["Content-Type"] == "image/svg+xml"
     assert b"<svg" in body
+
+
+def test_product_experience_v3_serves_local_map_and_contextual_tour(running_server):
+    status, headers, page = request(running_server, "GET", "/")
+    assert status == 200
+    assert headers["Content-Type"].startswith("text/html")
+    for marker in (b'id="world-map"', b'id="workspace-map"', b'id="tour-tip"',
+                   b'id="quick-tour"', b'id="own-pace"', b'data-help="latency"'):
+        assert marker in page
+
+    status, headers, script = request(running_server, "GET", "/static/map.js")
+    assert status == 200
+    assert headers["Content-Type"].startswith("text/javascript")
+    assert b"prefers-reduced-motion" in script
+    assert b"dataset.dotCount" in script
+    assert b"IntersectionObserver" in script
