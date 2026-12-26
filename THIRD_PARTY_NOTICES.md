@@ -22,3 +22,4 @@ Experiment 010 used the Qwen2.5-0.5B-Instruct GGUF Q4_K_M and Q8_0 files and a l
 Neither model weights nor the downloaded inference runtime are distributed in this source repository. Historical experiment outputs are retained for reproducibility and must not be represented as a license grant over underlying model weights, third-party content or provider services.
 
 Project contributors should preserve applicable upstream copyright and license notices when adding or redistributing third-party materials. No affiliation with or endorsement by these upstream projects is implied.
+The request illustration bundles Three.js 0.180.0 Vector3 under the [MIT license](docs/THREE-LICENSE.txt). Rebuild from static/scene.mjs with esbuild 0.25.12 using --bundle --minify --outfile=static/pipeline.js.

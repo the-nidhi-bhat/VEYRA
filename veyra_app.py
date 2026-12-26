@@ -191,6 +191,8 @@ def create_server(application, *, host="127.0.0.1", port=8765,
                 target, content_type = STATIC_ROOT / "index.html", "text/html; charset=utf-8"
             elif path == "/static/app.css":
                 target, content_type = STATIC_ROOT / "app.css", "text/css; charset=utf-8"
+            elif path in ("/static/theme.js", "/static/pipeline.js"):
+                target, content_type = STATIC_ROOT / path.rsplit("/", 1)[1], "text/javascript; charset=utf-8"
             elif path == "/static/app.js":
                 target, content_type = STATIC_ROOT / "app.js", "text/javascript; charset=utf-8"
             elif path == "/api/status":
