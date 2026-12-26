@@ -29,7 +29,7 @@
 | Tamper rejection | App tamper-copy endpoint followed by original verification | PASS: altered copy rejected with `CHAIN_INVALID`; original remained verified. |
 | Windows ACL | `icacls` on newly created parent/data path and generated files | PASS: only current user, SYSTEM, and Administrators have Full Control; file/directory entries inherit from the protected data directory. |
 | PowerShell/JavaScript syntax | Parser checks and `node --check static/app.js` | PASS: 0 PowerShell parser errors; JavaScript syntax valid. |
-| Gitleaks | Final full-history scan and staged-content checks | PASS: no leaks detected. The final full history scan covered about 181.19 MB. |
+| Gitleaks | Final full-history scan and staged-content checks | PASS: no leaks detected. The final full history scan covered about 181.2 MB. |
 | Bandit | Full first-party Python scan | Last completed full scan: 78 files, 12,117 lines, 0 high, 13 medium, 97 low. All medium findings are dispositioned in `SECURITY_AUDIT.md`. A repeat scan after the test-only preservation change did not complete within several minutes and was stopped; it yielded no updated totals. Production runtime code was unchanged. |
 
 ## Dependency failure diagnosis

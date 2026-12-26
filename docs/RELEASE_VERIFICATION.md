@@ -22,7 +22,7 @@ VEYRA remains an experimental local inference-integrity monitor. This verificati
 | Demo, signed export, and tamper checks | PASS | Seeded metadata-substitution demo withheld truth until reveal. Signed export exposed no private key. Independent `verify_evidence.py` exited 0, returned `verified: true`, matched the independent checkpoint, and verified two records. The altered copy was rejected as `CHAIN_INVALID`; the original remained verified. |
 | Static/security findings | PASS WITH DOCUMENTED RESIDUALS | Last completed full Bandit scan: 0 high, 13 medium, 97 low across 78 files; all medium findings have dispositions in `SECURITY_AUDIT.md`. A repeat after the test-only preservation change did not complete and yielded no updated totals. Gitleaks full-history scans reported no leaks. |
 | Historical/local artifact preservation | PASS | All eight untracked Experiment 011 failure outputs, `bandit-review.json`, and `.venv-fresh-test` remain preserved and unstaged. Existing source-workspace private evidence was not modified. |
-| Publication | PASS | The clean-checkout test fix was pushed normally to `feature/final-release`; no force push or merge was used. A final documentation update is being committed/pushed separately. |
+| Publication | PASS | The clean-checkout test fix and verification documentation were pushed normally to `feature/final-release`; local and remote branch SHAs matched. No force push, merge, or tag was used. |
 
 ## Fresh installation and live rehearsal
 
