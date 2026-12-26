@@ -1,6 +1,6 @@
 [project]
 name = "team-infinity-ps7-prototype"
-version = "0.3.0"
+version = "1.0.0"
 description = "Local experimental AI inference monitoring and evidence verification app"
 readme = "README.md"
 requires-python = ">=3.11"

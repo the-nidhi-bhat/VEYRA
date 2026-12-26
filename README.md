@@ -1,6 +1,6 @@
 # VEYRA — The Truth Behind Every Token
 
-**Team Infinity ∞ · Experiment 014 · Version 0.3.0**
+**Team Infinity ∞ · Experiment 014 · Proposed release 1.0.0**
 
 VEYRA is an experimental local AI inference integrity monitor for observing provider behavior and preserving reviewable evidence. It helps investigate serving changes with latency, output, quality, provider status, and configuration signals. A behavior signal cannot prove exact model identity, provider fraud, or intent.
 

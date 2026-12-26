@@ -239,4 +239,3 @@ def test_http_server_rejects_invalid_resource_limits(application):
     for value in (True, 0, -1, 301, "10"):
         with pytest.raises(ValueError, match="request_timeout_sec"):
             create_server(application, request_timeout_sec=value)
-

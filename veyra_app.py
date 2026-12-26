@@ -15,7 +15,7 @@ from app_service import VeyraApplication
 from provider_adapters import HttpProviderAdapter
 
 
-VERSION = "0.3.0"
+VERSION = "1.0.0"
 ROOT = Path(__file__).resolve().parent
 STATIC_ROOT = ROOT / "static"
 MAX_BODY_BYTES = 8192
