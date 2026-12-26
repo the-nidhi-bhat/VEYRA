@@ -61,6 +61,19 @@ function renderRecent(records) {
   const body = byId("recent-observations");
   const detail = byId("investigation-observations");
   clear(body); clear(detail);
+  const chart = byId("timeline");
+  clear(chart);
+  const values = records.filter(r => Number.isFinite(r.latency_sec)).slice(0,6).reverse();
+  byId("guide").textContent = values.length ? "Recent response times in seconds" : "Run a local check to see response times.";
+  for (const item of values) {
+    const figure = element("figure");
+    const bar = element("meter");
+    bar.max = Math.max(.001,...values.map(r=>r.latency_sec));
+    bar.value = item.latency_sec;
+    bar.setAttribute("aria-label",item.timestamp_utc);
+    figure.append(bar,element("figcaption",bar.value.toFixed(3)));
+    chart.append(figure);
+  }
   if (!records.length) {
     const empty = element("td", "No persisted observations yet.", "empty-cell"); empty.colSpan = 5;
     const emptyRow = element("tr"); emptyRow.append(empty); body.append(emptyRow);
@@ -185,6 +198,14 @@ function showMonitorResult(result) {
     target.append(element("h3", "Response preview · local display only"));
     target.append(element("pre", result.response_text, "response-preview"));
   }
+  const details = element("details");
+  details.append(element("summary","Measurements and rule details"),...target.childNodes);
+  const q = result.quality;
+  const key = JSON.stringify([result.provider_id,result.claimed_model,byId("prompt-input").value]);
+  const comparison = state.control?.key === key && q?.evaluated ? " Previous normal score: " + state.control.score : "";
+  if (byId("mode-select").value === "normal" && q?.evaluated) state.control = {key,score:q.score};
+  target.append(element("h3",result.error ? "Provider reported an error" : q?.evaluated ? (q.passed ? "Known answer passed" : "Expected concepts missing") : "Quality unevaluated"),
+    element("p",q?.evaluated ? "Score: " + q.score + comparison : "Use the sample question for a scored quality check."),details);
   refreshStatus(true);
 }
 
@@ -203,49 +224,69 @@ function renderDemo(result) {
   const target = byId("demo-result"); clear(target);
   const analysis = result.analysis || {};
   const card = element("article", undefined, "card");
-  card.append(element("p", "DETECTOR ANALYSIS · Ground truth remains sealed", "eyebrow"));
-  card.append(element("h3", analysis.classification || "Analysis complete"));
-  card.append(element("p", analysis.summary || analysis.reason || "The detector returned an analysis."));
-  const signals = analysis.predictions || analysis.signals || {};
-  const list = element("ul", undefined, "signal-list");
-  for (const [name, value] of Object.entries(signals)) list.append(element("li", `${name.replaceAll("_", " ")}: ${value ? "signal" : "no signal"}`));
-  card.append(list);
-  card.append(element("p", `Valid bundle verification: ${result.valid_verification?.verified ? "passed" : "failed or unavailable"}. Altered copy: ${result.tampered_verification?.verified === false ? `rejected (${result.tampered_verification.code || "verification failure"})` : "not confirmed rejected"}.`));
-  const summary = element("p", `Prompt cluster: ${(result.prompt_suite || []).length} prompts · concurrency: ${result.concurrency ?? "—"} · run: ${result.run_id}`);
-  card.append(summary);
-  const button = element("button", "Reveal simulator ground truth", "button quiet"); button.type = "button";
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    try {
-      const truth = await api("/api/demo/reveal", { run_id: result.run_id });
-      const truthBox = element("pre", JSON.stringify(truth, null, 2), "response-preview");
-      button.replaceWith(truthBox);
-    } catch (error) { button.disabled = false; setStatus(error.message, true); }
-  });
-  card.append(button);
+  const signals = Object.entries(analysis.predictions || {}).filter(([,v])=>v).map(([k])=>k.replaceAll("_"," "));
+  card.append(element("h2","2. Inspect the requests"),element("p",result.prompt_suite + " suite / " + result.observations.length + " requests"));
   const table = element("div", undefined, "table-wrap");
   const htmlTable = element("table");
   const head = element("thead"); const headRow = element("tr");
-  for (const label of ["Prompt", "Latency", "Status", "Signals"]) headRow.append(element("th", label));
+  for (const label of ["Prompt", "Latency", "Status", "Reported model"]) headRow.append(element("th", label));
   head.append(headRow); htmlTable.append(head);
   const body = element("tbody");
   for (const observation of result.observations || []) {
-    const row = element("tr"); cell(row, observation.prompt_id || observation.probe_id || "Prompt");
-    cell(row, observation.latency_sec == null ? "—" : `${Number(observation.latency_sec).toFixed(3)} s`);
+    const row = element("tr"); cell(row, observation.task_id || "Prompt");
+    cell(row, observation.total_latency_sec == null ? "—" : `${Number(observation.total_latency_sec).toFixed(3)} s`);
     cell(row, observation.status_code ?? observation.error_kind ?? "—");
-    cell(row, (observation.alerts || []).map((a) => a.rule_id || a.category || "signal").join(", ") || "None"); body.append(row);
+    cell(row, observation.observed_model); body.append(row);
   }
   htmlTable.append(body); table.append(htmlTable); card.append(table);
-  addDownloads(card, result.downloads); target.append(card);
+  const finding = analysis.evaluated ? signals.join(", ") || "No rule triggered" : "Insufficient measurements";
+  const reveal = element("button","4. Reveal simulator truth","button primary");
+  card.append(element("h2","3. Review findings"),element("p",finding),reveal);
+  reveal.onclick = async () => {
+    reveal.disabled = true;
+    try {
+      const truth = await api("/api/demo/reveal",{run_id:result.run_id});
+      reveal.replaceWith(element("h3","Simulated scenario: " + truth.scenario.replaceAll("_"," ")));
+      card.append(element("p","Observed signals: " + finding + ". Missing probes indicate incomplete coverage. A scenario can be missed or trigger unrelated rules."),element("h2","5. Save the signed simulation"));
+      addDownloads(card,result.downloads);
+      card.append(element("p","6. Automatic integrity check: " + (result.valid_verification?.verified && result.tampered_verification?.verified === false ? "Original verified. Altered copy rejected." : "Verification incomplete or failed.")));
+      setStatus("Scenario revealed. Run another scenario to restart.");
+    } catch(error) { reveal.disabled=false; setStatus(error.message,true); }
+  };
+  target.append(card);
 }
 
-document.querySelectorAll(".nav-button").forEach((button) => button.addEventListener("click", () => {
-  document.querySelectorAll(".nav-button").forEach((item) => { item.classList.remove("active"); item.setAttribute("aria-selected", "false"); });
-  document.querySelectorAll(".panel-section").forEach((panel) => { panel.hidden = true; });
-  button.classList.add("active"); button.setAttribute("aria-selected", "true"); byId(button.dataset.panel).hidden = false;
-  byId("page-title").textContent = button.textContent.trim();
-}));
-document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => document.querySelector(`[data-panel="${button.dataset.go}"]`)?.click()));
+function navigate() {
+  const buttons = [...document.querySelectorAll(".nav-button")];
+  const active = buttons.find(button => button.dataset.panel === location.hash.slice(1));
+  byId("home").hidden = Boolean(active);
+  document.querySelector(".app-frame").hidden = !active;
+  for (const button of buttons) {
+    button.classList.toggle("active",button === active);
+    button.setAttribute("aria-pressed",String(button === active));
+    byId(button.dataset.panel).hidden = button !== active;
+  }
+  const heading = active ? byId("page-title") : document.querySelector("#home h1");
+  if (active) heading.textContent = active.lastChild.textContent.trim();
+  document.querySelector(".skip-link").onclick = event => {
+    event.preventDefault();
+    heading.focus();
+  };
+  heading.tabIndex = -1;
+  heading.focus();
+  window.scrollTo(0,0);
+}
+for (const button of document.querySelectorAll("[data-panel],[data-go]")) {
+  button.onclick = () => { location.hash = button.dataset.panel || button.dataset.go; };
+}
+window.addEventListener("hashchange",navigate);
+navigate();
+byId("compare").onclick = () => {
+  const baseline = byId("compare").textContent === "Show baseline";
+  byId("spike").setAttribute("visibility", baseline ? "hidden" : "visible");
+  byId("compare").textContent = baseline ? "Compare slowdown" : "Show baseline";
+  byId("preview").textContent = baseline ? "The reference requests cluster around a steady response time." : "Slower responses could reflect network load or a serving change.";
+};
 byId("refresh-status").addEventListener("click", refreshStatus);
 byId("provider-select").addEventListener("change", (event) => {
   byId("model-name").value = event.target.selectedOptions[0]?.dataset.model || "";
