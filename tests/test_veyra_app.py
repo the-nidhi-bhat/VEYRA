@@ -239,3 +239,12 @@ def test_http_server_rejects_invalid_resource_limits(application):
     for value in (True, 0, -1, 301, "10"):
         with pytest.raises(ValueError, match="request_timeout_sec"):
             create_server(application, request_timeout_sec=value)
+
+
+def test_status_after_quality_alert(application):
+    application.monitor("mock", "Explain what photosynthesis is in two or three sentences.",
+                        mode="degraded_quality")
+    status = application.status()
+    assert status["verified"]
+    assert status["recent"][0]["alerts"]
+    assert status["alert_count"] > 0

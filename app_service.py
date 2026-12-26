@@ -258,7 +258,7 @@ class VeyraApplication:
         e014 = details.get("experiment_014") if isinstance(details.get("experiment_014"), dict) else {}
         event = e014.get("event") if isinstance(e014.get("event"), dict) else {}
         alerts = e014.get("alerts") if isinstance(e014.get("alerts"), list) else details.get("alerts", [])
-        safe_alerts = [self._safe_alert(alert) for alert in alerts if isinstance(alert, dict)]
+        safe_alerts = [VeyraApplication._safe_alert(alert) for alert in alerts if isinstance(alert, dict)]
         detector_versions = e014.get("detector_versions") if isinstance(e014.get("detector_versions"), dict) else {}
         return {
             "observation_id": record.get("observation_id"),
