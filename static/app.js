@@ -20,13 +20,24 @@ async function api(path, body) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
-  const response = await fetch(path, options);
+  let response;
+  try { response = await fetch(path, options); }
+  catch (error) {
+    throw new Error("Connection lost. Check the VEYRA PowerShell window and refresh status before retrying. A sent request may have completed.");
+  }
   let payload;
-  try { payload = await response.json(); } catch (_) { payload = { error: "The local application returned an unreadable response." }; }
+  try { payload = await response.json(); } catch (_) { throw new Error("Unreadable server response. Refresh status before retrying."); }
   if (!response.ok) throw new Error(payload.error || `Request failed (${response.status}).`);
   return payload;
 }
 
+function busy(active) {
+  state.busy = active;
+  for (const button of document.querySelectorAll("#run-monitor,#calibrate-provider,#run-scenario,#run-random,#export-evidence,#refresh-status")) {
+    if (active) button.dataset.previous = String(button.disabled);
+    button.disabled = active || button.dataset.previous === "true";
+  }
+}
 function setStatus(message, bad = false) {
   const node = byId("global-status");
   node.textContent = message;
@@ -89,9 +100,19 @@ function renderAlerts(alerts) {
   }
 }
 
-async function refreshStatus() {
+let generation = 0;
+async function refreshStatus(background = false) {
+  const request = ++generation;
   try {
     const data = await api("/api/status");
+    if (request !== generation) return;
+    if (typeof data?.verified !== "boolean") throw new Error("Invalid ledger status");
+    const scenarios = byId("scenario-select");
+    const selected = scenarios.value;
+    scenarios.replaceChildren(...data.demo_scenarios.map(name => new Option(name.replaceAll("_"," "), name)));
+    if (data.demo_scenarios.includes(selected)) scenarios.value = selected;
+    byId("export-evidence").disabled = !data.verified || !data.observation_count;
+    byId("export-evidence").title = "Record a verified observation first";
     byId("ledger-state").textContent = data.verified ? "Verified" : "Unverified";
     byId("ledger-state").className = data.verified ? "good-text" : "error-text";
     byId("ledger-note").textContent = data.verification_note || "No verification details.";
@@ -117,9 +138,17 @@ async function refreshStatus() {
       option.value = provider.id; option.dataset.model = provider.model || ""; select.append(option);
     }
     if ([...select.options].some((o) => o.value === current)) select.value = current;
-    byId("model-name").value = select.selectedOptions[0]?.dataset.model || "";
-    setStatus(data.verified ? "Local ledger verified · independent custody is not established." : "Ledger verification failed · persisted rows withheld.", !data.verified);
-  } catch (error) { setStatus(error.message, true); }
+    if (!state.loaded || select.value !== current) byId("model-name").value = select.selectedOptions[0]?.dataset.model || "";
+    if (background !== true || !state.loaded || !data.verified) setStatus(data.verified ? "Local ledger verified · independent custody is not established." : "Ledger verification failed · persisted rows withheld.", !data.verified);
+    state.loaded = true;
+  } catch (error) {
+    if (request !== generation) return;
+    state.loaded = false;
+    for (const id of ["ledger-state","ledger-note","observation-count","session-count","alert-count","last-observation","evidence-status","provider-readiness"]) byId(id).textContent = "Unavailable";
+    renderRecent([]); renderAlerts([]);
+    byId("export-evidence").disabled = true;
+    setStatus(error.message,true);
+  }
 }
 
 function showMonitorResult(result) {
@@ -156,7 +185,7 @@ function showMonitorResult(result) {
     target.append(element("h3", "Response preview · local display only"));
     target.append(element("pre", result.response_text, "response-preview"));
   }
-  refreshStatus();
+  refreshStatus(true);
 }
 
 function addDownloads(target, downloads) {
@@ -224,15 +253,20 @@ byId("provider-select").addEventListener("change", (event) => {
 
 byId("run-monitor").addEventListener("click", async () => {
   if (state.busy) return;
+  for (const id of ["model-name","prompt-input"]) {
+    const field = byId(id);
+    field.setCustomValidity(field.value.trim() ? "" : "Enter a value before continuing.");
+    if (!field.reportValidity()) return;
+  }
   const provider_id = byId("provider-select").value;
   const external_confirmed = provider_id !== "mock" && window.confirm("Send this prompt to the configured external provider? It may incur provider charges and will leave this computer.");
   if (provider_id !== "mock" && !external_confirmed) return;
-  state.busy = true; setStatus("Running one monitored inference request…");
+  busy(true); setStatus("Running one monitored inference request…");
   try {
     const result = await api("/api/monitor", { provider_id, prompt: byId("prompt-input").value, mode: byId("mode-select").value, model: byId("model-name").value, external_confirmed });
-    showMonitorResult(result);
-  } catch (error) { showError(byId("monitor-result"), error); setStatus(error.message, true); }
-  finally { state.busy = false; }
+    showMonitorResult(result); setStatus(result.error ? "Provider error recorded" : "Observation saved", Boolean(result.error));
+  } catch (error) { byId("monitor-result-title").textContent = "Request failed"; showError(byId("monitor-result"), error); setStatus(error.message, true); }
+  finally { busy(false); }
 });
 
 byId("calibrate-provider").addEventListener("click", async () => {
@@ -240,34 +274,37 @@ byId("calibrate-provider").addEventListener("click", async () => {
   const provider_id = byId("provider-select").value;
   const external_confirmed = provider_id !== "mock" && window.confirm("Send 20 calibration requests to the configured external provider? This may incur charges.");
   if (provider_id !== "mock" && !external_confirmed) return;
-  state.busy = true; setStatus("Calibrating provider profile…");
+  busy(true); setStatus("Calibrating provider profile…");
   try {
     const result = await api("/api/calibrate", { provider_id, external_confirmed });
     const target = byId("monitor-result"); clear(target);
     target.append(element("h3", "Calibration complete"), element("p", `${result.sample_count} observations · ${result.provider_id} · profile ${result.configuration_id}`), element("p", result.note, "fine-print"));
     byId("monitor-result-title").textContent = "Provider profile calibrated"; setStatus("Calibration completed."); await refreshStatus();
-  } catch (error) { showError(byId("monitor-result"), error); setStatus(error.message, true); }
-  finally { state.busy = false; }
+  } catch (error) { byId("monitor-result-title").textContent = "Request failed"; showError(byId("monitor-result"), error); setStatus(error.message, true); }
+  finally { busy(false); }
 });
 
 async function runDemo(randomize) {
   if (state.busy) return;
-  state.busy = true; setStatus("Running the local synthetic judge demo…");
+  busy(true); setStatus("Running the local synthetic judge demo…");
   try {
     const scenario = randomize ? undefined : byId("scenario-select").value;
     const result = await api("/api/demo/run", randomize ? { randomize: true } : { scenario });
     renderDemo(result); setStatus("Synthetic judge demo finished. Ground truth remains hidden until requested.");
   } catch (error) { showError(byId("demo-result"), error); setStatus(error.message, true); }
-  finally { state.busy = false; }
+  finally { busy(false); }
 }
 byId("run-scenario").addEventListener("click", () => runDemo(false));
 byId("run-random").addEventListener("click", () => runDemo(true));
 
 byId("export-evidence").addEventListener("click", async () => {
   if (state.busy) return;
-  state.busy = true; setStatus("Verifying and signing privacy-filtered evidence…");
+  state.exportId = null;
+  byId("verify-export").disabled = byId("tamper-export").disabled = true;
+  busy(true); setStatus("Verifying and signing privacy-filtered evidence…");
   try {
-    const result = await api("/api/evidence/export", {}); state.exportId = result.export_id;
+    const result = await api("/api/evidence/export", {}); if (!result.verification?.verified || !result.export_id) throw new Error("Export could not be verified.");
+    state.exportId = result.export_id;
     const target = byId("export-result"); clear(target);
     target.append(element("p", `Bundle verified: ${result.verification?.verified ? "yes" : "no"} · records: ${result.record_count}`));
     target.append(element("p", result.trust_note || "Signature integrity does not establish provider truth.", "fine-print"));
@@ -276,7 +313,7 @@ byId("export-evidence").addEventListener("click", async () => {
     byId("verify-export").disabled = false; byId("tamper-export").disabled = false;
     setStatus("Evidence export created and locally verified.");
   } catch (error) { showError(byId("export-result"), error); setStatus(error.message, true); }
-  finally { state.busy = false; }
+  finally { busy(false); }
 });
 byId("verify-export").addEventListener("click", async () => {
   if (!state.exportId) return;
@@ -287,17 +324,10 @@ byId("tamper-export").addEventListener("click", async () => {
   if (!state.exportId) return;
   try {
     const result = await api("/api/evidence/tamper-copy", { export_id: state.exportId });
+    byId("tamper-export").disabled = true;
     setStatus(result.verified === false && result.original_unchanged ? `Altered copy rejected (${result.code}); original bundle unchanged.` : "Tamper test result was unexpected.", !(result.verified === false && result.original_unchanged));
   } catch (error) { setStatus(error.message, true); }
 });
 
-async function initialize() {
-  const data = await api("/api/status").catch(() => null);
-  const scenarios = data?.demo_scenarios || [];
-  const select = byId("scenario-select");
-  clear(select);
-  for (const scenario of scenarios) { const option = element("option", scenario.replaceAll("_", " ")); option.value = scenario; select.append(option); }
-  await refreshStatus();
-  window.setInterval(() => { if (!document.hidden) refreshStatus(); }, 15000);
-}
-initialize().catch((error) => setStatus(error.message, true));
+refreshStatus();
+setInterval(() => { if (!document.hidden && !state.busy) refreshStatus(true); }, 15000);
