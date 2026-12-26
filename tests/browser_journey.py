@@ -1,13 +1,29 @@
 from playwright.sync_api import sync_playwright
 with sync_playwright() as w:
  b=w.chromium.launch(channel='msedge')
- p=b.new_page()
+ p=b.new_page(color_scheme="light", reduced_motion="reduce")
+ p.goto('http://127.0.0.1:8894/')
+ assert p.locator('html').get_attribute('data-theme') == 'light'
+ p.click('#help')
+ for _ in range(5):
+  p.click('#next')
+ p.wait_for_selector('#judge-demo')
+ p.route('**/api/status',lambda route:route.fulfill(json={"verified":False,"demo_scenarios":[],"recent":[]}))
+ p.click('#refresh-status')
+ p.wait_for_selector('#global-status:text("Ledger verification failed")')
+ assert p.locator('#export-evidence').is_disabled()
+ assert p.locator('.sample').count()==0
+ p.unroute('**/api/status')
+ p.route('**/api/status',lambda route:route.fulfill(body="invalid"))
+ p.click('#refresh-status')
+ p.wait_for_selector('#global-status:text("Unreadable server response")')
+ p.unroute('**/api/status')
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
- p.set_default_timeout(12000)
- for width in [1440,820,390]:
+ p.set_default_timeout(30000)
+ for width in [1440,1024,768,390,360]:
   p.set_viewport_size(dict(width=width,height=900))
-  p.goto('http://127.0.0.1:8893/')
+  p.goto('http://127.0.0.1:8894/')
   p.wait_for_selector('#scene circle')
   for theme in ['dark','light']:
    if p.locator('html').get_attribute('data-theme')!=theme:
@@ -15,8 +31,16 @@ with sync_playwright() as w:
    p.reload()
    assert p.locator('html').get_attribute('data-theme')==theme
    assert p.evaluate('document.documentElement.scrollWidth')<=width
-  if width != 820: p.click('#theme')
+  if width in (1440,768,360): p.click('#theme')
+  p.click('#help')
+  p.click('#next')
+  p.keyboard.press('Escape')
+  assert p.locator('#tour').is_hidden()
+  p.click('#help')
+  assert p.inner_text('#tour-title')=='Choose a scenario'
+  p.keyboard.press('Escape')
   p.click('#compare')
+  p.click('.tools [data-go="overview"]')
   p.locator('[data-go="monitoring"]').first.focus()
   p.keyboard.press('Enter')
   p.fill('#prompt-input',' ')
@@ -34,15 +58,29 @@ with sync_playwright() as w:
    p.click('#theme')
    print(width,name,p.evaluate('document.documentElement.scrollWidth'))
    assert p.evaluate('document.documentElement.scrollWidth')<=width
+   if name=='overview':
+    for key in ['quality','speed','alerts','behavior','latency']:
+     p.select_option('#series',key)
+     p.wait_for_selector('.sample')
+   if name=='investigation':
+    p.wait_for_selector('#alert-list .alert-card')
    if name=='evidence':
     p.click('#export-evidence')
     p.click('#verify-export')
     p.wait_for_selector('#global-status:text("Signed evidence verifies")')
     p.click('#tamper-export')
     p.wait_for_selector('#global-status:text("Altered copy rejected")')
+  if width == 1440:
+   p.select_option('#scenario-select','honest_provider')
+   p.click('#run-scenario')
+   p.click('#demo-result button')
+   p.wait_for_selector('#demo-result a')
+   p.click('#reset')
+  p.select_option('#scenario-select','metadata_substitution')
   p.click('#run-scenario')
   p.click('#demo-result button')
   p.wait_for_selector('#demo-result a')
+  assert 'Simulated scenario: metadata substitution' in p.inner_text('#demo-result')
   p.click('#reset')
   assert p.locator('#progress').get_attribute('value')=='1'
   p.route('**/api/status',lambda route:route.abort())
