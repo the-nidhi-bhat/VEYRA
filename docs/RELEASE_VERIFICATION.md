@@ -33,3 +33,11 @@ The launched application used the newly ACL-protected persistent data directory 
 ## Release boundary
 
 The feature branch is verified and published. Package, app response, and README metadata are prepared for proposed version `1.0.0`. VEYRA has not been merged into `main`, and `v1.0.0` has not been tagged or published; those actions require explicit approval. No public-provider benchmark or production false-positive estimate is established.
+
+## Pull-request content review
+
+- The reviewed diff contains 143 paths, about 3.02 million inserted lines, and 199 deletions. The main line-count source is preserved Experiment 013 synthetic session output: the primary JSON plus four historical attempt JSONs, each about 22 MB and containing 1,320 sessions. Their SHA-256 values differ. Attempts 001 and 002 have differing session rows; 003 and 004 have the same session rows as the primary output but differ in other fields. These are retained benchmark snapshots, not machine telemetry, cache, or accidental application logs. The benchmark files identify the data as synthetic; they were not deleted or rewritten.
+- The separately tracked Experiment 011 failure outputs in the working directory remain untracked and were not included in the PR. No keys, private ledgers, anchors, environment files, model weights, runtimes, or ZIP archives are in the changed-path set. Gitleaks found no secrets.
+- The three-slide deck is an intended submission artifact. It contains no notes, comments, or personal author metadata, and its Experiment 013 figures match the preserved benchmark. It still contains team-member, institution, and contact placeholders; it was not edited.
+- No project `LICENSE` or `NOTICE` file exists. The declared third-party dependencies are pinned in `requirements.txt` and `requirements-test.txt`; no third-party source is vendored. The project license remains an owner decision.
+- GitHub reports PR #1 open and mergeable, with no review decision and zero status checks. `main` has no branch-protection configuration. Do not merge until a human review and explicit owner approval.
