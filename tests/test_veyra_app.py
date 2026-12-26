@@ -248,3 +248,20 @@ def test_status_after_quality_alert(application):
     assert status["verified"]
     assert status["recent"][0]["alerts"]
     assert status["alert_count"] > 0
+
+
+def test_projection_only_exposes_known_quality_and_change_states():
+    record = {"details": {"quality": {"evaluated": True, "passed": False, "prompt": "private"},
+                          "experiment_014": {"session_summary": {"model_change_evidence": {"status": "private"}}}}}
+    safe = VeyraApplication._safe_record(record)
+    assert safe["quality_passed"] is False
+    assert safe["change_assessment"] == "insufficient evidence"
+    assert "private" not in json.dumps(safe)
+    assert VeyraApplication._safe_record({})["quality_passed"] is None
+
+
+def test_icon_is_local(running_server):
+    status, headers, body = request(running_server, "GET", "/favicon.ico")
+    assert status == 200
+    assert headers["Content-Type"] == "image/svg+xml"
+    assert b"<svg" in body

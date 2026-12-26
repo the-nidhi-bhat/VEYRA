@@ -189,6 +189,8 @@ def create_server(application, *, host="127.0.0.1", port=8765,
             path = urlsplit(self.path).path
             if path == "/":
                 target, content_type = STATIC_ROOT / "index.html", "text/html; charset=utf-8"
+            elif path == "/favicon.ico":
+                target, content_type = STATIC_ROOT / "mark.svg", "image/svg+xml"
             elif path == "/static/app.css":
                 target, content_type = STATIC_ROOT / "app.css", "text/css; charset=utf-8"
             elif path in ("/static/theme.js", "/static/pipeline.js"):
