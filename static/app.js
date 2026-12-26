@@ -21,6 +21,7 @@ async function api(path, body) {
     options.body = JSON.stringify(body);
   }
   let response;
+  if (body === undefined) options.signal = AbortSignal.timeout(15000);
   try { response = await fetch(path, options); }
   catch (error) {
     throw new Error("Connection lost. Check the VEYRA PowerShell window and refresh status before retrying. A sent request may have completed.");
@@ -64,21 +65,18 @@ function renderRecent(records) {
   const body = byId("recent-observations");
   const detail = byId("investigation-observations");
   clear(body); clear(detail);
-  const chart = byId("timeline");
-  clear(chart);
-  const values = records.filter(r => Number.isFinite(r.latency_sec)).slice(0,6).reverse();
-  byId("guide").textContent = values.length ? "Recent response times in seconds" : "Run a local check to see response times.";
-  for (const item of values) {
-    const figure = element("figure");
-    const bar = element("meter");
-    bar.max = Math.max(.001,...values.map(r=>r.latency_sec));
-    bar.value = item.latency_sec;
-    bar.setAttribute("aria-label",item.timestamp_utc);
-    figure.append(bar,element("figcaption",bar.value.toFixed(3)));
-    chart.append(figure);
-  }
+  state.records = records;
+  plot();
+  const times = records.map(r => r.latency_sec).filter(Number.isFinite).sort((a,b)=>a-b);
+  const middle = Math.floor(times.length/2);
+  const median = times.length ? ((times[middle]+times[Math.floor((times.length-1)/2)])/2).toFixed(3)+" s" : "unavailable";
+  const sources = [...new Set(records.map(r=>r.source || "unknown source"))];
+  byId("guide").textContent = records.length ?
+    "Latest " + records.length + " records / " + sources.join(", ") + " / median latency " + median +
+    " / scored checks " + records.filter(r=>typeof r.quality_passed==="boolean").length :
+    "No verified history to show. Monitor one request to begin.";
   if (!records.length) {
-    const empty = element("td", "No persisted observations yet.", "empty-cell"); empty.colSpan = 5;
+    const empty = element("td", "No persisted observations yet.", "empty-cell"); empty.colSpan = 8;
     const emptyRow = element("tr"); emptyRow.append(empty); body.append(emptyRow);
     const emptyDetail = element("td", "No verified observations.", "empty-cell"); emptyDetail.colSpan = 8;
     const emptyDetailRow = element("tr"); emptyDetailRow.append(emptyDetail); detail.append(emptyDetailRow);
@@ -91,6 +89,9 @@ function renderRecent(records) {
     cell(row, item.latency_sec == null ? "—" : `${Number(item.latency_sec).toFixed(3)} s`);
     cell(row, item.status_code ?? item.error_kind ?? "—");
     cell(row, (item.alerts || []).map((a) => a.rule_id || a.category || "signal").join(", ") || "None");
+    cell(row, qualityLabel(item));
+    cell(row, item.throughput_tps);
+    cell(row, item.change_assessment);
     body.append(row);
 
     const telemetry = item;
@@ -104,16 +105,64 @@ function renderRecent(records) {
   }
 }
 
+function qualityLabel(record) {
+  return record.quality_passed == null ? "Unevaluated" : record.quality_passed ? "Pass" : "Fail";
+}
+
+function plot() {
+  const rows = (state.records || []).slice(0,8).reverse();
+  const chart = byId("timeline");
+  clear(chart);
+  const key = byId("series").value;
+  const values = rows.map(row => ({
+    latency: row.latency_sec, speed: row.throughput_tps, alerts: row.alerts.length,
+    quality: qualityLabel(row), behavior: row.change_assessment
+  })[key]);
+  const max = Math.max(0,...values.filter(Number.isFinite));
+  if (!rows.length) chart.append(element("p","Measurements unavailable."));
+  for (const [i,row] of rows.entries()) {
+    const line = element("div",null,"sample");
+    const stamp = new Date(row.timestamp_utc).toLocaleString();
+    line.append(element("time",stamp));
+    if (Number.isFinite(values[i])) {
+      const bar = element("meter");
+      bar.max = max || 1;
+      bar.value = values[i];
+      bar.setAttribute("aria-label",byId("series").selectedOptions[0].textContent + " at " + stamp);
+      line.append(bar);
+    }
+    line.append(element("span",typeof values[i] === "number" ? Number(values[i].toFixed(3)) : values[i] ?? "Unavailable"));
+    chart.append(line);
+  }
+}
+byId("series").onchange = plot;
+
+function explainAlert(alert) {
+  const card = element("article",null,"alert-card");
+  const rule = alert.rule_id || alert.category || "signal";
+  const quality = /quality/i.test(rule);
+  const delay = /latency|slow|thrott/i.test(rule);
+  card.append(element("h3",quality ? "Answer missed a quality check" : delay ? "Response time changed" : rule.replaceAll("_"," ").toLowerCase()),
+    element("p",quality ? "The response missed a required concept in this known-answer task." : alert.message || "A monitoring rule triggered."));
+  for (const [name,value] of Object.entries(alert.evidence || {})) {
+    const labels = {score:"Quality score",threshold:"Rule threshold",latency_sec:"Request time (s)",
+      threshold_sec:"Limit (s)",baseline_median_sec:"Baseline median (s)",word_count:"Words",
+      recent_breach_count:"Recent breaches",status_code:"Provider status",ttr:"Unique word ratio"};
+    if (labels[name] && value != null) card.append(element("div",labels[name] + " / " + value));
+  }
+  card.append(element("p",quality ? "Different wording can miss a fixed check. Repeat the same probe and compare the response." :
+    delay ? "Network load can increase latency. Compare another window with the same configuration." :
+    "The cause remains uncertain. Check the reported settings and repeat the request."));
+  const detail = element("details");
+  detail.append(element("summary","Rule and supporting measurements"),element("pre",JSON.stringify(alert,null,2),"response-preview"));
+  card.append(detail);
+  return card;
+}
+
 function renderAlerts(alerts) {
   const list = byId("alert-list"); clear(list);
   if (!alerts || !alerts.length) { list.append(element("p", "No verified alerts to investigate.", "empty-cell")); return; }
-  for (const alert of alerts) {
-    const card = element("article", undefined, "alert-card");
-    card.append(element("strong", `${alert.severity || "signal"} · ${alert.rule_id || alert.category || "Observed event"}`));
-    card.append(element("p", alert.message || "A measured signal was recorded.")); list.append(card);
-    if (alert.evidence && Object.keys(alert.evidence).length) card.append(element("pre", JSON.stringify(alert.evidence, null, 2), "response-preview"));
-    if (alert.confidence_status) card.append(element("small", alert.confidence_status, "muted"));
-  }
+  for (const alert of alerts) list.append(explainAlert(alert));
 }
 
 let generation = 0;
@@ -128,14 +177,16 @@ async function refreshStatus(background = false) {
     scenarios.replaceChildren(...data.demo_scenarios.map(name => new Option(name.replaceAll("_"," "), name)));
     if (data.demo_scenarios.includes(selected)) scenarios.value = selected;
     byId("export-evidence").disabled = !data.verified || !data.observation_count;
-    byId("export-evidence").title = "Record a verified observation first";
+    byId("export-evidence").title = byId("export-evidence").disabled ? "Record a verified observation first" : "Create a signed bundle";
+    byId("connection").textContent = "Connected / last checked " + new Date().toLocaleTimeString() +
+      (data.verified ? "" : " / evidence withheld");
     byId("ledger-state").textContent = data.verified ? "Verified" : "Unverified";
     byId("ledger-state").className = data.verified ? "good-text" : "error-text";
     byId("ledger-note").textContent = data.verification_note || "No verification details.";
     byId("session-count").textContent = data.session_count ?? "Unavailable";
     byId("observation-count").textContent = data.observation_count ?? "Unavailable";
     byId("alert-count").textContent = data.alert_count ?? "Unavailable";
-    byId("last-observation").textContent = data.last_successful?.timestamp_utc || "None";
+    byId("last-observation").textContent = data.last_successful?.timestamp_utc ? new Date(data.last_successful.timestamp_utc).toLocaleString() : "None";
     byId("evidence-status").textContent = data.verification_note || "No verification details.";
     renderRecent(data.verified ? (data.recent || []) : []);
     renderAlerts(data.verified ? (data.alerts || []) : []);
@@ -159,6 +210,7 @@ async function refreshStatus(background = false) {
     state.loaded = true;
   } catch (error) {
     if (request !== generation) return;
+    byId("connection").textContent = "Status unavailable. Check the server and refresh.";
     state.loaded = false;
     for (const id of ["ledger-state","ledger-note","observation-count","session-count","alert-count","last-observation","evidence-status","provider-readiness"]) byId(id).textContent = "Unavailable";
     renderRecent([]); renderAlerts([]);
@@ -207,6 +259,7 @@ function showMonitorResult(result) {
   const key = JSON.stringify([result.provider_id,result.claimed_model,byId("prompt-input").value]);
   const comparison = state.control?.key === key && q?.evaluated ? " Previous normal score: " + state.control.score : "";
   if (byId("mode-select").value === "normal" && q?.evaluated) state.control = {key,score:q.score};
+  for (const alert of result.alerts || []) target.append(explainAlert(alert));
   target.append(element("h3",result.error ? "Provider reported an error" : q?.evaluated ? (q.passed ? "Known answer passed" : "Expected concepts missing") : "Quality unevaluated"),
     element("p",q?.evaluated ? "Score: " + q.score + comparison : "Use the sample question for a scored quality check."),details);
   refreshStatus(true);
@@ -369,7 +422,9 @@ byId("export-evidence").addEventListener("click", async () => {
     target.append(element("p", `Bundle verified: ${result.verification?.verified ? "yes" : "no"} · records: ${result.record_count}`));
     target.append(element("p", result.trust_note || "Signature integrity does not establish provider truth.", "fine-print"));
     target.append(element("p", result.private_key_exposed ? "Unexpected private key exposure reported." : "Private signing key was not exported.", result.private_key_exposed ? "error-text" : "good-text"));
-    addDownloads(target, result.downloads);
+    target.append(element("p","Signing key ID: " + (result.verification.signing_key_id || "unavailable")),
+      element("p","Exporter-supplied checkpoint. Independent checkpoint not supplied. Keep a trusted copy elsewhere to check freshness."));
+
     const entry = element("li",new Date().toLocaleTimeString() + " / " + result.record_count + " records");
     addDownloads(entry,result.downloads);
     byId("history").prepend(entry);
@@ -380,17 +435,21 @@ byId("export-evidence").addEventListener("click", async () => {
   finally { busy(false); }
 });
 byId("verify-export").addEventListener("click", async () => {
-  if (!state.exportId) return;
+  if (!state.exportId || state.busy) return;
+  busy(true);
   try { const result = await api("/api/evidence/verify", { export_id: state.exportId }); setStatus(result.verified ? "Signed evidence verifies against the supplied key and checkpoint." : "Evidence verification failed.", !result.verified); }
   catch (error) { setStatus(error.message, true); }
+  finally { busy(false); }
 });
 byId("tamper-export").addEventListener("click", async () => {
-  if (!state.exportId) return;
+  if (!state.exportId || state.busy) return;
   try {
+    busy(true);
     const result = await api("/api/evidence/tamper-copy", { export_id: state.exportId });
     byId("tamper-export").disabled = true;
     setStatus(result.verified === false && result.original_unchanged ? `Altered copy rejected (${result.code}); original bundle unchanged.` : "Tamper test result was unexpected.", !(result.verified === false && result.original_unchanged));
   } catch (error) { setStatus(error.message, true); }
+  finally { busy(false); }
 });
 
 refreshStatus();
@@ -414,3 +473,31 @@ const observer = new IntersectionObserver(entries => {
   }
 });
 observer.observe(byId("scene"));
+
+byId("workflow-link").onclick = () => byId("workflow").focus();
+const lessons = [
+  ["Choose a scenario","Start in Demo Lab with Honest provider. This local session uses synthetic responses and requires no account."],
+  ["Run a comparison","Run selected, then try metadata substitution. Compare reported names and response times before revealing the scenario."],
+  ["Inspect signals","In Overview select a metric. Each bar shows one request, scaled to the largest visible value. A threshold is the rule limit. Investigation shows the supporting measurements."],
+  ["Review a record","Demo downloads cover the simulation. To create your own evidence, use Provider monitoring with the sample prompt and open Evidence center."],
+  ["Verify the export","Sign the verified records, verify the original and test a disposable altered copy. Protect the key and checkpoint independently for later review."]
+];
+let step = 0;
+function lesson() {
+  byId("step-number").textContent = "GUIDE / " + (step+1) + " OF " + lessons.length;
+  byId("tour-title").textContent = lessons[step][0];
+  byId("lesson").textContent = lessons[step][1];
+  byId("back").disabled = step === 0;
+  byId("next").textContent = step === lessons.length-1 ? "Open Demo Lab" : "Next";
+}
+byId("help").onclick = () => {
+  step = 0;
+  lesson();
+  byId("tour").showModal();
+};
+byId("back").onclick = () => { step--; lesson(); };
+byId("next").onclick = () => {
+  if (step < lessons.length-1) { step++; lesson(); return; }
+  byId("tour").close();
+  location.hash = "judge-demo";
+};
