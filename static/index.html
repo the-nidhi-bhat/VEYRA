@@ -7,6 +7,7 @@
   <title>VEYRA — Inference Integrity Monitor</title>
   <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/map.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
 <body>
@@ -37,6 +38,8 @@
       <div class="button-row"><button class="button primary" data-go="judge-demo">Open interactive demo &rarr;</button><button class="button quiet" id="workflow-link">Explore workflow</button></div>
       <p class="fine-print">Free local simulator &middot; No account or API key required</p></div>
       <figure id="scene">
+        <canvas id="world-map" class="world-map" aria-label="Illustrative dotted world map. Highlighted points and paths are decorative and do not represent VEYRA users or provider locations."></canvas>
+        <span class="map-caption">ILLUSTRATIVE SIGNAL PATHS · NO PROVIDER LOCATIONS</span>
         <svg viewBox="0 0 560 390" role="img" aria-label="Illustration of requests passing through an observation boundary into a signed record"><path stroke="currentColor" fill="none" d="M20 195H540M280 55L370 195 280 335 190 195Z"/></svg>
         <figcaption>Request &rarr; observation boundary &rarr; record</figcaption>
         <label>Trace a request<input type="range" min="0" max="100" value="55" id="trace"></label>
@@ -80,6 +83,7 @@
       <p id="global-status" class="live-status" role="status" aria-live="polite">Loading verified local status…</p>
 
       <section id="overview" class="panel-section" role="region" aria-labelledby="page-title">
+        <div class="workspace-map-wrap"><canvas id="workspace-map" class="workspace-map" aria-label="Illustrative decorative dotted world map; no provider location data is shown."></canvas><span>ILLUSTRATIVE · NO PROVIDER LOCATIONS</span></div>
         <p id="connection" role="status">Checking local workspace</p>
         <button data-go="monitoring" class="button primary">Monitor a request</button>
         <button data-go="judge-demo" class="button quiet">Open Demo Lab</button>

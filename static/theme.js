@@ -5,6 +5,7 @@ catch { preference = null; }
 function paintTheme() {
   const light = preference ? preference === "light" : systemLight.matches;
   document.documentElement.dataset.theme = light ? "light" : "dark";
+  window.dispatchEvent(new Event("veyra-theme"));
   const control = document.getElementById("theme");
   if (control) control.textContent = light ? "Dark mode" : "Light mode";
 }
