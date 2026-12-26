@@ -2,45 +2,34 @@
 
 **Run date:** 2026-12-26
 
-**Branch under review:** `feature/final-release`
+**Branch:** `feature/final-release`
 
-**Verdict:** **BLOCKED**
+**Verdict:** **CONDITIONAL PASS** — local release gates passed; merging to `main` and creating the proposed release tag remain subject to explicit approval.
 
-This record distinguishes checks completed in the current local environment from release gates that could not be verified. VEYRA remains an experimental local inference-integrity monitor; this is not a security certification.
+VEYRA remains an experimental local inference-integrity monitor. This verification is not a security certification and does not establish exact model identity or provider misconduct.
 
 ## Acceptance matrix
 
-| Gate | Result | Evidence or blocker |
+| Gate | Result | Evidence |
 |---|---|---|
-| Security-audit history and author identity | PASS | Security-audit commits are ancestors of this branch. Configured author is Nidhi `<the.nidhi.bhat@gmail.com>`. |
-| Application resource limits | PASS | Eight concurrent handlers; overload receives 503; incomplete request body receives 408; body limit remains 8,192 bytes. Three focused regressions passed. Socket timeout does not cancel a provider call already executing. |
-| Automated suites | PASS | 131 unittest tests; 150 pytest tests plus 22 subtests; 9 security integration tests. Full details are in `SECURITY_TEST_RESULTS.md`. |
-| Local startup and static dashboard | PASS | PowerShell launcher served `/`, CSS, JavaScript, and `/api/status` successfully on loopback. Status reported external provider disabled and verified ledger. |
-| Normal and degraded quality demo | PASS | The fixed photosynthesis probe produced an evaluated passing result in normal mode and an evaluated failing result with `QUALITY_FACTUAL_INCORRECT` in degraded mode. |
-| Signed export and independent offline verification | PASS | Exported bundle, public key, and checkpoint; standalone verifier exited 0 with `verified: true`, matched independent checkpoint, and two records. HMAC key was not exposed. |
-| Tamper rejection and hidden-truth flow | PASS | A disposable altered evidence copy was rejected as `CHAIN_INVALID`; original export remained valid. Demo response omitted ground truth until the designated reveal. |
-| Scientific claims | PASS WITH LIMITS | `docs/EVALUATION.md` reports source-separated observed results, sample counts, and limitations. No external provider was contacted; experiments do not prove exact model identity or provider misconduct. |
-| Bandit dispositions | PASS WITH ACCEPTED FINDINGS | 0 high, 13 medium, 97 low across 78 Python files. Findings remain visible and are dispositioned in `SECURITY_AUDIT.md`; Bandit exits nonzero because findings remain. |
-| Gitleaks final-history scan | PASS | Full-history scans covered about 181.19 MB and reported no leaks. The report was written under the OS temp directory. |
-| Dependency vulnerability audit | BLOCKED | `pip-audit` advisory lookup failed through the configured proxy at `127.0.0.1:9`. No current vulnerability-free claim is made. |
-| Fresh isolated installation | BLOCKED | Git clone into a unique OS temp directory failed because bundled `sh.exe` could not create a signal pipe (`Win32 error 5`). A committed-source archive was then extracted to a unique OS temp directory and a new Python 3.11 venv was created. `pip install --no-cache-dir --retries 0 --timeout 5 -r requirements.txt` failed: no versions were available for pinned `cryptography==51.0.1`. No clean install or smoke-test success is claimed. |
-| Persistent Windows data-directory ACL | UNVERIFIED | An ACL restriction attempt against a newly created isolated sandbox temp directory returned `Access is denied`. The actual persistent user data directory was not touched. Operator procedure is in `RELEASE_SECURITY_CHECKLIST.md`. |
-| GitHub publication | BLOCKED | GitHub access through the sandbox proxy failed with connection refused to `127.0.0.1:9`. No proxy or authentication controls were changed. |
+| Remote branch identity | PASS | Local and remote `feature/final-release` both matched `1e6374df6d35f7f5883249e2a8333cb690a08935`; the subsequent clean-checkout test fix was committed and pushed, with remote SHA verified as `0774c4cbb37d4c56dfeba3091d0a953cac114c30`. |
+| Clean dependency install | PASS | Committed source was extracted to a new OS-temp directory. A new Python 3.11 venv installed `requirements-test.txt` with `--no-cache-dir`: cryptography 51.0.1, pytest 9.1.1, and dependencies. `setup.ps1 -SkipTests` also created its own fresh `.venv` and installed the pinned runtime dependency. |
+| Dependency availability diagnosis | PASS | With authorized network access, `pip index versions cryptography` listed 51.0.1 and pip downloaded the `cp311-abi3-win_amd64` wheel. The prior “no versions available” result came from the restricted sandbox package path, not package unavailability or Python compatibility. No pin was changed. |
+| Fresh-checkout tests | PASS | Pytest: 139 passed, 2 skipped, 22 subtests passed in 84.66 seconds. The two skips are preservation checks for private ledger/key/anchor files intentionally absent from a clean source tree. The 005B historical-result preservation test passed. Security integration: 9 passed. |
+| Dependency consistency and advisories | PASS | `pip check`: no broken requirements. `pip-audit -r requirements.txt --timeout 20`: no known vulnerabilities found. |
+| Windows persistent-data ACL | PASS | The documented `%LOCALAPPDATA%\VEYRA\data` path did not exist. It was created empty and both parent and data directory received explicit Full Control for only the current user, SYSTEM, and Administrators, with inherited ACLs disabled. The app-generated ledger, HMAC key, anchor, and lock file inherited those same principals. No existing key or ledger was present or modified. The Ed25519 demo signing key remains in process memory. |
+| Application and monitoring smoke test | PASS | Fresh setup and `start_veyra.ps1 -Port 8878 -DataDir ...` ran on loopback. Page, CSS, JS, and status returned HTTP 200; external calls were disabled and ledger verification was true. The fixed normal quality probe passed; the same probe in `degraded_quality` failed as expected. |
+| Demo, signed export, and tamper checks | PASS | Seeded metadata-substitution demo withheld truth until reveal. Signed export exposed no private key. Independent `verify_evidence.py` exited 0, returned `verified: true`, matched the independent checkpoint, and verified two records. The altered copy was rejected as `CHAIN_INVALID`; the original remained verified. |
+| Static/security findings | PASS WITH DOCUMENTED RESIDUALS | Last completed full Bandit scan: 0 high, 13 medium, 97 low across 78 files; all medium findings have dispositions in `SECURITY_AUDIT.md`. A repeat after the test-only preservation change did not complete and yielded no updated totals. Gitleaks full-history scans reported no leaks. |
+| Historical/local artifact preservation | PASS | All eight untracked Experiment 011 failure outputs, `bandit-review.json`, and `.venv-fresh-test` remain preserved and unstaged. Existing source-workspace private evidence was not modified. |
+| Publication | PASS | The clean-checkout test fix was pushed normally to `feature/final-release`; no force push or merge was used. A final documentation update is being committed/pushed separately. |
 
-## Live rehearsal scope
+## Fresh installation and live rehearsal
 
-The launcher was run on port 8877 with an isolated temporary `-DataDir`. Observed HTTP 200 responses covered the page, CSS, JavaScript, status, normal quality check, degraded quality check, signed evidence export, and evidence verification. The exported two-record bundle passed the independent CLI verifier. A copied/tampered record failed verification, and the untampered source remained valid. The deterministic judge demo concealed scenario truth in its initial result and revealed it only when requested. The rehearsal did not contact an external model provider.
+The isolated source archive was created at `1e6374df6d35f7f5883249e2a8333cb690a08935`. The only later source change before testing was the focused, pushed `tests/test_preservation.py` fix at `0774c4cbb37d4c56dfeba3091d0a953cac114c30`; that exact file was copied into the isolated snapshot before the full pytest run. Runtime and dependency files were unchanged. The new venv installed declared runtime and test dependencies with no pip cache. The actual PowerShell setup script was also run with Python 3.11 on `PATH`; its new `.venv` installed cryptography 51.0.1 and passed `pip check`.
 
-## Historical and local artifacts
+The launched application used the newly ACL-protected persistent data directory and made no external inference calls. It served the dashboard and static assets, recorded normal and degraded-quality observations, ran the seeded demo with truth separation, created and locally verified a signed export, and rejected a tampered copy. The standalone offline verifier independently accepted the original two-record bundle.
 
-The eight pre-existing untracked Experiment 011 failure outputs were preserved and not staged. `bandit-review.json` and `.venv-fresh-test` were also preserved and excluded. No historical experiment result was regenerated or rewritten. Model weights, runtime caches, local evidence, and private material remain excluded by ignore rules or explicit staging review.
+## Release boundary
 
-## Required recovery before release acceptance
-
-1. In an authenticated normal Windows PowerShell session with working GitHub access, publish `feature/final-release` without force and verify the remote SHA equals the local release commit.
-2. In an environment where the authorized package index is reachable, install `requirements.txt` into a new Python 3.11 environment without using an existing environment, then rerun application, evidence, and demo smoke checks.
-3. Re-run Gitleaks against the complete final Git history after any additional commits or file changes.
-4. Review ACLs on the intended persistent data directory using the documented operator procedure before storing real evidence.
-5. Rerun `pip-audit -r requirements.txt` when advisory access works and record its actual result.
-
-Until these blockers are closed, the branch is locally tested but not a fully accepted or published release.
+The feature branch is verified and published. VEYRA has not been merged into `main`, and `v1.0.0` has not been tagged or published. Those actions require explicit approval. No public-provider benchmark or production false-positive estimate is established.
