@@ -32,6 +32,8 @@ async function api(path, body) {
 }
 
 function busy(active) {
+  for (const id of ["reset","mode-select","model-name","prompt-input","provider-select","scenario-select"]) byId(id).disabled = active;
+  if (active) ++generation;
   state.busy = active;
   for (const button of document.querySelectorAll("#run-monitor,#calibrate-provider,#run-scenario,#run-random,#export-evidence,#refresh-status")) {
     if (active) button.dataset.previous = String(button.disabled);
@@ -41,6 +43,7 @@ function busy(active) {
 function setStatus(message, bad = false) {
   const node = byId("global-status");
   node.textContent = message;
+  if (!byId("evidence").hidden && /bundle|signed evidence|verification failed|altered copy/i.test(message)) byId("integrity").textContent = message;
   node.classList.toggle("error", bad);
 }
 
@@ -220,6 +223,7 @@ function addDownloads(target, downloads) {
 }
 
 function renderDemo(result) {
+  byId("progress").value = 5;
   state.demoRunId = result.run_id;
   const target = byId("demo-result"); clear(target);
   const analysis = result.analysis || {};
@@ -246,9 +250,20 @@ function renderDemo(result) {
     reveal.disabled = true;
     try {
       const truth = await api("/api/demo/reveal",{run_id:result.run_id});
+      if (state.demoRunId !== result.run_id) return;
+      byId("progress").value = 10;
       reveal.replaceWith(element("h3","Simulated scenario: " + truth.scenario.replaceAll("_"," ")));
       card.append(element("p","Observed signals: " + finding + ". Missing probes indicate incomplete coverage. A scenario can be missed or trigger unrelated rules."),element("h2","5. Save the signed simulation"));
+      const comparison = element("ul");
+      for (const [key, detected] of Object.entries(analysis.predictions || {})) {
+        const actual = truth.ground_truth?.[key];
+        if (typeof actual !== "boolean" || (!actual && !detected)) continue;
+        const outcome = actual ? (detected ? "Detected" : "Missed") : "Extra signal";
+        comparison.append(element("li", key.replaceAll("_"," ") + " / " + outcome));
+      }
+      card.append(comparison);
       addDownloads(card,result.downloads);
+      card.append(element("p","These synthetic signals depend on the simulated workload. The signed export covers this session only."));
       card.append(element("p","6. Automatic integrity check: " + (result.valid_verification?.verified && result.tampered_verification?.verified === false ? "Original verified. Altered copy rejected." : "Verification incomplete or failed.")));
       setStatus("Scenario revealed. Run another scenario to restart.");
     } catch(error) { reveal.disabled=false; setStatus(error.message,true); }
@@ -256,7 +271,7 @@ function renderDemo(result) {
   target.append(card);
 }
 
-function navigate() {
+function navigate(event) {
   const buttons = [...document.querySelectorAll(".nav-button")];
   const active = buttons.find(button => button.dataset.panel === location.hash.slice(1));
   byId("home").hidden = Boolean(active);
@@ -273,7 +288,8 @@ function navigate() {
     heading.focus();
   };
   heading.tabIndex = -1;
-  heading.focus();
+  if (event) heading.focus();
+  if (active && state.loaded && !state.busy) setStatus("Local workspace / " + byId("ledger-state").textContent);
   window.scrollTo(0,0);
 }
 for (const button of document.querySelectorAll("[data-panel],[data-go]")) {
@@ -327,12 +343,15 @@ byId("calibrate-provider").addEventListener("click", async () => {
 
 async function runDemo(randomize) {
   if (state.busy) return;
+  state.demoRunId = null;
+  byId("demo-result").replaceChildren(element("p","Generating eight requests and verifying the signed records..."));
+  byId("progress").value = 3;
   busy(true); setStatus("Running the local synthetic judge demo…");
   try {
     const scenario = randomize ? undefined : byId("scenario-select").value;
     const result = await api("/api/demo/run", randomize ? { randomize: true } : { scenario });
     renderDemo(result); setStatus("Synthetic judge demo finished. Ground truth remains hidden until requested.");
-  } catch (error) { showError(byId("demo-result"), error); setStatus(error.message, true); }
+  } catch (error) { byId("progress").value = 1; showError(byId("demo-result"), error); setStatus(error.message, true); }
   finally { busy(false); }
 }
 byId("run-scenario").addEventListener("click", () => runDemo(false));
@@ -351,6 +370,10 @@ byId("export-evidence").addEventListener("click", async () => {
     target.append(element("p", result.trust_note || "Signature integrity does not establish provider truth.", "fine-print"));
     target.append(element("p", result.private_key_exposed ? "Unexpected private key exposure reported." : "Private signing key was not exported.", result.private_key_exposed ? "error-text" : "good-text"));
     addDownloads(target, result.downloads);
+    const entry = element("li",new Date().toLocaleTimeString() + " / " + result.record_count + " records");
+    addDownloads(entry,result.downloads);
+    byId("history").prepend(entry);
+    byId("integrity").textContent = "Signature and chain verified at export.";
     byId("verify-export").disabled = false; byId("tamper-export").disabled = false;
     setStatus("Evidence export created and locally verified.");
   } catch (error) { showError(byId("export-result"), error); setStatus(error.message, true); }
@@ -372,3 +395,22 @@ byId("tamper-export").addEventListener("click", async () => {
 
 refreshStatus();
 setInterval(() => { if (!document.hidden && !state.busy) refreshStatus(true); }, 15000);
+
+byId("reset").onclick = () => {
+  state.demoRunId = null;
+  byId("scenario-select").value = "honest_provider";
+  byId("progress").value = 1;
+  byId("demo-result").replaceChildren();
+  setStatus("Ready for a fresh simulation.");
+  byId("scenario-select").focus();
+};
+const observer = new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.isIntersecting)) {
+    observer.disconnect();
+    import("/static/pipeline.js").catch(() => {
+      byId("trace").disabled = true;
+      document.querySelector("#scene figcaption").textContent = "Static view: request crosses the monitoring boundary.";
+    });
+  }
+});
+observer.observe(byId("scene"));
