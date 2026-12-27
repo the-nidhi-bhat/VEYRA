@@ -1,0 +1,1 @@
+scenario,session_index,seed,session_id,request_count,truth,predictions,model_change_status,model_change_reason,latency_shift,intermittent_slowdown,throughput_reduction,rate_limit_count,timeout_count,median_total_latency_sec,median_ttfb_sec,throughput_tps,quality,behavior_anomaly,alert_count,alert_rules,detection_delay_requests
