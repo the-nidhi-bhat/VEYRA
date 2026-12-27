@@ -39,20 +39,20 @@
   </dialog>
   <dialog id="context-help" aria-labelledby="context-title"><button id="context-close" class="icon-button choice-close" type="button" aria-label="Close explanation">×</button><p class="eyebrow">METRIC GUIDE</p><h2 id="context-title"></h2><p id="context-copy"></p><details><summary>Technical detail</summary><p id="context-technical"></p></details></dialog>
   <section id="home">
-    <div class="intro">
-      <div><p class="eyebrow">VEYRA / AI INFERENCE MONITORING</p>
-      <h1>Know when your AI service <em>changes.</em></h1>
-      <p>Monitor response behavior, latency and quality. Review explainable alerts and export verifiable evidence.</p>
-      <div class="button-row"><button class="button primary" data-go="judge-demo">Open interactive demo &rarr;</button><button class="button quiet" id="workflow-link">Explore workflow</button></div>
-      <p class="fine-print">Free local simulator &middot; No account or API key required</p></div>
-      <figure id="scene">
-        <canvas id="world-map" class="world-map" aria-label="Illustrative dotted world map. Highlighted points and paths are decorative and do not represent VEYRA users or provider locations."></canvas>
+    <section class="atlas"><canvas id="world-map" class="world-map" aria-label="Illustrative dotted world map. Highlighted points and paths are decorative and do not represent VEYRA users or provider locations."></canvas>
         <span class="map-caption">ILLUSTRATIVE SIGNAL PATHS · NO PROVIDER LOCATIONS</span>
+
+    <div class="lead"><p class="eyebrow">PS7 &nbsp; / &nbsp; Verify what you pay for</p>
+    <h1>Know when your<br>AI service <em>changes.</em></h1>
+    <p>Compare AI replies, speed and quality. Investigate changes and save signed evidence you can check independently.</p>
+    <div class="button-row"><button class="button primary" id="guided">Try Guided Demo &rarr;</button><button class="button quiet" data-go="overview">Open Workspace</button></div>
+    <p class="fine-print">Local simulator &middot; No account or API key required</p></div>
+    </section>
+    <div class="journey">      <figure id="scene">
         <svg viewBox="0 0 560 390" role="img" aria-label="Illustration of requests passing through an observation boundary into a signed record"><path stroke="currentColor" fill="none" d="M20 195H540M280 55L370 195 280 335 190 195Z"/></svg>
         <figcaption>Request &rarr; observation boundary &rarr; record</figcaption>
         <label>Trace a request<input type="range" min="0" max="100" value="55" id="trace"></label>
-      </figure>
-    </div>
+      </figure><div><p class="eyebrow">Inside one request / Illustration</p><h2>What can we see?</h2><ol id="stages"><li><button data-stage="0">01 &nbsp; Request</button><p>A question leaves the client. Use a sample without personal data.</p></li><li><button data-stage="1">02 &nbsp; Service</button><p>The endpoint receives the request. Its internal model stays hidden.</p></li><li><button data-stage="2">03 &nbsp; Response</button><p>Measure elapsed time and read the reported model name.</p></li><li><button data-stage="3">04 &nbsp; Evaluation</button><p>Compare the reply with a known answer or a calibrated timing baseline.</p></li><li><button data-stage="4">05 &nbsp; Alert</button><p>A rule crossing prompts review. Load and wording can also explain changes.</p></li><li><button data-stage="5">06 &nbsp; Signature</button><p>Export a filtered record chain and sign its checkpoint.</p></li><li><button data-stage="6">07 &nbsp; Verification</button><p>Check the bundle offline against a trusted key and separately held checkpoint.</p></li></ol></div></div>
     <section class="intro story"><div><p class="eyebrow">01 / THE PROBLEM</p><h2>Same model label.<br>Different experience.</h2><p>Your support team pays for an AI service. Customers now wait twice as long for replies. What changed? A slower response might come from server load, a longer answer or network congestion. Compare the two illustrative traces.</p></div>
       <article class="scope"><p class="eyebrow">INTERACTIVE PREVIEW / ILLUSTRATIVE DATA</p><h2>Response time</h2>
       <svg viewBox="0 0 440 190" aria-hidden="true"><path stroke="#2a4056" fill="none" d="M0 40H440M0 90H440M0 140H440M50 0V180M150 0V180M250 0V180M350 0V180"/>
@@ -60,7 +60,7 @@
       <path id="spike" fill="none" stroke="#ff758a" stroke-width="3" d="M180 115L200 104 220 40 240 53 260 22 280 48 300 36 320 54 340 38 360 40 380 28 400 41 440 31"/></svg>
       <p id="preview" aria-live="polite">Slower responses could reflect network load or a serving change.</p><button id="compare" class="button quiet">Show baseline</button></article>
     </section>
-    <div class="pillars"><article><b>01 / Behavior</b><details><summary>What can I measure?</summary>Sampling alone can change wording.</details><p>Compare reported model names, configuration and response patterns.</p></article><article><b>02 / Performance</b><details><summary>What can I measure?</summary>Delay cannot establish deliberate throttling.</details><p>Track time to first token, total latency and rate limits when available.</p></article><article><b>03 / Quality</b><details><summary>What can I measure?</summary>Only supported probes receive a score.</details><p>Check known answers. Unsupported questions stay unevaluated.</p></article><article><b>04 / Evidence integrity</b><details><summary>What survives export?</summary>A filtered record chain and signed checkpoint.</details><p>Check for edits with the trusted public key.</p></article></div>
+    <div class="pillars instruments"><article><svg viewBox="0 0 96 32" aria-hidden="true"><path d="M2 10H32L42 3H90M2 18H32L42 28H78"/></svg><b>01 / Behavior</b><details><summary>What can I measure?</summary>Sampling alone can change wording.</details><p>Compare reported model names, configuration and response patterns.</p></article><article><svg viewBox="0 0 96 32" aria-hidden="true"><path d="M2 26H24L32 3L39 24H53L62 12L69 26H92"/></svg><b>02 / Performance</b><details><summary>What can I measure?</summary>Delay cannot establish deliberate throttling.</details><p>Track time to first token, total latency and rate limits when available.</p></article><article><svg viewBox="0 0 96 32" aria-hidden="true"><path d="M4 5H29V29H4ZM8 14L17 23L34 2M41 10H90M41 22H71"/></svg><b>03 / Quality</b><details><summary>What can I measure?</summary>Only supported probes receive a score.</details><p>Check known answers. Unsupported questions stay unevaluated.</p></article><article><svg viewBox="0 0 96 32" aria-hidden="true"><path d="M2 6H25V26H2ZM25 16H36M36 6H59V26H36ZM59 16H70M70 6H93V26H70Z"/></svg><b>04 / Evidence integrity</b><details><summary>What survives export?</summary>A filtered record chain and signed checkpoint.</details><p>Check for edits with the trusted public key.</p></article></div>
     <h2 id="workflow" tabindex="-1">How VEYRA works</h2><ol class="steps"><li><svg aria-hidden="true" viewBox="0 0 60 40"><path d="M5 20H52L40 8M52 20L40 32"/></svg>Observe requests</li><li><svg aria-hidden="true" viewBox="0 0 60 40"><path d="M3 25H15L22 8L32 34L40 16H57"/></svg>Measure changes</li><li><svg aria-hidden="true" viewBox="0 0 60 40"><path d="M30 5L55 36H5ZM30 17V25M30 29V31"/></svg>Explain alerts</li><li><svg aria-hidden="true" viewBox="0 0 60 40"><path d="M12 7L30 3L48 7V21L30 37L12 21ZM21 18L28 25L39 13"/></svg>Verify evidence</li></ol>
     <div class="pillars">
       <article><h2>Try a controlled change</h2><p>Watch eight synthetic requests, inspect detector findings, then reveal the scenario.</p><button class="button quiet" data-go="judge-demo">Try the simulator</button></article>
@@ -68,7 +68,7 @@
       <article><h2>Research limits</h2><p>In a small local study, rules flagged 12 of 40 quantization changes and alerted on 13 of 40 unchanged controls. Behavior cannot prove hidden model identity, intent or fraud.</p></article>
     </div>
     <button class="button primary" data-go="overview">Continue to local workspace</button><p>By default, demo records last until the server closes. A configured data directory keeps local evidence between runs.</p>
-    <a href="https://github.com/the-nidhi-bhat/VEYRA#readme">Read the documentation &nearr;</a>
+    <a href="https://github.com/the-nidhi-bhat/VEYRA#readme">Read the documentation &nearr;</a><p>Team Infinity &infin; &middot; India AI Fest 2027 &middot; PS7 &middot; YS Tech</p>
   </section>
   <div class="app-frame" hidden>
     <aside class="sidebar" aria-label="Application sections">

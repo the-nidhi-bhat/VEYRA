@@ -314,3 +314,44 @@ dialog h2{clear:both;padding-top:16px}
 .tour-actions{position:sticky;bottom:0;background:var(--surface);padding-block:4px}
 .context-help{min-height:30px;width:30px;height:30px}
 .nav-list{min-width:0}
+:root{--canvas:#080808;--surface:#111;--surface-soft:#181818;--surface-raised:#202020;--line:#303030;--ink:#f7f7f5;--muted:#b0b0b0;--teal:#ff681e;--radius:10px}
+:root[data-theme=light]{--canvas:#f5f4f0;--surface:white;--surface-soft:#efeeea;--surface-raised:white;--line:#d8d7d2;--ink:#141414;--muted:#525252;--teal:#c2410c;--shadow:0 10px 30px #46361a0b}
+#home{max-width:none;padding:0 6vw 60px}
+.atlas{position:relative;isolation:isolate;display:grid;align-items:center;min-height:clamp(590px,75vh,880px);margin:0 -6vw;padding:6vw;overflow:hidden;background:radial-gradient(ellipse at 78% 45%,#ff681e19,transparent 54%);border-bottom:1px solid var(--line)}
+.atlas:before,.page-heading:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:52px 52px;mask-image:linear-gradient(90deg,transparent,#000)}
+#world-map{left:auto;right:-3%;width:78%;height:100%;z-index:-1;color:var(--teal);mask-image:linear-gradient(90deg,transparent 4%,#0002 30%,#000 54%,#000 92%,transparent)}
+.map-caption{top:auto;bottom:24px;right:6vw;font:13px Consolas,monospace;letter-spacing:.03em}
+.lead h1{font-size:clamp(48px,6.3vw,122px);line-height:1.01;color:var(--ink);letter-spacing:-.065em;margin:24px 0}
+.lead em{color:var(--teal);font-style:normal;display:block}
+.lead>p:not([class]){max-width:41ch;font-size:clamp(18px,1.45vw,24px)}
+.lead button{padding:14px 22px}
+.journey{display:grid;grid-template-columns:1.25fr 1fr;gap:7vw;align-items:start;padding-top:6vw}
+.journey #scene{position:sticky;top:10vh;border:0;background:none}
+.journey #scene svg{opacity:1;border:0}
+#home .journey h2{font-size:clamp(32px,4vw,70px);letter-spacing:-.055em}
+#stages{padding:0;list-style:none}
+#stages li{border-top:1px solid var(--line);padding:12px 0;max-width:52ch}
+#stages button{background:none;border:none;padding:0;color:var(--ink);font-size:20px;font-weight:650;cursor:pointer}
+#stages button[aria-pressed=true]{color:var(--teal)}
+.instruments svg{display:block;stroke:var(--teal);stroke-width:2;fill:none;width:100px;margin-bottom:24px}
+.pillars article{border-radius:0;border-width:1px 0 0;background:none}
+.page-heading,#overview{position:relative;isolation:isolate}
+.workspace-map-wrap{position:absolute;top:-6rem;right:0;width:45%;height:85px;opacity:.16;z-index:-1;pointer-events:none;border:0;background:none}
+.workspace-map-wrap span{display:none}
+.workspace-map{height:85px}
+.page-heading{padding:16px 0;border-bottom:1px solid var(--line)}
+.page-heading h1{font-size:clamp(32px,4vw,56px);letter-spacing:-.055em}
+.live-status{padding:10px 14px;border-left:3px solid currentColor}
+.stat-card{border-radius:0;border-width:0 0 2px;box-shadow:none}
+.good-text{color:var(--green)}
+.card h2{font-size:22px;letter-spacing:-.03em}
+.eyebrow,.stat-label,.side-label{letter-spacing:.025em;font:600 14px/1.5 "Segoe UI",sans-serif}
+@media(max-width:900px){
+ .atlas{padding:50px 6vw max(205px,50vw)}
+ #world-map{inset:auto 0 24px;width:100%;height:46vw;mask-image:linear-gradient(0deg,#000 75%,transparent)}
+ .map-caption{font-size:11px;bottom:12px;max-width:90%}
+ .journey{display:block}
+ .journey #scene{position:relative;top:auto}
+ .lead h1{font-size:clamp(40px,10vw,76px)}
+ .workspace-map-wrap{display:none}
+}

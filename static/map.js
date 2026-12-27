@@ -10,7 +10,7 @@
  ];
  const inside=(x,y)=>polys.some(poly=>{let v=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [a,b]=poly[i],[c,d]=poly[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)v=!v;}return v;});
  function init(canvas) {
-   const ctx = canvas.getContext('2d');
+   const ctx = canvas?.getContext('2d');
    if (!ctx) return;
    const layer = document.createElement('canvas');
    const base = layer.getContext('2d');
@@ -41,7 +41,11 @@
      if (!w || !h) return;
      const scale = Math.min(w/360,h/156);
      const project = (x,y) => [w/2+x*scale,h/2+(12-y)*scale];
-     base.fillStyle = document.documentElement.dataset.theme==='light'?'#575760':'#777780';
+     const tint = base.createLinearGradient(0,0,w,h);
+     tint.addColorStop(0,'#55545a');
+     tint.addColorStop(.65,document.documentElement.dataset.theme==='light'?'#393939':'#eb783c');
+     tint.addColorStop(1,'#646469');
+     base.fillStyle = tint;
      base.beginPath();
      let count = 0;
      for(let y=-55;y<=82;y+=1.45) for(let x=-170;x<170;x+=1.45) {

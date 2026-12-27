@@ -488,7 +488,7 @@ const observer = new IntersectionObserver(entries => {
 });
 observer.observe(byId("scene"));
 
-byId("workflow-link").onclick = () => byId("workflow").focus();
+
 
 const helpText = {
   ledger: ["Ledger status", "VEYRA checks whether its local observation chain is internally consistent. A verified local chain is useful for detecting edits, but it is not independent custody against someone who controls the machine.", "The local HMAC chain and anchor are checked by the application. Portable evidence uses a separate signed export and still needs independently trusted key and checkpoint custody."],
@@ -664,4 +664,21 @@ new ResizeObserver(() => {
 }).observe(tip);
 window.addEventListener("hashchange", () => {
   if (tourActive && location.hash !== "#" + tourSteps[tourIndex].page) closeTour();
+});
+
+byId("guided").onclick = () => byId("help").click();
+const stages = [...document.querySelectorAll("[data-stage]")];
+function selectStage(index) {
+  stages.forEach((button,i)=>button.setAttribute("aria-pressed",String(i===index)));
+  byId("trace").value = Math.round(index*100/(stages.length-1));
+  byId("trace").dispatchEvent(new Event("input"));
+  document.querySelector("#scene figcaption").textContent = stages[index].textContent;
+}
+const storyObserver = new IntersectionObserver(entries=>{
+  if (stages.includes(document.activeElement)) return;
+  for (const entry of entries) if (entry.isIntersecting) selectStage(stages.indexOf(entry.target));
+},{rootMargin:"-35% 0px -40% 0px"});
+stages.forEach((button,i)=>{
+  button.onclick = button.onfocus = () => selectStage(i);
+  storyObserver.observe(button);
 });
