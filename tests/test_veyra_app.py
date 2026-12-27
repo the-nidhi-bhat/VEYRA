@@ -281,3 +281,16 @@ def test_product_experience_v3_serves_local_map_and_contextual_tour(running_serv
     assert b"prefers-reduced-motion" in script
     assert b"dataset.dotCount" in script
     assert b"IntersectionObserver" in script
+
+
+@pytest.mark.parametrize("code", ["SIGNATURE_INVALID", "CHAIN_INVALID", "CHECKPOINT_MISMATCH"])
+def test_export_failure_exposes_only_reason_code(application, monkeypatch, code):
+    from experiment_012.verifier import VerificationFailure
+    application.monitor("mock", "Check evidence export.")
+    export_id = application.export_evidence()["export_id"]
+
+    def reject(*args):
+        raise VerificationFailure(code, "private diagnostic")
+
+    monkeypatch.setattr("app_service.verify_bundle", reject)
+    assert application.verify_export(export_id) == {"verified": False, "code": code}

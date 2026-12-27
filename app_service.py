@@ -452,7 +452,10 @@ class VeyraApplication:
         value = self._exports.get(export_id)
         if value is None:
             raise ValueError("export is unavailable")
-        return verify_bundle(value["bundle"], value["public_key"], value["checkpoint"])
+        try:
+            return verify_bundle(value["bundle"], value["public_key"], value["checkpoint"])
+        except VerificationFailure as exc:
+            return {"verified": False, "code": exc.code}
 
     def tamper_export_copy(self, export_id):
         value = self._exports.get(export_id)
