@@ -3,85 +3,150 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
   <title>VEYRA — Inference Integrity Monitor</title>
+  <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/map.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="VEYRA overview">
+    <a class="brand" href="#home" aria-label="VEYRA overview">
       <span class="brand-mark" aria-hidden="true">V</span>
       <span><strong>VEYRA</strong><small>The Truth Behind Every Token</small></span>
     </a>
-    <div class="top-meta"><span class="local-pill"><span class="dot"></span> LOCAL · LOOPBACK</span><span class="version">EXPERIMENT 014 · RC</span></div>
-  </header>
+    <nav class="tools" aria-label="Quick access">
+      <button data-go="overview">Workspace</button>
+      <button id="commands">Commands (Ctrl+K)</button><button id="help">How to use VEYRA</button>
+    </nav>
+  <button id="theme" class="button quiet">Switch theme</button></header>
 
-  <div class="app-frame">
+  <div id="tour-shade" class="tour-shade" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="tour-spotlight" class="tour-spotlight" hidden aria-hidden="true"></div>
+  <aside id="tour-tip" class="tour-tip" hidden role="region" aria-labelledby="tour-title" aria-describedby="tour-copy">
+    <div class="tour-top"><span id="tour-progress" class="eyebrow"></span><button id="tour-close" class="icon-button" type="button" aria-label="Close product tour">×</button></div>
+    <h2 id="tour-title" tabindex="-1"></h2><p id="tour-copy" aria-live="polite"></p>
+    <details id="tour-technical"><summary>Technical detail</summary><p id="tour-technical-copy"></p></details>
+    <div class="tour-actions"><button id="tour-back" class="button quiet" type="button">Back</button><button id="tour-skip" class="button quiet" type="button">Skip tour</button><button id="tour-next" class="button primary" type="button">Next</button></div>
+  </aside>
+  <dialog id="tour-choice" aria-labelledby="tour-choice-title">
+    <button id="choice-close" class="icon-button choice-close" type="button" aria-label="Close tour options">×</button>
+    <p class="eyebrow">A FIRST LOOK, ON YOUR TERMS</p><h2 id="tour-choice-title">How would you like to explore?</h2>
+    <p class="muted">The tour uses VEYRA’s local synthetic simulator and your local evidence workspace. It does not contact an external provider.</p>
+    <div class="tour-choice-actions"><button id="quick-tour" class="button primary" type="button">Start quick tour · about 90 seconds</button><button id="own-pace" class="button quiet" type="button">Explore at my own pace</button></div>
+  </dialog>
+  <dialog id="context-help" aria-labelledby="context-title"><button id="context-close" class="icon-button choice-close" type="button" aria-label="Close explanation">×</button><p class="eyebrow">METRIC GUIDE</p><h2 id="context-title"></h2><p id="context-copy"></p><details><summary>Technical detail</summary><p id="context-technical"></p></details></dialog>
+  <dialog id="palette" aria-label="Workspace commands"><form method="dialog"><button class="button quiet">Close</button></form><h2>Find a tool or term</h2><input id="query" type="search" aria-label="Filter commands"><div id="matches"></div></dialog>
+  <dialog id="drawer" aria-label="Observation investigation"><form method="dialog"><button class="button quiet">Close</button></form><h2>Observation investigation</h2><div id="inspection"></div></dialog>
+  <section id="home">
+    <section class="atlas"><canvas id="world-map" class="world-map" aria-label="Illustrative dotted world map. Highlighted points and paths are decorative and do not represent VEYRA users or provider locations."></canvas>
+        <span class="map-caption">ILLUSTRATIVE SIGNAL PATHS · NO PROVIDER LOCATIONS</span>
+
+    <div class="lead"><p class="eyebrow">PS7 &nbsp; / &nbsp; Verify what you pay for</p>
+    <h1>Know when your<br>AI service <em>changes.</em></h1>
+    <p>Spot slower replies and missed answers. Compare AI behavior and save signed evidence for independent review.</p>
+    <div class="button-row"><button class="button primary" id="guided">Try Guided Demo &rarr;</button><button class="button quiet" data-go="overview">Open Workspace</button></div>
+    <p class="fine-print">Local simulator &middot; No account or API key required</p></div>
+    </section>
+    <div class="journey">      <figure id="scene">
+        <svg viewBox="0 0 560 390" role="img" aria-label="Illustration of requests passing through an observation boundary into a signed record"><path stroke="currentColor" fill="none" d="M20 195H540M280 55L370 195 280 335 190 195Z"/></svg>
+        <figcaption>Request &rarr; observation boundary &rarr; record</figcaption>
+        <label>Trace a request<input type="range" min="0" max="100" value="55" id="trace"></label>
+      </figure><div><p class="eyebrow">Inside one request / Illustration</p><h2>What can we see?</h2><ol id="stages"><li><button data-stage="0">01 &nbsp; Request</button><p>A question leaves the client. Use a sample without personal data.</p></li><li><button data-stage="1">02 &nbsp; Service</button><p>The endpoint receives the request. Its internal model stays hidden.</p></li><li><button data-stage="2">03 &nbsp; Response</button><p>Measure elapsed time and read the reported model name.</p></li><li><button data-stage="3">04 &nbsp; Evaluation</button><p>Compare the reply with a known answer or a calibrated timing baseline.</p></li><li><button data-stage="4">05 &nbsp; Alert</button><p>A rule crossing prompts review. Load and wording can also explain changes.</p></li><li><button data-stage="5">06 &nbsp; Signature</button><p>Export a filtered record chain and sign its checkpoint.</p></li><li><button data-stage="6">07 &nbsp; Verification</button><p>Check the bundle offline against a trusted key and separately held checkpoint.</p></li></ol></div></div>
+    <section class="intro story"><div><p class="eyebrow">01 / THE PROBLEM</p><h2>Same model label.<br>Different experience.</h2><p>Your support team pays for an AI service. Customers now wait twice as long for replies. What changed? A slower response might come from server load, a longer answer or network congestion. Compare the two illustrative traces.</p></div>
+      <article class="scope"><p class="eyebrow">INTERACTIVE PREVIEW / ILLUSTRATIVE DATA</p><h2>Response time</h2>
+      <svg viewBox="0 0 440 190" aria-hidden="true"><path stroke="#2a4056" fill="none" d="M0 40H440M0 90H440M0 140H440M50 0V180M150 0V180M250 0V180M350 0V180"/>
+      <path fill="none" stroke="#4de5cd" stroke-width="3" d="M0 135L20 120 40 130 60 113 80 127 100 124 120 135 140 108 160 121 180 115 200 130 220 120 240 128 260 119 280 128 300 124 320 130 340 118 360 130 380 120 400 131 440 118"/>
+      <path id="spike" fill="none" stroke="#ff758a" stroke-width="3" d="M180 115L200 104 220 40 240 53 260 22 280 48 300 36 320 54 340 38 360 40 380 28 400 41 440 31"/></svg>
+      <p id="preview" aria-live="polite">Slower responses could reflect network load or a serving change.</p><button id="compare" class="button quiet">Show baseline</button></article>
+    </section>
+    <div class="pillars instruments"><article><svg viewBox="0 0 96 32" aria-hidden="true"><path d="M2 10H32L42 3H90M2 18H32L42 28H78"/></svg><b>01 / Behavior</b><details><summary>What can I measure?</summary>Sampling alone can change wording.</details><p>Compare reported model names, configuration and response patterns.</p></article><article><svg viewBox="0 0 96 32" aria-hidden="true"><path d="M2 26H24L32 3L39 24H53L62 12L69 26H92"/></svg><b>02 / Performance</b><details><summary>What can I measure?</summary>Delay cannot establish deliberate throttling.</details><p>Track time to first token, total latency and rate limits when available.</p></article><article><svg viewBox="0 0 96 32" aria-hidden="true"><path d="M4 5H29V29H4ZM8 14L17 23L34 2M41 10H90M41 22H71"/></svg><b>03 / Quality</b><details><summary>What can I measure?</summary>Only supported probes receive a score.</details><p>Check known answers. Unsupported questions stay unevaluated.</p></article><article><svg viewBox="0 0 96 32" aria-hidden="true"><path d="M2 6H25V26H2ZM25 16H36M36 6H59V26H36ZM59 16H70M70 6H93V26H70Z"/></svg><b>04 / Evidence integrity</b><details><summary>What survives export?</summary>A filtered record chain and signed checkpoint.</details><p>Check for edits with the trusted public key.</p></article></div>
+    <h2 id="workflow" tabindex="-1">How VEYRA works</h2><ol class="steps"><li><svg aria-hidden="true" viewBox="0 0 60 40"><path d="M5 20H52L40 8M52 20L40 32"/></svg>Observe requests</li><li><svg aria-hidden="true" viewBox="0 0 60 40"><path d="M3 25H15L22 8L32 34L40 16H57"/></svg>Measure changes</li><li><svg aria-hidden="true" viewBox="0 0 60 40"><path d="M30 5L55 36H5ZM30 17V25M30 29V31"/></svg>Explain alerts</li><li><svg aria-hidden="true" viewBox="0 0 60 40"><path d="M12 7L30 3L48 7V21L30 37L12 21ZM21 18L28 25L39 13"/></svg>Verify evidence</li></ol>
+    <div class="pillars">
+      <article><h2>Try a controlled change</h2><p>Watch eight synthetic requests, inspect detector findings, then reveal the scenario.</p><button class="button quiet" data-go="judge-demo">Try the simulator</button></article>
+      <article><h2>What does a signature prove?</h2><details><summary>Record &rarr; digest &rarr; checkpoint</summary>Editing a record breaks the digest chain. A verifier checks the signed checkpoint against a trusted public key. Keep a separate checkpoint to detect rollback. A signature cannot establish observation truth.</details></article>
+      <article><h2>Research limits</h2><p>In a small local study, rules flagged 12 of 40 quantization changes and alerted on 13 of 40 unchanged controls. Behavior cannot prove hidden model identity, intent or fraud.</p></article>
+    </div>
+    <button class="button primary" data-go="overview">Continue to local workspace</button><p>By default, demo records last until the server closes. A configured data directory keeps local evidence between runs.</p>
+    <a href="https://github.com/the-nidhi-bhat/VEYRA#readme">Read the documentation &nearr;</a><p>Team Infinity &infin; &middot; India AI Fest 2027 &middot; PS7 &middot; YS Tech</p>
+  </section>
+  <div class="app-frame" hidden>
     <aside class="sidebar" aria-label="Application sections">
       <p class="side-label">WORKSPACE</p>
-      <nav class="nav-list" role="tablist" aria-label="VEYRA workspace">
-        <button class="nav-button active" role="tab" aria-selected="true" aria-controls="overview" data-panel="overview"><span class="nav-icon" aria-hidden="true">◫</span>Overview</button>
-        <button class="nav-button" role="tab" aria-selected="false" aria-controls="monitoring" data-panel="monitoring"><span class="nav-icon" aria-hidden="true">⌁</span>Provider monitoring</button>
-        <button class="nav-button" role="tab" aria-selected="false" aria-controls="investigation" data-panel="investigation"><span class="nav-icon" aria-hidden="true">◎</span>Anomaly investigation</button>
-        <button class="nav-button" role="tab" aria-selected="false" aria-controls="evidence" data-panel="evidence"><span class="nav-icon" aria-hidden="true">◇</span>Evidence center</button>
-        <button class="nav-button" role="tab" aria-selected="false" aria-controls="judge-demo" data-panel="judge-demo"><span class="nav-icon" aria-hidden="true">▣</span>Judge demo</button>
+      <nav class="nav-list"  aria-label="VEYRA workspace">
+        <button class="nav-button active" aria-pressed="true" aria-controls="overview" data-panel="overview"><span class="nav-icon" aria-hidden="true">◫</span>Overview</button>
+        <button class="nav-button" aria-pressed="false" aria-controls="monitoring" data-panel="monitoring"><span class="nav-icon" aria-hidden="true">⌁</span>Provider monitoring</button>
+        <button class="nav-button" aria-pressed="false" aria-controls="investigation" data-panel="investigation"><span class="nav-icon" aria-hidden="true">◎</span>Anomaly investigation</button>
+        <button class="nav-button" aria-pressed="false" aria-controls="evidence" data-panel="evidence"><span class="nav-icon" aria-hidden="true">◇</span>Evidence center</button>
+        <button class="nav-button" aria-pressed="false" aria-controls="judge-demo" data-panel="judge-demo"><span class="nav-icon" aria-hidden="true">▣</span>Demo Lab</button>
       </nav>
       <div class="sidebar-note"><span class="eyebrow">TRUST BOUNDARY</span><p>Provider labels are reported metadata. Behavioral signals do not prove exact model identity or fraud.</p></div>
     </aside>
 
     <main id="main" class="content">
       <div class="page-heading">
-        <div><p class="eyebrow">INFERENCE OBSERVABILITY · LOCAL WORKSPACE</p><h1 id="page-title">Overview</h1><p class="page-subtitle">See what the client observed, what VEYRA measured, and what the evidence can support.</p></div>
+        <div><p class="eyebrow">INFERENCE OBSERVABILITY · LOCAL WORKSPACE</p><h1 id="page-title">Overview</h1><p class="page-subtitle">Compare measurements and inspect the evidence behind each alert.</p></div>
         <button id="refresh-status" class="button quiet" type="button">Refresh status</button>
       </div>
       <p id="global-status" class="live-status" role="status" aria-live="polite">Loading verified local status…</p>
 
-      <section id="overview" class="panel-section" role="tabpanel" aria-labelledby="page-title">
-        <div class="stat-grid">
-          <article class="stat-card"><span class="stat-label">LEDGER STATUS</span><strong id="ledger-state">—</strong><small id="ledger-note">Checking local chain</small></article>
-          <article class="stat-card"><span class="stat-label">PROVIDER SESSIONS</span><strong id="session-count">—</strong><small>Verified session groups</small></article>
-          <article class="stat-card"><span class="stat-label">OBSERVATIONS</span><strong id="observation-count">—</strong><small>Persisted local records</small></article>
-          <article class="stat-card"><span class="stat-label">RECENT ALERTS</span><strong id="alert-count">—</strong><small>From verified records</small></article>
+      <aside id="recovery" hidden class="card"><svg class="glyph" viewBox="0 0 96 32" aria-hidden="true"><path d="M4 18H26L35 6M43 29L55 18H90M35 15L44 24M44 15L35 24"/></svg><h2>Records withheld</h2><p>Keep the original ledger, key and anchor together. Check the server window, folder access and application version. Retry after correcting the problem. Never replace an anchor to clear a warning.</p><button class="button quiet" id="retry">Retry status</button> <button class="button quiet" data-go="judge-demo">Open isolated Demo Lab</button></aside>
+      <section id="overview" class="panel-section" role="region" aria-labelledby="page-title">
+        <div class="workspace-map-wrap"><canvas id="workspace-map" class="workspace-map" aria-label="Illustrative decorative dotted world map; no provider location data is shown."></canvas><span>ILLUSTRATIVE · NO PROVIDER LOCATIONS</span></div>
+        <div class="summary-line"><h2 id="headline">Checking records</h2><p id="connection" role="status">Checking local workspace</p></div>
+        <button data-go="monitoring" class="button primary">Monitor a request</button>
+        <button data-go="judge-demo" class="button quiet">Open Demo Lab</button>
+        <p id="guide">Start with a local request. The timeline fills as you run checks.</p><div class="stat-grid">
+          <article class="stat-card"><span class="stat-label">LEDGER STATUS <button class="context-help" data-help="ledger" aria-label="Explain ledger status" type="button">?</button></span><strong id="ledger-state">—</strong><small id="ledger-note">Checking local chain</small></article>
+          <article class="stat-card"><span class="stat-label">PROVIDER SESSIONS <button class="context-help" data-help="sessions" aria-label="Explain provider sessions" type="button">?</button></span><strong id="session-count">—</strong><small>Verified session groups</small></article>
+          <article class="stat-card"><span class="stat-label">OBSERVATIONS <button class="context-help" data-help="observations" aria-label="Explain observations" type="button">?</button></span><strong id="observation-count">—</strong><small>Persisted local records</small></article>
+          <article class="stat-card"><span class="stat-label">TOTAL ALERTS <button class="context-help" data-help="alerts" aria-label="Explain alerts" type="button">?</button></span><strong id="alert-count">—</strong><small>From verified records</small></article>
           <article class="stat-card"><span class="stat-label">LAST SUCCESSFUL</span><strong id="last-observation">—</strong><small>Verified completed request</small></article>
         </div>
         <div class="content-grid">
-          <article class="card"><div class="section-head"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Provider observations</h2></div><button class="text-button" data-go="monitoring" type="button">Run a check <span aria-hidden="true">→</span></button></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Provider / model</th><th>Latency</th><th>Status</th><th>Signals</th></tr></thead><tbody id="recent-observations"><tr><td colspan="5" class="empty-cell">No persisted observations yet.</td></tr></tbody></table></div></article>
+          <article class="card"><div class="section-head"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Signal Flight Recorder <button class="context-help" data-help="latency" aria-label="Explain latency and trend metrics" type="button">?</button></h2></div><button class="text-button" data-go="monitoring" type="button">Run a check <span aria-hidden="true">→</span></button></div><label for="filter">Show requests</label><select id="filter"><option value="all">All recent</option><option value="alerts">With alerts</option><option value="failed">Failed quality checks</option><option value="synthetic">Synthetic</option></select>
+          <p id="period" role="status"></p><label for="series">Chart measurement</label><select id="series"><option value="latency">Response time (seconds)</option><option value="quality">Quality check (pass or fail)</option><option value="alerts">Alert count</option><option value="speed">Throughput (tokens per second)</option><option value="behavior">Model change evidence</option></select>
+          <p id="range" class="fine-print"></p><div id="timeline" aria-live="polite"></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Provider / model</th><th>Latency</th><th>Status</th><th>Signals</th><th>Quality</th><th>Tokens/s</th><th>Change evidence</th></tr></thead><tbody id="recent-observations"><tr><td colspan="5" class="empty-cell">No persisted observations yet.</td></tr></tbody></table></div></article>
           <article class="card"><p class="eyebrow">SYSTEM READINESS</p><h2>Monitoring profiles</h2><ul id="provider-readiness" class="readiness-list"><li>Loading provider profiles…</li></ul><div class="callout neutral"><strong>Calibration stays scoped</strong><p>Latency baselines apply only to the provider and configuration used to collect them.</p></div></article>
         </div>
       </section>
 
-      <section id="monitoring" class="panel-section" role="tabpanel" hidden>
+      <section id="monitoring" class="panel-section" role="region" hidden>
         <div class="content-grid monitoring-grid">
-          <article class="card form-card"><p class="eyebrow">REQUEST OBSERVATION</p><h2>Monitor one inference request</h2><p class="muted">The local mock is free and synthetic. External-compatible requests stay disabled unless the server was explicitly started with <code>--allow-external</code>.</p>
-            <label for="provider-select">Provider</label><select id="provider-select"><option value="mock">Local synthetic provider</option></select>
-            <label for="model-name">Claimed model</label><input id="model-name" maxlength="128" value="DEMO-MOCK" autocomplete="off">
-            <label for="mode-select">Local provider behavior</label><select id="mode-select"><option value="normal">Normal control</option><option value="degraded_behavior">Behavior degradation</option><option value="throttled">Latency increase</option><option value="degraded_quality">Quality degradation</option><option value="combined_degradation">Mixed degradation</option><option value="provider_error">Provider failure</option></select>
-            <label for="prompt-input">Prompt <span class="label-note">up to 4,000 characters</span></label><textarea id="prompt-input" maxlength="4000" rows="5">Explain photosynthesis in one concise paragraph.</textarea>
-            <div class="button-row"><button id="run-monitor" class="button primary" type="button">Run observation</button><button id="calibrate-provider" class="button quiet" type="button">Calibrate this profile</button></div>
-            <p class="fine-print">Calibration runs 20 known-answer observations for the selected configuration. A real endpoint can incur provider charges; the UI asks before sending.</p>
+          <article class="card form-card"><p class="eyebrow">REQUEST OBSERVATION</p><svg class="glyph" viewBox="0 0 96 32" aria-hidden="true"><path d="M2 9H94M2 24H94M18 3V15M76 17V30"/></svg><h2>Monitor a request</h2><p class="muted">Try the sample as a normal control, then repeat with Quality degradation.</p>
+            <label for="provider-select">01 / Choose a source</label><select id="provider-select"><option value="mock">Local synthetic provider</option></select>
+            <label for="mode-select">02 / Choose a simulator test</label><select id="mode-select"><option value="normal">Normal control</option><option value="degraded_behavior">Behavior degradation</option><option value="throttled">Latency increase</option><option value="degraded_quality">Quality degradation</option><option value="combined_degradation">Mixed degradation</option><option value="provider_error">Provider failure</option></select>
+            <label for="prompt-input">03 / Review your question <span class="label-note">up to 4,000 characters</span></label><textarea id="prompt-input" maxlength="4000" rows="3">Explain what photosynthesis is in two or three sentences.</textarea>
+            <details id="advanced"><summary>Model label and calibration</summary><label for="model-name">Expected model name (your reference label)</label><input id="model-name" maxlength="128" value="DEMO-MOCK" autocomplete="off">
+            <button id="calibrate-provider" class="button quiet" type="button">Calibrate this profile</button>
+            <p class="fine-print">Calibration runs 20 known-answer observations for the selected configuration. A real endpoint can incur provider charges; the UI asks before sending.</p></details>
+            <div class="button-row"><output id="review"></output><button id="run-monitor" class="button primary" type="button">Run observation</button></div><p id="run-feedback" role="status"></p>
           </article>
-          <article class="card result-card"><p class="eyebrow">LATEST RESULT</p><h2 id="monitor-result-title">No request run</h2><div id="monitor-result" class="result-content"><p class="muted">Run an observation to see provider metadata, measured timing, quality status, and explainable alerts.</p></div></article>
+          <article class="card result-card"><p class="eyebrow">LATEST RESULT</p><h2 id="monitor-result-title">Ready for a sample</h2><div id="monitor-result" class="result-content"><p class="muted">Run a check to compare the reported model, response time and quality with your expectations.</p></div></article>
         </div>
       </section>
 
-      <section id="investigation" class="panel-section" role="tabpanel" hidden>
-        <article class="card"><div class="section-head"><div><p class="eyebrow">ALERT REVIEW</p><h2>Evidence behind each signal</h2></div><span class="badge neutral">Provider-visible telemetry</span></div><p class="muted">An alert points to a measured rule and supporting observation. It is evidence of a service behavior difference, not proof of substitution or intent.</p><div id="alert-list" class="alert-list"><p class="empty-cell">No verified alerts to investigate.</p></div></article>
+      <section id="investigation" class="panel-section" role="region" hidden>
+        <article class="card"><div class="section-head"><div><p class="eyebrow">ALERT REVIEW</p><h2>Evidence behind each signal</h2></div><span class="badge neutral">Provider-visible telemetry</span></div><p class="muted">Check the rule and its measurements. A change alone cannot establish intent.</p><details><summary>How to interpret a threshold</summary>Compare the measurement with its rule limit below when available. Network load, sampling and prompt length can affect the result. A rule crossing alone cannot tell you why.</details><button class="button quiet" data-go="overview">Find a request in Flight Recorder</button><div id="alert-list" class="alert-list"><p class="empty-cell">No verified alerts to investigate.</p></div></article>
         <article class="card"><p class="eyebrow">OBSERVATION HISTORY</p><h2>Recent request measurements</h2><div class="table-wrap"><table><thead><tr><th>Request ID</th><th>Provider</th><th>TTFB</th><th>Total</th><th>Tokens</th><th>Throughput</th><th>Status / error</th><th>Configuration</th></tr></thead><tbody id="investigation-observations"><tr><td colspan="8" class="empty-cell">No verified observations.</td></tr></tbody></table></div></article>
       </section>
 
-      <section id="evidence" class="panel-section" role="tabpanel" hidden>
+      <section id="evidence" class="panel-section" role="region" hidden>
+        <svg class="glyph" viewBox="0 0 96 32" aria-hidden="true"><path d="M3 16H32L42 26L63 4M53 26H92"/></svg><h2>Evidence X-Ray</h2><div class="layers"><details><summary>1 / Observation</summary>A filtered record describes what the client measured.</details><details><summary>2 / Hash chain</summary>Each record links to the previous one. An edit can break that link.</details><details><summary>3 / Signature</summary>The public key checks the signature. A mismatch can indicate a different key or altered content.</details><details><summary>4 / Checkpoint</summary>A signed endpoint identifies the end of the chain. The exporter supplies it here. No independent checkpoint has been provided.</details><details><summary>5 / Verification</summary>Check against a separately trusted key and checkpoint to detect changes or an older bundle. This cannot certify provider honesty.</details></div>
         <div class="content-grid">
-          <article class="card"><p class="eyebrow">LOCAL CHAIN</p><h2>Ledger verification</h2><div id="evidence-status" class="verification-box">Waiting for status check.</div><p class="muted">The application creates a separate temporary demo ledger by default. A local HMAC chain and adjacent anchor are not independently trusted against a privileged local attacker.</p><button id="export-evidence" class="button primary" type="button">Sign and export evidence</button></article>
-          <article class="card"><p class="eyebrow">PORTABLE PROOF</p><h2>Verify and tamper-test</h2><p class="muted">The export is privacy-filtered. A fresh Ed25519 key stays in process memory; only its public key and signed checkpoint are downloadable.</p><div id="export-result" class="result-content"><p class="empty-cell">Export a verified ledger to create a bundle.</p></div><div class="button-row"><button id="verify-export" class="button quiet" type="button" disabled>Verify original bundle</button><button id="tamper-export" class="button danger" type="button" disabled>Test altered copy</button></div></article>
+          <article class="card"><p class="eyebrow">LOCAL CHAIN</p><h2>Ledger verification</h2><div id="evidence-status" class="verification-box">Waiting for status check.</div><p class="muted">The local chain checks for edits. Someone controlling this computer may also control its anchor.</p><button id="export-evidence" class="button primary" type="button" disabled>Sign and export evidence</button></article>
+          <article class="card"><p class="eyebrow">PORTABLE PROOF</p><h2>Verify and tamper-test</h2><p class="muted">Check the signed bundle, then try changing a disposable copy. The private key stays in memory.</p><div class="button-row"><button id="verify-export" class="button quiet" type="button" disabled>Verify original bundle</button><button id="tamper-export" class="button danger" type="button" disabled>Test altered copy</button></div><details id="downloads"><summary>Exports this visit</summary><ol id="history"></ol></details><p role="status" id="integrity"></p><div id="export-result" class="result-content"><p class="empty-cell">Export a verified ledger to create a bundle.</p></div></article>
         </div>
-        <article class="card"><p class="eyebrow">INDEPENDENT VERIFIER</p><h2>Offline verification</h2><p>Use the supplied public key and checkpoint with the standalone verifier. The dashboard does not need to remain open.</p><pre class="command-block">python verify_evidence.py --bundle .\demo-output\evidence-bundle --trusted-key .\trusted-public.pem --checkpoint .\independent-checkpoint.json</pre><p class="fine-print">A valid signature proves bundle integrity under the trusted key. It does not prove that provider metadata or observations are truthful.</p></article>
+        <article class="card"><p class="eyebrow">INDEPENDENT VERIFIER</p><h2>Offline verification</h2><p>Extract the ZIP with Expand-Archive .\evidence-bundle.zip .\demo-output. Keep the checkpoint separately through a trusted channel for independent custody. A broken chain indicates inconsistent records. A signature failure can also mean a wrong key. Use the supplied public key and checkpoint with the standalone verifier. The dashboard does not need to remain open.</p><pre class="command-block">.\.venv\Scripts\python.exe verify_evidence.py --bundle .\demo-output\evidence-bundle --trusted-key .\trusted-public.pem --checkpoint .\independent-checkpoint.json</pre><p class="fine-print">A valid signature proves bundle integrity under the trusted key. It does not prove that provider metadata or observations are truthful.</p></article>
       </section>
 
-      <section id="judge-demo" class="panel-section" role="tabpanel" hidden>
-        <div class="card"><div class="section-head"><div><p class="eyebrow">REPRODUCIBLE SIMULATOR</p><h2>Choose or randomize hidden behavior</h2></div><span class="badge warning">Synthetic only</span></div><p class="muted">Ground truth is stored separately and withheld from the detector. Choose one scenario or let the simulator randomize it.</p><div class="demo-controls"><label for="scenario-select">Scenario</label><select id="scenario-select"><option value="honest_provider">Honest provider</option></select><button id="run-scenario" class="button primary" type="button">Run selected</button><button id="run-random" class="button quiet" type="button">Randomize behavior</button></div></div>
-        <div id="demo-result" class="demo-result"><article class="card"><p class="muted">Run a scenario to see observations, detector explanations, and signed evidence.</p></article></div>
+      <section id="judge-demo" class="panel-section" role="region" hidden>
+        <div class="card"><div class="section-head"><div><p class="eyebrow">Scenario Theatre / Synthetic only</p><svg class="glyph" viewBox="0 0 96 32" aria-hidden="true"><path d="M4 3L25 16L4 29ZM32 16H90M77 5L90 16L77 27"/></svg><h2>1. Choose a scenario and run it</h2></div><span class="badge warning">Synthetic only</span></div><p class="muted">Run eight local requests. Review the findings before you reveal what the simulator changed.</p><div class="demo-controls"><label for="scenario-select">Scenario</label><select id="scenario-select"><option value="honest_provider">Honest provider</option></select><button id="run-scenario" class="button primary" type="button">Run selected / replay</button><button id="run-random" class="button quiet" type="button">Randomize behavior</button></div></div>
+        <label for="progress">Synthetic session progress</label><progress id="progress" max="10" value="1"></progress>
+        <button id="reset" class="button quiet">Reset demo</button>
+        <div aria-live="polite" id="demo-result" class="demo-result"><article class="card"><p class="muted">Run a scenario to see observations, detector explanations, and signed evidence.</p></article></div>
       </section>
       <footer class="footer"><span>VEYRA · Team Infinity ∞</span><span>Local research prototype · No identity attestation claim</span></footer>
     </main>

@@ -1,0 +1,102 @@
+"""Run with system Playwright and a clean temporary VEYRA on port 8911."""
+from pathlib import Path
+import sys
+from playwright.sync_api import sync_playwright
+
+out = Path("docs/signal")
+out.mkdir(parents=True, exist_ok=True)
+with sync_playwright() as engine:
+    browser = engine.chromium.launch(channel="msedge")
+    page = browser.new_page(viewport=dict(width=1440,height=900), reduced_motion="reduce")
+    page.set_default_timeout(6000)
+    errors = []
+    page.on("pageerror",lambda e: errors.append(str(e)))
+    page.goto("http://127.0.0.1:8911/",wait_until="networkidle")
+    click = page.click
+    def shot(name):
+        page.screenshot(path=out/(name+".jpg"),quality=82)
+    if "before" in sys.argv:
+        shot("before")
+        click(".tools [data-go=overview]")
+        shot("before-overview")
+        print(page.inner_text("#connection"), page.inner_text("#ledger-state"))
+        sys.exit()
+    for width in [1440,360,390,768,1024,1920]:
+        page.set_viewport_size(dict(width=width,height=900))
+        for theme in ["dark","light"]:
+            if page.get_attribute("html","data-theme")!=theme:
+                click("#theme")
+            assert page.evaluate("document.documentElement.scrollWidth")<=width
+            if width in (360,1440):
+                shot(f"home-{width}-{theme}")
+    page.set_viewport_size(dict(width=1440,height=900))
+    page.locator("#world-map").screenshot(path=out/"map.jpg")
+    page.locator("[data-stage='2']").focus()
+    page.keyboard.press("Enter")
+    assert page.get_attribute("[data-stage='2']","aria-pressed")=="true"
+    shot("core")
+    page.locator("[data-stage='6']").scroll_into_view_if_needed()
+    shot("story")
+    if "design" in sys.argv:
+        sys.exit()
+    page.evaluate("scrollTo(0,0)")
+    click(".tools [data-go=overview]")
+    assert page.inner_text("#observation-count")=="0"
+    shot("empty")
+    page.keyboard.press("Control+k")
+    shot("palette")
+    page.fill("#query","provider monitoring")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#review")
+    page.select_option("#mode-select","degraded_quality")
+    assert "Quality degradation" in page.inner_text("#review")
+    shot("setup")
+    click("#run-monitor")
+    page.wait_for_selector("#alert-list .alert-card",state="attached")
+    click("[data-panel=overview]")
+    shot("overview")
+    page.select_option("#filter","failed")
+    page.locator("#timeline button").first.scroll_into_view_if_needed()
+    shot("recorder")
+    click("#timeline button")
+    page.wait_for_selector("#inspection .alert-card")
+    shot("drawer")
+    page.keyboard.press("Escape")
+    click("[data-panel=evidence]")
+    click("#export-evidence")
+    click("#verify-export")
+    page.wait_for_selector('#global-status:text("Signed evidence verifies")')
+    click(".layers details:nth-child(4) summary")
+    shot("xray")
+    click("#tamper-export")
+    page.wait_for_selector('#global-status:text("Altered copy rejected")')
+    click("[data-panel=judge-demo]")
+    click("#run-scenario")
+    page.wait_for_selector(".finding")
+    page.locator(".finding").scroll_into_view_if_needed()
+    shot("theatre")
+    click("#help")
+    click("#quick-tour")
+    page.wait_for_selector("#tour-spotlight")
+    shot("tour")
+    page.keyboard.press("Escape")
+    click("[data-panel=overview]")
+    page.route("**/api/status",lambda route:route.fulfill(json={"verified":False,"demo_scenarios":[],"recent":[]}))
+    click("#refresh-status")
+    page.wait_for_selector("#recovery")
+    assert not page.locator("#timeline button").count()
+    shot("withheld")
+    page.unroute("**/api/status")
+    click("#retry")
+    page.wait_for_selector("#timeline button")
+    page.add_init_script("HTMLCanvasElement.prototype.getContext=()=>null")
+    page.goto("http://127.0.0.1:8911/")
+    click("#guided")
+    click("#quick-tour")
+    page.wait_for_selector("#tour-tip")
+    page.evaluate("document.getElementById('run-scenario').remove()")
+    click("#tour-next")
+    assert page.is_enabled("#tour-next")
+    click("#tour-skip")
+    assert not errors,errors
+    print("Signal journey passed")

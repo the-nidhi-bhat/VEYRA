@@ -258,7 +258,14 @@ class VeyraApplication:
         e014 = details.get("experiment_014") if isinstance(details.get("experiment_014"), dict) else {}
         event = e014.get("event") if isinstance(e014.get("event"), dict) else {}
         alerts = e014.get("alerts") if isinstance(e014.get("alerts"), list) else details.get("alerts", [])
-        safe_alerts = [self._safe_alert(alert) for alert in alerts if isinstance(alert, dict)]
+        summary = e014.get("session_summary") or {}
+        change = summary.get("model_change_evidence") if isinstance(summary, dict) else None
+        assessment = change.get("status") if isinstance(change, dict) else None
+        if assessment not in ("change evidence detected", "no change evidence detected"):
+            assessment = "insufficient evidence"
+        quality = details.get("quality")
+        passed = quality.get("passed") if isinstance(quality, dict) and quality.get("evaluated") else None
+        safe_alerts = [VeyraApplication._safe_alert(alert) for alert in alerts if isinstance(alert, dict)]
         detector_versions = e014.get("detector_versions") if isinstance(e014.get("detector_versions"), dict) else {}
         return {
             "observation_id": record.get("observation_id"),
@@ -269,6 +276,7 @@ class VeyraApplication:
             "claimed_model": record.get("claimed_model"),
             "latency_sec": record.get("latency_sec"),
             "source": record.get("source"),
+            "observed_model": event.get("observed_model"),
             "configuration_id": event.get("config_id"),
             "first_token_latency_sec": event.get("first_token_latency_sec"),
             "output_tokens": event.get("output_tokens"),
@@ -277,6 +285,8 @@ class VeyraApplication:
             "error_kind": event.get("error_kind"),
             "detector_versions": detector_versions,
             "alerts": safe_alerts,
+            "quality_passed": passed if isinstance(passed, bool) else None,
+            "change_assessment": assessment,
         }
 
     def status(self):
@@ -442,7 +452,10 @@ class VeyraApplication:
         value = self._exports.get(export_id)
         if value is None:
             raise ValueError("export is unavailable")
-        return verify_bundle(value["bundle"], value["public_key"], value["checkpoint"])
+        try:
+            return verify_bundle(value["bundle"], value["public_key"], value["checkpoint"])
+        except VerificationFailure as exc:
+            return {"verified": False, "code": exc.code}
 
     def tamper_export_copy(self, export_id):
         value = self._exports.get(export_id)

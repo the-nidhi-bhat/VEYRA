@@ -75,7 +75,8 @@ def word_tokens(text: str):
 def js_distance(first: str, second: str):
     left = Counter(lexical_tokens(first))
     right = Counter(lexical_tokens(second))
-    keys = set(left) | set(right)
+    # Keep the KL summation order identical across hash seeds and argument order.
+    keys = sorted(set(left) | set(right))
     left_total = sum(left.values()) or 1
     right_total = sum(right.values()) or 1
     p = {key: left[key] / left_total for key in keys}
