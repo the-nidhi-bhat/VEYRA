@@ -408,3 +408,19 @@ VEYRA's original project source and documentation are licensed under the [Apache
 **Team Infinity ∞** · India AI Fest 2027 · PS7 — Verify What You Pay For
 
 Built around a simple principle: **measure the service, explain the signal, preserve the evidence, and be honest about what it proves.**
+
+## Signal Intelligence workspace
+
+See the [two-minute demonstration and review matrix](docs/signal/README.md). Start with Try Guided Demo or open the local workspace. Use Ctrl+K to search tools and terminology. The map is illustrative. The recorder is limited to locally verified recent requests.
+
+```mermaid
+flowchart LR
+    A[Local simulator or approved provider] --> B[Monitoring]
+    B --> C[Local ledger]
+    C --> D{Verification}
+    D -->|Pass| E[Flight Recorder]
+    D -->|Fail| F[Withhold records and offer recovery]
+    D -->|Pass| G[Signed export]
+    G --> H[Offline verifier]
+    I[Trusted public key and checkpoint] --> H
+```
