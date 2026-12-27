@@ -52,6 +52,8 @@ with sync_playwright() as w:
   p.keyboard.press('Escape')
   assert p.locator('#tour-tip').is_hidden()
   if width in (1440,360):
+   if p.get_attribute('html','data-theme')!=('dark' if width==1440 else 'light'):
+    p.click('#theme')
    p.click('#help')
    p.click('#quick-tour')
    p.select_option('#scenario-select','metadata_substitution')
