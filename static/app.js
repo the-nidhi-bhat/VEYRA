@@ -69,8 +69,8 @@ function renderRecent(records) {
   const body = byId("recent-observations");
   const detail = byId("investigation-observations");
   clear(body); clear(detail);
-  state.records = records;
-  plot();
+  state.all = records;
+  applyFilter();
   const times = records.map(r => r.latency_sec).filter(Number.isFinite).sort((a,b)=>a-b);
   const middle = Math.floor(times.length/2);
   const median = times.length ? ((times[middle]+times[Math.floor((times.length-1)/2)])/2).toFixed(3)+" s" : "unavailable";
@@ -127,7 +127,9 @@ function plot() {
   for (const [i,row] of rows.entries()) {
     const line = element("div",null,"sample");
     const stamp = new Date(row.timestamp_utc).toLocaleString();
-    line.append(element("time",stamp));
+    const inspect = element("button",stamp,"text-button");
+    inspect.onclick = () => inspectRecord(row);
+    line.append(inspect);
     if (Number.isFinite(values[i])) {
       const bar = element("meter");
       bar.max = max || 1;
@@ -148,6 +150,7 @@ function explainAlert(alert) {
   const delay = /latency|slow|thrott/i.test(rule);
   card.append(element("h3",quality ? "Answer missed a quality check" : delay ? "Response time changed" : rule.replaceAll("_"," ").toLowerCase()),
     element("p",quality ? "The response missed a required concept in this known-answer task." : alert.message || "A monitoring rule triggered."));
+  card.append(element("strong","Triggered rule / " + rule));
   for (const [name,value] of Object.entries(alert.evidence || {})) {
     const labels = {score:"Quality score",threshold:"Rule threshold",latency_sec:"Request time (s)",
       threshold_sec:"Limit (s)",baseline_median_sec:"Baseline median (s)",word_count:"Words",
@@ -171,11 +174,19 @@ function renderAlerts(alerts) {
 
 let generation = 0;
 async function refreshStatus(background = false) {
+  if (background === true && state.polling === generation) return;
   const request = ++generation;
+  state.polling = request;
   try {
     const data = await api("/api/status");
     if (request !== generation) return;
     if (typeof data?.verified !== "boolean") throw new Error("Invalid ledger status");
+    byId("recovery").hidden = data.verified;
+    if (!data.verified) {
+      for (const key of ["session_count","alert_count","observation_count","last_successful"]) data[key] = null;
+    } else if (!Array.isArray(data.recent) || data.recent.some(row=>!Array.isArray(row?.alerts))) {
+      throw new Error("Invalid observation data. Refresh status.");
+    }
     const scenarios = byId("scenario-select");
     const selected = scenarios.value;
     scenarios.replaceChildren(...data.demo_scenarios.map(name => new Option(name.replaceAll("_"," "), name)));
@@ -212,15 +223,19 @@ async function refreshStatus(background = false) {
     if (!state.loaded || select.value !== current) byId("model-name").value = select.selectedOptions[0]?.dataset.model || "";
     if (background !== true || !state.loaded || !data.verified) setStatus(data.verified ? "Local ledger verified · independent custody is not established." : "Ledger verification failed · persisted rows withheld.", !data.verified);
     state.loaded = true;
+    reviewSetup();
+    if (!data.verified) withhold();
+    else if (!data.recent.length) byId("guide").textContent = "Ready for your first request. Monitor a sample here or use Demo Lab for a separate simulation.";
   } catch (error) {
     if (request !== generation) return;
     byId("connection").textContent = "Status unavailable. Check the server and refresh.";
     state.loaded = false;
+    byId("ledger-state").className = "error-text";
     for (const id of ["ledger-state","ledger-note","observation-count","session-count","alert-count","last-observation","evidence-status","provider-readiness"]) byId(id).textContent = "Unavailable";
-    renderRecent([]); renderAlerts([]);
+    renderRecent([]); renderAlerts([]); withhold();
     byId("export-evidence").disabled = true;
     setStatus(error.message,true);
-  }
+  } finally { if (state.polling === request) state.polling = null; }
 }
 
 function showMonitorResult(result) {
@@ -266,6 +281,7 @@ function showMonitorResult(result) {
   for (const alert of result.alerts || []) target.append(explainAlert(alert));
   target.append(element("h3",result.error ? "Provider reported an error" : q?.evaluated ? (q.passed ? "Known answer passed" : "Expected concepts missing") : "Quality unevaluated"),
     element("p",q?.evaluated ? "Score: " + q.score + comparison : "Use the sample question for a scored quality check."),details);
+  if (q?.evaluated && comparison && byId("mode-select").value !== "normal") target.append(element("p","Normal "+state.control.score+"  to  Current "+q.score+" / Repeat under the same settings before drawing conclusions."));
   refreshStatus(true);
 }
 
@@ -301,6 +317,8 @@ function renderDemo(result) {
   }
   htmlTable.append(body); table.append(htmlTable); card.append(table);
   const finding = analysis.evaluated ? signals.join(", ") || "No rule triggered" : "Insufficient measurements";
+  const durations = result.observations.map(o=>o.total_latency_sec).filter(Number.isFinite);
+  if (durations.length) card.append(element("p","Response range / "+Math.min(...durations).toFixed(3)+" to "+Math.max(...durations).toFixed(3)+" seconds across "+durations.length+" measured requests."));
   const reveal = element("button","4. Reveal simulator truth","button primary");
   reveal.classList.add("demo-reveal");
   card.append(element("h2","3. Review findings"),element("p",finding,"finding"),reveal);
@@ -331,7 +349,7 @@ function renderDemo(result) {
 }
 
 function navigate(event) {
-  const buttons = [...document.querySelectorAll(".nav-button")];
+  const buttons = [...document.querySelectorAll(".nav-button[data-panel]")];
   const active = buttons.find(button => button.dataset.panel === location.hash.slice(1));
   byId("home").hidden = Boolean(active);
   document.querySelector(".app-frame").hidden = !active;
@@ -495,18 +513,29 @@ const helpText = {
   sessions: ["Provider sessions", "A session groups related requests made with one provider configuration. Grouping helps avoid treating every request as an unrelated measurement.", "Session grouping follows recorded provider and configuration identifiers; it does not establish who operated the service."],
   observations: ["Observations", "These are persisted request measurements that passed local ledger verification. Synthetic demo observations are labelled separately in Demo Lab.", "The record may include response timing, reported metadata, quality checks and detector outputs, depending on what the provider adapter returned."],
   alerts: ["Alerts", "An alert means a monitored rule crossed its threshold. It is a prompt to investigate a measured difference, not proof of model identity, intent or misconduct.", "Open Anomaly investigation to inspect the rule and supporting measurements. Latency and quality checks have different denominators and failure modes."],
+  throughput: ["Throughput","How many tokens arrived per second.","Token counts and generation times depend on the adapter."],
+  calibration: ["Calibration","Collect a reference for this setup.","Changing configuration may invalidate timing comparisons."],
+  behavior: ["Behavioral evidence","A reply pattern may have changed.","Sampling alone can produce differences."],
+  quality: ["Quality score","How well a known answer matched the expected concepts.","Other questions can remain unscored."],
+  signature: ["Signature","Checks who could sign under a trusted key.","A valid signature cannot establish service truth."],
+  chain: ["Hash chain","Records link to earlier records.","A changed link can signal an edit."],
+  checkpoint: ["Checkpoint","A signed summary of the end of the record history.","Keep a separate trusted copy to check freshness."],
+  insufficient: ["Insufficient evidence","There is too little usable data to decide.","Repeat comparable probes before interpreting a change."],
   latency: ["Latency and trend metrics", "Response time is measured for each persisted observation. Trends can reflect network load, prompt size, queueing or a serving change.", "The timeline reads persisted, locally verified observations. Its scale is relative to the currently visible series; it is not a causal analysis."]
 };
 let helpReturnFocus = null;
 document.addEventListener("click", event => {
   const button = event.target.closest("[data-help]");
   if (!button) return;
-  const item = helpText[button.dataset.help];
+  showTerm(button.dataset.help,button);
+});
+function showTerm(key,button) {
+  const item = helpText[key];
   if (!item) return;
   helpReturnFocus = button;
   byId("context-title").textContent = item[0]; byId("context-copy").textContent = item[1];
   byId("context-technical").textContent = item[2]; byId("context-help").showModal();
-});
+}
 byId("context-close").onclick = () => byId("context-help").close();
 byId("context-help").addEventListener("close", () => helpReturnFocus?.focus?.());
 
@@ -577,6 +606,7 @@ async function showTourStep() {
   const target = document.querySelector(step.target);
   document.querySelectorAll(".tour-target").forEach(node => node.classList.remove("tour-target"));
   if (target) target.classList.add("tour-target");
+  else { shade.hidden = spotlight.hidden = true; }
   byId("tour-progress").textContent = `QUICK TOUR · ${tourIndex+1} OF ${tourSteps.length}`;
   byId("tour-title").textContent = step.title;
   byId("tour-copy").textContent = target ? step.copy : `${step.copy} This control is not available in the current view, so you can continue.`;
@@ -595,7 +625,10 @@ async function showTourStep() {
   if (step.wait && target) {
     const name = `veyra:${step.wait}`;
     const fn = event => {
-      if (step.accept && !step.accept(event.detail || {})) return;
+      if (step.accept && !step.accept(event.detail || {})) {
+        if (step.wait === "evidence-verified") byId("tour-copy").textContent = "Verification failed. Check the key and checkpoint before retrying, or close the tour.";
+        return;
+      }
       tourCleanupWait();
       byId("tour-next").disabled = false;
       byId("tour-next").focus({preventScroll:true});
@@ -682,3 +715,99 @@ stages.forEach((button,i)=>{
   button.onclick = button.onfocus = () => selectStage(i);
   storyObserver.observe(button);
 });
+
+function withhold() {
+  byId("recovery").hidden = false;
+  byId("drawer").close();
+  byId("last-observation").textContent = "Unavailable";
+  byId("investigation-observations").firstChild.firstChild.textContent = "History withheld.";
+  byId("period").textContent = "Comparisons unavailable.";
+  byId("recovery").querySelector("h2").textContent = "Records withheld";
+  clear(byId("inspection"));
+  byId("guide").textContent = "History withheld until verification succeeds.";
+  byId("alert-list").textContent = "Alerts unavailable until verification succeeds.";
+  byId("recent-observations").firstChild.firstChild.textContent = "Records withheld.";
+}
+byId("retry").onclick = () => byId("refresh-status").click();
+
+function applyFilter() {
+  const filter = byId("filter").value;
+  const rows = (state.all || []).filter(r => filter==="all" ||
+    (filter==="alerts" && r.alerts.length) || (filter==="failed" && r.quality_passed===false) ||
+    (filter==="synthetic" && r.source==="synthetic"));
+  state.records = rows;
+  plot();
+  const times = rows.slice(0,8);
+  const n = Math.floor(times.length/2);
+  function average(group) {
+    const valid = group.map(r=>r.latency_sec).filter(Number.isFinite);
+    return valid.length ? (valid.reduce((a,b)=>a+b,0)/valid.length).toFixed(3)+" s ("+valid.length+" measured)" : "unavailable";
+  }
+  byId("period").textContent = n ? "Mean response time / preceding "+n+" requests "+average(times.slice(n,n*2))+
+    " · latest "+n+" "+average(times.slice(0,n))+". Select a time to investigate. Table shows all recent requests." :
+    "Two matching requests are needed for comparison. Demo Lab has a separate history.";
+}
+byId("filter").onchange = applyFilter;
+function inspectRecord(row) {
+  const panel = byId("inspection");
+  clear(panel);
+  const previous = state.all.slice(state.all.indexOf(row)+1).find(item=>row.configuration_id && item.configuration_id===row.configuration_id);
+  const seconds = r=>Number.isFinite(r?.latency_sec)?r.latency_sec.toFixed(3)+" s":"unavailable";
+  panel.append(element("p",row.timestamp_utc+" / "+(row.source || "source unknown")),
+    element("p","Reported model / "+(row.observed_model || "unavailable")),
+    element("p","Session / "+(row.provider_session_id || "unavailable")),
+    element("p","Previous in configuration "+seconds(previous)+" → Selected "+seconds(row)),
+    element("p","Quality / "+qualityLabel(row)+" · "+row.change_assessment));
+  if (!row.alerts.length) panel.append(element("p","No rule triggered. This cannot establish model identity."));
+  for (const alert of row.alerts) panel.append(explainAlert(alert));
+  byId("drawer").showModal();
+}
+function reviewSetup() {
+  const local = byId("provider-select").value==="mock";
+  byId("review").textContent = "04 / Review · "+(local?"Synthetic / "+byId("mode-select").selectedOptions[0].textContent:
+    "Check source before sending. External calls can incur charges.")+" / "+byId("model-name").value;
+}
+byId("monitoring").addEventListener("input",reviewSetup);
+byId("monitoring").addEventListener("change",reviewSetup);
+const palette = byId("palette");
+function commands() {
+  const list = byId("matches");
+  clear(list);
+  function add(label,run) {
+    if (!label.toLowerCase().includes(byId("query").value.trim().toLowerCase())) return;
+    const item = element("button",label,"nav-button");
+    item.onclick = () => { palette.close(); run(); };
+    list.append(item);
+  }
+  for (const button of document.querySelectorAll("[data-panel]")) add(button.lastChild.textContent.trim(),()=>{ location.hash = button.dataset.panel; });
+  add("Start guided tour",()=>byId("help").click());
+  add("Change theme",()=>byId("theme").click());
+  add("Troubleshooting",()=>{location.hash="overview";byId("recovery").hidden=false;byId("recovery").querySelector("h2").textContent="Connection and record checks";});
+  for (const [key,[title]] of Object.entries(helpText)) {
+    add(title,()=>showTerm(key,byId("commands")));
+  }
+  if (!list.childElementCount) list.textContent = "No matches. Try a shorter term.";
+}
+byId("commands").onclick = () => {
+  byId("query").value = "";
+  commands();
+  palette.showModal();
+  byId("query").focus();
+};
+byId("query").oninput = commands;
+byId("query").onkeydown = e=>{
+  if (e.key==="Enter") { e.preventDefault(); byId("matches").querySelector("button")?.click(); }
+};
+document.addEventListener("keydown",e=>{
+  if (e.ctrlKey && e.key.toLowerCase()==="k" && !document.querySelector("dialog[open]")) {
+    e.preventDefault();
+    if (tourActive) closeTour();
+    byId("commands").click();
+  }
+});
+for (const [selector,key] of [["#monitoring h2","calibration"],["#investigation h2","behavior"],["#evidence h2","checkpoint"],["#judge-demo h2","insufficient"]]) {
+  const help = element("button","?","context-help");
+  help.dataset.help = key;
+  help.setAttribute("aria-label","Explain "+helpText[key][0]);
+  document.querySelector(selector).append(help);
+}

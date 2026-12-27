@@ -276,6 +276,7 @@ class VeyraApplication:
             "claimed_model": record.get("claimed_model"),
             "latency_sec": record.get("latency_sec"),
             "source": record.get("source"),
+            "observed_model": event.get("observed_model"),
             "configuration_id": event.get("config_id"),
             "first_token_latency_sec": event.get("first_token_latency_sec"),
             "output_tokens": event.get("output_tokens"),
