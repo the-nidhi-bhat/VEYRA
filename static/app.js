@@ -71,6 +71,9 @@ function renderRecent(records) {
   clear(body); clear(detail);
   state.all = records;
   applyFilter();
+  const flagged = records.filter(row=>row.alerts.length).length;
+  byId("headline").textContent = !records.length ? "Start your first check" :
+    flagged ? flagged+" of "+records.length+" recent requests flagged" : "No alerts in "+records.length+" recent requests";
   const times = records.map(r => r.latency_sec).filter(Number.isFinite).sort((a,b)=>a-b);
   const middle = Math.floor(times.length/2);
   const median = times.length ? ((times[middle]+times[Math.floor((times.length-1)/2)])/2).toFixed(3)+" s" : "unavailable";
@@ -123,12 +126,18 @@ function plot() {
     quality: qualityLabel(row), behavior: row.change_assessment
   })[key]);
   const max = Math.max(0,...values.filter(Number.isFinite));
-  if (!rows.length) chart.append(element("p","Measurements unavailable."));
+  const unit = {latency:" s",speed:" tokens/s",alerts:" alerts"}[key] || "";
+  byId("range").textContent = rows.length ? rows.length+" requests / "+
+    new Date(rows[0].timestamp_utc).toLocaleString()+" to "+new Date(rows.at(-1).timestamp_utc).toLocaleString()+
+    (max ? " / Bars relative to "+Number(max.toFixed(3))+unit : "") : "No matching measurements. Try another filter or monitor a request.";
   for (const [i,row] of rows.entries()) {
     const line = element("div",null,"sample");
     const stamp = new Date(row.timestamp_utc).toLocaleString();
     const inspect = element("button",stamp,"text-button");
     inspect.onclick = () => inspectRecord(row);
+    const display = Number.isFinite(values[i]) ? Number(values[i].toFixed(3))+unit : values[i] ?? "Unavailable";
+    inspect.title = "Inspect "+(row.source || "unknown source")+" / "+display+" / "+row.alerts.length+" alerts";
+    inspect.setAttribute("aria-label",stamp+" / "+inspect.title);
     line.append(inspect);
     if (Number.isFinite(values[i])) {
       const bar = element("meter");
@@ -137,7 +146,7 @@ function plot() {
       bar.setAttribute("aria-label",byId("series").selectedOptions[0].textContent + " at " + stamp);
       line.append(bar);
     }
-    line.append(element("span",typeof values[i] === "number" ? Number(values[i].toFixed(3)) : values[i] ?? "Unavailable"));
+    line.append(element("span",display));
     chart.append(line);
   }
 }
@@ -150,12 +159,12 @@ function explainAlert(alert) {
   const delay = /latency|slow|thrott/i.test(rule);
   card.append(element("h3",quality ? "Answer missed a quality check" : delay ? "Response time changed" : rule.replaceAll("_"," ").toLowerCase()),
     element("p",quality ? "The response missed a required concept in this known-answer task." : alert.message || "A monitoring rule triggered."));
-  card.append(element("strong","Triggered rule / " + rule));
+  card.append(element("p","Rule / " + rule,"rule-name"));
   for (const [name,value] of Object.entries(alert.evidence || {})) {
     const labels = {score:"Quality score",threshold:"Rule threshold",latency_sec:"Request time (s)",
       threshold_sec:"Limit (s)",baseline_median_sec:"Baseline median (s)",word_count:"Words",
       recent_breach_count:"Recent breaches",status_code:"Provider status",ttr:"Unique word ratio"};
-    if (labels[name] && value != null) card.append(element("div",labels[name] + " / " + value));
+    if (labels[name] && value != null) card.append(element("div",labels[name] + " / " + value,"reading"));
   }
   card.append(element("p",quality ? "Different wording can miss a fixed check. Repeat the same probe and compare the response." :
     delay ? "Network load can increase latency. Compare another window with the same configuration." :
@@ -319,6 +328,25 @@ function renderDemo(result) {
   const finding = analysis.evaluated ? signals.join(", ") || "No rule triggered" : "Insufficient measurements";
   const durations = result.observations.map(o=>o.total_latency_sec).filter(Number.isFinite);
   if (durations.length) card.append(element("p","Response range / "+Math.min(...durations).toFixed(3)+" to "+Math.max(...durations).toFixed(3)+" seconds across "+durations.length+" measured requests."));
+  const chart = element("figure",null,"demo-bars");
+  chart.append(element("figcaption","Request time in seconds / longest measured request fills its bar"));
+  for (const request of result.observations) {
+    const duration = request.total_latency_sec;
+    const line = element("div",null,"sample");
+    line.append(element("span",request.task_id || "Request"));
+    if (Number.isFinite(duration)) {
+      const bar = element("meter");
+      bar.max = Math.max(...durations) || 1;
+      bar.value = duration;
+      bar.setAttribute("aria-label","Request seconds / "+request.task_id);
+      line.append(bar);
+    }
+    line.append(element("span",Number.isFinite(duration) ? duration.toFixed(3)+" s" : "Unavailable"));
+    chart.append(line);
+  }
+  const raw = element("details");
+  raw.append(element("summary","Inspect all request details"),table);
+  card.append(chart,raw);
   const reveal = element("button","4. Reveal simulator truth","button primary");
   reveal.classList.add("demo-reveal");
   card.append(element("h2","3. Review findings"),element("p",finding,"finding"),reveal);
@@ -393,19 +421,21 @@ byId("run-monitor").addEventListener("click", async () => {
   for (const id of ["model-name","prompt-input"]) {
     const field = byId(id);
     field.setCustomValidity(field.value.trim() ? "" : "Enter a value before continuing.");
+    if (!field.validity.valid && id==="model-name") byId("advanced").open = true;
     if (!field.reportValidity()) return;
   }
   const provider_id = byId("provider-select").value;
   if (tourActive && provider_id !== "mock") return setStatus("Select the local synthetic provider for the tour.", true);
   const external_confirmed = provider_id !== "mock" && window.confirm("Send this prompt to the configured external provider? It may incur provider charges and will leave this computer.");
   if (provider_id !== "mock" && !external_confirmed) return;
+  byId("run-monitor").textContent = "Measuring...";
   busy(true); setStatus("Running one monitored inference request…");
   try {
     const result = await api("/api/monitor", { provider_id, prompt: byId("prompt-input").value, mode: byId("mode-select").value, model: byId("model-name").value, external_confirmed });
     showMonitorResult(result); setStatus(result.error ? "Provider error recorded" : "Observation saved", Boolean(result.error));
     announceTourAction("monitor-complete", { mode: byId("mode-select").value, error: Boolean(result.error) });
   } catch (error) { byId("monitor-result-title").textContent = "Request failed"; showError(byId("monitor-result"), error); setStatus(error.message, true); }
-  finally { busy(false); }
+  finally { busy(false); byId("run-monitor").textContent = "Run observation"; }
 });
 
 byId("calibrate-provider").addEventListener("click", async () => {
@@ -444,13 +474,15 @@ byId("run-random").addEventListener("click", () => runDemo(true));
 byId("export-evidence").addEventListener("click", async () => {
   if (state.busy) return;
   state.exportId = null;
+  byId("integrity").className = "";
+  byId("integrity").textContent = "Checking records before signing...";
   byId("verify-export").disabled = byId("tamper-export").disabled = true;
   busy(true); setStatus("Verifying and signing privacy-filtered evidence…");
   try {
     const result = await api("/api/evidence/export", {}); if (!result.verification?.verified || !result.export_id) throw new Error("Export could not be verified.");
     state.exportId = result.export_id;
     const target = byId("export-result"); clear(target);
-    target.append(element("p", `Bundle verified: ${result.verification?.verified ? "yes" : "no"} · records: ${result.record_count}`));
+    target.append(element("p", `At export / signature checked · records: ${result.record_count}`));
     target.append(element("p", result.trust_note || "Signature integrity does not establish provider truth.", "fine-print"));
     target.append(element("p", result.private_key_exposed ? "Unexpected private key exposure reported." : "Private signing key was not exported.", result.private_key_exposed ? "error-text" : "good-text"));
     target.append(element("p","Signing key ID: " + (result.verification.signing_key_id || "unavailable")),
@@ -459,18 +491,40 @@ byId("export-evidence").addEventListener("click", async () => {
     const entry = element("li",new Date().toLocaleTimeString() + " / " + result.record_count + " records");
     addDownloads(entry,result.downloads);
     byId("history").prepend(entry);
+    byId("downloads").open = true;
     byId("integrity").textContent = "Signature and chain verified at export.";
     byId("verify-export").disabled = false; byId("tamper-export").disabled = false;
     setStatus("Evidence export created and locally verified.");
     announceTourAction("evidence-exported", { exportId: result.export_id, verified: true });
-  } catch (error) { showError(byId("export-result"), error); setStatus(error.message, true); }
+  } catch (error) { byId("integrity").textContent = "Export unavailable. Refresh status before retrying."; showError(byId("export-result"), error); setStatus(error.message, true); }
   finally { busy(false); }
 });
 byId("verify-export").addEventListener("click", async () => {
   if (!state.exportId || state.busy) return;
   busy(true);
-  try { const result = await api("/api/evidence/verify", { export_id: state.exportId }); setStatus(result.verified ? "Signed evidence verifies against the supplied key and checkpoint." : "Evidence verification failed.", !result.verified); announceTourAction("evidence-verified", { verified: Boolean(result.verified) }); }
-  catch (error) { setStatus(error.message, true); }
+  const outcome = byId("integrity");
+  outcome.textContent = "Checking the original...";
+  outcome.className = "";
+  try {
+    const result = await api("/api/evidence/verify", {export_id:state.exportId});
+    const verified = result.verified === true;
+    const reasons = {
+      SIGNATURE_INVALID:"Invalid signature. Check the public key and the original checkpoint.",
+      CHAIN_INVALID:"Chain integrity failed. Preserve this copy and compare it with the original records.",
+      CHECKPOINT_MISMATCH:"Checkpoint mismatch. Check the bundle version and trusted checkpoint.",
+      UNTRUSTED_KEY:"Key mismatch. Confirm the trusted public key separately."
+    };
+    const message = verified ? "Signed evidence verifies against the supplied key and checkpoint." :
+      "Evidence verification failed. "+(reasons[result.code] || "Check the original bundle and retry.");
+    setStatus(message,!verified);
+    outcome.textContent = message;
+    outcome.className = verified ? "verified" : "rejected";
+    announceTourAction("evidence-verified",{verified});
+  } catch (error) {
+    outcome.className = "rejected";
+    outcome.textContent = "Verification unavailable. "+error.message;
+    setStatus(error.message,true);
+  }
   finally { busy(false); }
 });
 byId("tamper-export").addEventListener("click", async () => {
@@ -478,6 +532,7 @@ byId("tamper-export").addEventListener("click", async () => {
   try {
     busy(true);
     const result = await api("/api/evidence/tamper-copy", { export_id: state.exportId });
+    byId("integrity").className = "";
     byId("tamper-export").disabled = true;
     setStatus(result.verified === false && result.original_unchanged ? `Altered copy rejected (${result.code}); original bundle unchanged.` : "Tamper test result was unexpected.", !(result.verified === false && result.original_unchanged));
   } catch (error) { setStatus(error.message, true); }
@@ -540,17 +595,17 @@ byId("context-close").onclick = () => byId("context-help").close();
 byId("context-help").addEventListener("close", () => helpReturnFocus?.focus?.());
 
 const tourSteps = [
-  { page: "judge-demo", target: "#scenario-select", title: "Choose a synthetic scenario", copy: "Demo Lab runs local synthetic requests. Choose a scenario to see what the detector can and cannot observe. Nothing here represents a real provider.", technical: "The simulator keeps ground truth separate from detector predictions and reveals it only after the run.", next: "Continue" },
-  { page: "judge-demo", target: "#run-scenario", title: "Run the real local simulation", copy: "Start the selected scenario. The tour will wait for VEYRA’s actual local result before continuing.", technical: "The existing /api/demo/run route executes the simulation and returns signed demo artifacts.", wait: "demo-run", next: "Run selected / replay" },
-  { page: "judge-demo", target: ".finding", title: "Inspect the returned observations", copy: "Review the session measurements and detector findings. Empty or missed signals are meaningful outcomes; no result is filled in for the tour.", technical: "Predictions shown here come from the existing frozen detector path used by the simulator.", next: "Continue" },
-  { page: "judge-demo", target: ".demo-reveal", title: "Compare with simulator truth", copy: "Reveal the simulator’s recorded scenario and compare it with the signals VEYRA observed. This synthetic comparison does not establish anything about a real provider.", technical: "Ground truth is retrieved only after the simulated run completes and the user requests the reveal.", wait: "truth-revealed", next: "Reveal simulator truth" },
-  { page: "monitoring", target: "#mode-select", title: "Set up a monitored request", copy: "Choose Quality degradation from this local behavior menu. Then run the sample prompt to create a real workspace observation for the next steps.", technical: "This changes the local mock provider behavior. No external endpoint is contacted.", wait: "mode-selected", accept: detail => detail.mode === "degraded_quality", next: "Choose Quality degradation" },
-  { page: "monitoring", target: "#run-monitor", title: "Record the observation", copy: "Run the request. The tour waits for the monitoring API to finish and will use the resulting workspace state.", technical: "The request follows the ordinary monitoring and ledger flow, including its normal validation.", wait: "monitor-complete", next: "Run observation" },
-  { page: "monitoring", target: "#monitor-result > h3", title: "Read the quality result", copy: "Check the score and expand Measurements and rule details to see timing and the response.", technical: "Only recognized prompts can receive a quality score." },
-  { page: "investigation", target: "#alert-list > :first-child", title: "Review the alert explanation", copy: "Inspect the actual alert and its supporting measurements. If the rule did not fire, that is the result: VEYRA does not invent an alert for the tour.", technical: "An alert is a rule crossing under the selected configuration. It cannot establish exact model identity or provider intent.", next: "Continue" },
-  { page: "evidence", target: "#export-evidence", title: "Create a signed evidence export", copy: "Export the verified local records. VEYRA uses its existing evidence workflow; the export says what was recorded, not whether a provider’s claims were true.", technical: "The bundle contains privacy-filtered evidence and a public verification key. The private signing key is not exported.", wait: "evidence-exported", next: "Sign and export evidence" },
-  { page: "evidence", target: "#verify-export", title: "Verify the original bundle", copy: "Verify the original export. A successful signature check supports bundle integrity under the supplied key and checkpoint; independent trust still depends on how those are held.", technical: "This calls the existing verification endpoint against the current export ID.", wait: "evidence-verified", accept: detail => detail.verified },
-  { page: "evidence", target: ".command-block", title: "Verify independently", copy: "Download the bundle from Exports this visit. Obtain a trusted public key and checkpoint separately. Run this command offline after extraction.", technical: "The dashboard check uses supplied material. The standalone verifier can check integrity independently. Neither check establishes provider intent." }
+  { page: "judge-demo", target: "#scenario-select", title: "Choose a synthetic scenario", copy: "Choose a local scenario. Try metadata substitution to compare model labels.", technical: "The simulator keeps ground truth separate from detector predictions and reveals it only after the run.", next: "Continue" },
+  { page: "judge-demo", target: "#run-scenario", title: "Run the real local simulation", copy: "Run the selected scenario. Wait for the eight requests to finish.", technical: "The existing /api/demo/run route executes the simulation and returns signed demo artifacts.", wait: "demo-run", next: "Run selected / replay" },
+  { page: "judge-demo", target: ".finding", title: "Inspect the returned observations", copy: "Read the findings. A missed signal is a useful result too.", technical: "Predictions shown here come from the existing frozen detector path used by the simulator.", next: "Continue" },
+  { page: "judge-demo", target: ".demo-reveal", title: "Compare with simulator truth", copy: "Reveal the scenario and compare it with the findings. This exercise uses synthetic data.", technical: "Ground truth is retrieved only after the simulated run completes and the user requests the reveal.", wait: "truth-revealed", next: "Reveal simulator truth" },
+  { page: "monitoring", target: "#mode-select", title: "Set up a monitored request", copy: "Select Quality degradation. Keep the sample question for a scored check.", technical: "This changes the local mock provider behavior. No external endpoint is contacted.", wait: "mode-selected", accept: detail => detail.mode === "degraded_quality", next: "Choose Quality degradation" },
+  { page: "monitoring", target: "#run-monitor", title: "Record the observation", copy: "Run one local request. This saves an observation in this workspace.", technical: "The request follows the ordinary monitoring and ledger flow, including its normal validation.", wait: "monitor-complete", next: "Run observation" },
+  { page: "monitoring", target: "#monitor-result > h3", title: "Read the quality result", copy: "Read the score. Expand the measurements to see the reply and timing.", technical: "Only recognized prompts can receive a quality score." },
+  { page: "investigation", target: "#alert-list > :first-child", title: "Review the alert explanation", copy: "Compare the rule with the measurement. Check other possible explanations.", technical: "An alert is a rule crossing under the selected configuration. It cannot establish exact model identity or provider intent.", next: "Continue" },
+  { page: "evidence", target: "#export-evidence", title: "Create a signed evidence export", copy: "Sign and export the verified workspace records. Demo Lab downloads are separate.", technical: "The bundle contains privacy-filtered evidence and a public verification key. The private signing key is not exported.", wait: "evidence-exported", next: "Sign and export evidence" },
+  { page: "evidence", target: "#verify-export", title: "Verify the original bundle", copy: "Verify the original. This checks integrity under the supplied key.", technical: "This calls the existing verification endpoint against the current export ID.", wait: "evidence-verified", accept: detail => detail.verified },
+  { page: "evidence", target: ".command-block", title: "Verify independently", copy: "Download the bundle. Run the offline check with a separately trusted key and checkpoint.", technical: "The dashboard check uses supplied material. The standalone verifier can check integrity independently. Neither check establishes provider intent." }
 ];
 let tourIndex = 0, tourActive = false, tourReturnFocus = null, tourWaitHandler = null;
 const shade = byId("tour-shade"), spotlight = byId("tour-spotlight"), tip = byId("tour-tip");
@@ -559,7 +614,7 @@ function tourCleanupWait() {
   tourWaitHandler = null;
 }
 function setTourMask(rect) {
-  if (!rect || rect.width <= 0 || rect.height <= 0) {
+  if (!rect || rect.width <= 0 || rect.height <= 0 || rect.bottom < 0 || rect.top > innerHeight) {
     shade.hidden = spotlight.hidden = true; return;
   }
   const pad = 7, x = Math.max(0, rect.left - pad), y = Math.max(0, rect.top - pad);
@@ -604,6 +659,7 @@ async function showTourStep() {
   tip.scrollTop = 0;
   byId("tour-technical").open = false;
   const target = document.querySelector(step.target);
+  if (step.wait === "mode-selected") reviewSetup();
   document.querySelectorAll(".tour-target").forEach(node => node.classList.remove("tour-target"));
   if (target) target.classList.add("tour-target");
   else { shade.hidden = spotlight.hidden = true; }
@@ -646,7 +702,8 @@ function closeTour() {
   tourActive = false; tourCleanupWait();
   document.querySelectorAll(".tour-target").forEach(node => node.classList.remove("tour-target"));
   tip.hidden = shade.hidden = spotlight.hidden = true;
-  tourReturnFocus?.focus?.();
+  const returnTo = tourReturnFocus?.getClientRects().length ? tourReturnFocus : byId("help");
+  returnTo.focus();
 }
 function beginTour() {
   byId("tour-choice").close(); tourIndex = 0; tourActive = true;
@@ -657,7 +714,7 @@ byId("help").onclick = () => { if (tourActive) closeTour();
   try {
     if(localStorage.getItem("veyra-tour-complete")) byId("quick-tour").textContent = "Replay quick tour";
   } catch {}
-  tourReturnFocus = byId("help"); byId("tour-choice").showModal(); };
+  tourReturnFocus = document.activeElement === byId("guided") ? byId("guided") : byId("help"); byId("tour-choice").showModal(); };
 byId("quick-tour").onclick = beginTour;
 byId("own-pace").onclick = () => {
   byId("tour-choice").close();
@@ -699,7 +756,7 @@ window.addEventListener("hashchange", () => {
   if (tourActive && location.hash !== "#" + tourSteps[tourIndex].page) closeTour();
 });
 
-byId("guided").onclick = () => byId("help").click();
+byId("guided").onclick = () => { byId("guided").focus(); byId("help").click(); };
 const stages = [...document.querySelectorAll("[data-stage]")];
 function selectStage(index) {
   stages.forEach((button,i)=>button.setAttribute("aria-pressed",String(i===index)));
@@ -718,6 +775,7 @@ stages.forEach((button,i)=>{
 
 function withhold() {
   byId("recovery").hidden = false;
+  byId("headline").textContent = "Check your workspace before continuing";
   byId("drawer").close();
   byId("last-observation").textContent = "Unavailable";
   byId("investigation-observations").firstChild.firstChild.textContent = "History withheld.";
@@ -764,6 +822,14 @@ function inspectRecord(row) {
 }
 function reviewSetup() {
   const local = byId("provider-select").value==="mock";
+  for (const id of ["model-name","prompt-input"]) {
+    const input = byId(id);
+    const valid = Boolean(input.value.trim());
+    input.setCustomValidity(valid ? "" : "Enter a value before continuing.");
+    input.setAttribute("aria-invalid",String(!valid));
+  }
+  byId("run-feedback").textContent = !byId("model-name").value.trim() ? "Expand model settings and enter the expected model name." :
+    !byId("prompt-input").value.trim() ? "Enter a question to run this check." : "";
   byId("review").textContent = "04 / Review · "+(local?"Synthetic / "+byId("mode-select").selectedOptions[0].textContent:
     "Check source before sending. External calls can incur charges.")+" / "+byId("model-name").value;
 }
